@@ -1,3 +1,6 @@
+/** Public GitHub Pages deployment of the ROMnomicon web demo (no trailing slash). */
+const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     // Any other config here (e.g. reactStrictMode)
@@ -26,7 +29,20 @@ const nextConfig = {
           source: '/chatbot-static/_next/:path*',
           destination: `${process.env.NEXT_CHATBOT_DOMAIN}/chatbot-static/_next/:path*`,
         },
-        
+
+        // ROMnomicon web demo, deployed separately to GitHub Pages by the ROMnomicon
+        // repository. The demo is built with <base href="/romnomicon-demo/">, so the same
+        // build works here and at the Pages URL. Point the bare path at the Pages URL
+        // with its trailing slash: Pages would otherwise redirect visitors to github.io.
+        {
+          source: '/romnomicon-demo',
+          destination: `${ROMNOMICON_DEMO}/`,
+        },
+        {
+          source: '/romnomicon-demo/:path*',
+          destination: `${ROMNOMICON_DEMO}/:path*`,
+        },
+
       ];
     },
   };
