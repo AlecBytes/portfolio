@@ -3,15 +3,13 @@ import Image from 'next/image';
 import clsx from 'clsx';
 import ProjectLinks from './ProjectLinks';
 
-const item= {
-    hidden: {opacity: 0, y:100},
-    show: {opacity: 1, y:0}
-}
-
 const ProjectLayout = ({name, tagline, description, stack, status, date, image, links, note, isFlagship}) => {
     return(
         <motion.article
-            variants={item}
+            initial={{opacity: 0, scale: 0.9}}
+            whileInView={{opacity: 1, scale: 1}}
+            transition={{duration: 0.5}}
+            viewport={{once: true}}
             className={clsx(
                 'custom-bg project-card rounded-xl p-6 flex flex-col gap-4',
                 isFlagship && 'md:col-span-2 lg:p-8'
