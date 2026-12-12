@@ -53,26 +53,6 @@ export const projectsData = [
     ],
   },
   {
-    id: "rag-chatbot",
-    name: "RAG Chatbot",
-    tagline: "Retrieval Augmented Generation",
-    description:
-      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. I haven't updated it since 2025, so its answers may be out of date.",
-    stack: ["Next.js", "Tailwind CSS", "Vercel AI SDK", "OpenAI API", "PostgreSQL"],
-    status: "Not maintained",
-    date: "Mar 2025",
-    featured: true,
-    links: [
-      { label: "Chatbot", href: "/chatbot" },
-      { label: "Source", href: "https://github.com/AlecBytes/rag-chatbot-alec" },
-    ],
-    highlights: [
-      "Built a chatbot using retrieval-augmented generation (RAG) to answer questions based on external data.",
-      "Started with a Vercel AI SDK template, refining the prompt and embedding structured resume data into a vector database.",
-      "Tested and iterated on a working prototype, improving response accuracy by fine-tuning embeddings.",
-    ],
-  },
-  {
     id: "minpoke",
     name: "MinPoke",
     tagline: "Offline Pokémon Companion for Retro Handhelds",
@@ -86,6 +66,26 @@ export const projectsData = [
     highlights: [
       "Developing a Game Boy Advance homebrew app that puts an offline game reference on retro handhelds.",
       "Compiles reference data for eleven game editions, covering generations 1 to 3, into a single ROM with a Python build pipeline.",
+    ],
+  },
+  {
+    id: "rag-chatbot",
+    name: "RAG Chatbot",
+    tagline: "Retrieval Augmented Generation",
+    description:
+      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. I haven't updated it since 2025, so its answers may be out of date.",
+    stack: ["Next.js", "Tailwind CSS", "Vercel AI SDK", "OpenAI API", "PostgreSQL"],
+    status: "Needs updating",
+    date: "Mar 2025",
+    featured: true,
+    links: [
+      { label: "Chatbot", href: "/chatbot" },
+      { label: "Source", href: "https://github.com/AlecBytes/rag-chatbot-alec" },
+    ],
+    highlights: [
+      "Built a chatbot using retrieval-augmented generation (RAG) to answer questions based on external data.",
+      "Started with a Vercel AI SDK template, refining the prompt and embedding structured resume data into a vector database.",
+      "Tested and iterated on a working prototype, improving response accuracy by fine-tuning embeddings.",
     ],
   },
   {
@@ -261,6 +261,8 @@ export const skillIcons = [
   ["azureblob", "Azure Blob Storage"],
   ["claudecode", "Claude Code"],
   ["codex", "OpenAI Codex"],
+  ["sqlite", "SQLite"],
+  ["butano", "Butano"],
 ];
 
 export const BtnList = [

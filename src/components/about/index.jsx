@@ -22,18 +22,18 @@ const AboutDetails = () => {
                             I joined Johnson &amp; Johnson Insurance as a Junior Developer in April 2025 and was promoted to Programmer I in May 2026. I develop and maintain insurance rating portals, business logic, reporting, and document generation systems using C#, .NET, Angular, TypeScript, SQL Server, Telerik, Azure DevOps, and Azure Blob Storage.
                         </p>
                         <p>
-                            I use AI-assisted software development with Claude Code and OpenAI Codex across professional and personal projects. My workflow emphasizes context management, efficient token usage, rapid prototyping, iterative refinement, and maintainable software.
+                            I use Claude Code and OpenAI Codex both at work and on my own projects. They help me get a prototype running quickly, and then I refine it step by step into something that&apos;s easy to maintain. Giving them the right context, without wasting tokens, makes a big difference.
                         </p>
                         <p>
-                            Before development, I progressed from technical support to Data Conversion Team Lead at Enumerate, leading data migration and customer onboarding projects. I earned my B.S. in Computer Science from the University of Florida in December 2024, graduating <em>cum laude</em> with a 3.93 GPA. Outside of work, I build personal projects and sharpen my programming and algorithmic problem-solving skills through challenges like Advent of Code.
+                            Before development, I progressed from technical support to Data Conversion Team Lead at Enumerate, leading data migration and customer onboarding projects.
+                        </p>
+                        <p>
+                            I earned my B.S. in Computer Science from the University of Florida in December 2024, graduating <em>cum laude</em> with a 3.93 GPA.
+                        </p>
+                        <p>
+                            Outside of work, I build personal projects and sharpen my programming and algorithmic problem-solving skills through challenges like Advent of Code.
                         </p>
                     </div>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
-                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        13 <sub className="font-semibold text-base">months to promotion</sub>
-                    </p>
                 </ItemLayout>
 
                 <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
@@ -42,9 +42,15 @@ const AboutDetails = () => {
                     </p>
                 </ItemLayout>
 
+                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
+                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
+                        3.93 <sub className="font-semibold text-base">GPA at UF (cum laude)</sub>
+                    </p>
+                </ItemLayout>
+
                 <ItemLayout className={"col-span-full lg:col-span-4 text-accent"}>
                     <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        3.93 <sub className="font-semibold text-base">GPA @ UF, cum laude</sub>
+                        5+ <sub className="font-semibold text-base">years in data migration</sub>
                     </p>
                 </ItemLayout>
 
