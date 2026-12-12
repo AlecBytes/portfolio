@@ -57,13 +57,13 @@ export const projectsData = [
     name: "RAG Chatbot",
     tagline: "Retrieval Augmented Generation",
     description:
-      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. It is a work in progress and needs an update, so its answers may be out of date.",
+      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. I haven't updated it since 2025, so its answers may be out of date.",
     stack: ["Next.js", "Tailwind CSS", "Vercel AI SDK", "OpenAI API", "PostgreSQL"],
-    status: "Needs update",
+    status: "Not maintained",
     date: "Mar 2025",
     featured: true,
     links: [
-      { label: "Chatbot status", href: "/chatbot" },
+      { label: "Chatbot", href: "/chatbot" },
       { label: "Source", href: "https://github.com/AlecBytes/rag-chatbot-alec" },
     ],
     highlights: [
@@ -284,7 +284,7 @@ export const BtnList = [
     label: "ChatBot",
     link: "/chatbot",
     icon: "bot-message-square",
-    newTab: false, // set to true when the separately deployed chatbot is restored
+    newTab: false,
   },
   {
     label: "Resume",

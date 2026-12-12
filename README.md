@@ -20,7 +20,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 - **Projects** → Project cards with tech stacks, demos, and source links
 - **ROMnomicon** → Case study for my retro game library and SD card manager
 - **Contact** → Send me an email
-- **Chatbot** → Currently a maintenance notice while the [GPT-4o RAG chatbot](https://github.com/AlecBytes/rag-chatbot-alec) waits for an update
+- **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)), with a notice that it is no longer updated
 
 Background music is off by default and can be turned on with the sound button.
 
@@ -134,15 +134,9 @@ NEXT_PUBLIC_PUBLIC_KEY=
 | Route | Status |
 | --- | --- |
 | `/romnomicon-demo` | Shows a "demo paused" page for now. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
-| `/chatbot` | Maintenance notice. The proxy to the chatbot's own deployment is commented out. |
+| `/chatbot` | Local notice page that links to `/chatbot/chat`, which is proxied to the chatbot's own deployment. |
 
-### Restoring the chatbot
-
-1. Update the chatbot's knowledge base in its own repository.
-2. Set `NEXT_CHATBOT_DOMAIN` to the chatbot deployment's origin, without a trailing slash, locally and in Vercel. If it is missing, the build fails with "Invalid rewrites found".
-3. Uncomment the chatbot rewrites in `next.config.mjs`.
-4. Delete `src/app/(sub pages)/chatbot`. A local page takes precedence over a rewrite.
-5. In `src/app/data.js`, update the chatbot's status, description, and link, and set `newTab` back to `true` for its navigation button.
+The chatbot is optional. To link to it from `/chatbot`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel. Without it, the site builds normally and the link is hidden.
 
 ## 🙌 Credits
 
