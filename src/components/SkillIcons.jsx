@@ -1,21 +1,24 @@
-import { skillIcons, textSkills } from "@/app/data";
-
-const iconIds = skillIcons.map(([id]) => id).join(",");
-const iconNames = skillIcons.map(([, name]) => name).join(", ");
+import Image from "next/image";
+import { skillIcons } from "@/app/data";
 
 // Shared by About and Resume. Render inside that page's ItemLayout.
 const SkillIcons = () => {
     return (
-        <>
-            <img className="w-full h-auto"
-                src={`https://skillicons.dev/icons?i=${iconIds}`}
-                alt={`Skills: ${iconNames}`}
-                loading="lazy"
-            />
-            <p className="w-full font-light text-sm md:text-base">
-                <span className="font-semibold">Also:</span> {textSkills.join(", ")}
-            </p>
-        </>
+        <ul aria-label="Skills" className="grid grid-cols-[repeat(15,minmax(0,1fr))] w-full">
+            {skillIcons.map(([id, name]) => (
+                <li key={id} className="p-[7.3%]">
+                    <Image
+                        src={`/skills/${id}.svg`}
+                        alt={name}
+                        title={name}
+                        width={256}
+                        height={256}
+                        unoptimized
+                        className="w-full h-auto"
+                    />
+                </li>
+            ))}
+        </ul>
     )
 }
 

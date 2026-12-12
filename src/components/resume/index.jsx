@@ -129,7 +129,7 @@ const ResumeDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full flex-col"}>
+                <ItemLayout className={"col-span-full"}>
                     <SkillIcons />
                 </ItemLayout>
 

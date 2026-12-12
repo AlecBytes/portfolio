@@ -196,7 +196,7 @@ export const projectsData = [
   },
 ];
 
-// [skillicons.dev ID, accessible name]. Additive only: never remove an entry.
+// [file name in public/skills, accessible name]. Additive only: never remove an entry.
 export const skillIcons = [
   ["git", "Git"],
   ["github", "GitHub"],
@@ -255,16 +255,12 @@ export const skillIcons = [
   ["rust", "Rust"],
   ["tauri", "Tauri"],
   ["githubactions", "GitHub Actions"],
-];
-
-// Skills that skillicons.dev has no icon for.
-export const textSkills = [
-  "SQL Server / T-SQL",
-  "Telerik",
-  "Azure DevOps",
-  "Azure Blob Storage",
-  "Claude Code",
-  "OpenAI Codex",
+  ["sqlserver", "SQL Server / T-SQL"],
+  ["telerik", "Telerik"],
+  ["azuredevops", "Azure DevOps"],
+  ["azureblob", "Azure Blob Storage"],
+  ["claudecode", "Claude Code"],
+  ["codex", "OpenAI Codex"],
 ];
 
 export const BtnList = [

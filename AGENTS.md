@@ -14,7 +14,7 @@ Alec Patterson's wizard-themed portfolio (alecbytes.com). Standing rules only: t
 ## Commands
 
 - `npm run dev`, `npm run lint`, `npm run build`, `npm start`
-- There is no test suite. Lint currently passes with one `no-img-element` warning for the skillicons image; add no new ones.
+- There is no test suite. Lint passes with no warnings; keep it that way.
 - Stay on ESLint 9 until the plugins in `eslint-config-next` support 10.
 
 ## Conventions
@@ -23,6 +23,7 @@ Alec Patterson's wizard-themed portfolio (alecbytes.com). Standing rules only: t
 - Add `"use client"` only where hooks, browser APIs, Framer Motion, or R3F need it. Keep route files as server components so they can export `metadata`.
 - Import 3D models from `@/components/models`, whose client wrapper loads them with `ssr: false`, and render them inside `RenderModel`. The model files are gltfjsx output, and its GLBs are the compressed `*-transformed.glb` files in `public/models`.
 - Use the theme tokens (`background`, `foreground`, `muted`, `accent`) and the `custom-bg` glass class instead of new colors or card styles. Add `project-card` to darken it behind longer text. `xs` is a custom 480px breakpoint.
+- Skill icons are 256px tiles in `public/skills`, listed in `skillIcons`. For a new one, use skillicons.dev if it has the icon; otherwise center the logo on the same `#242938` rounded tile. Do not list skills as text beside the icons.
 - Wrap About and Résumé cards in that feature's `ItemLayout`, on the 12-column grid.
 
 ## Integrations
@@ -34,7 +35,6 @@ Env values live in `.env.local` (gitignored) and Vercel. Never commit or print t
 | Chatbot (`/chatbot`) | Separate deployment, currently replaced by a local maintenance page with its `next.config.mjs` rewrites commented out. README.md has the steps to restore it. |
 | ROMnomicon demo (`/romnomicon-demo`) | Separate GitHub Pages deployment, proxied in `next.config.mjs`. Its base path and the trailing slash on the bare route are required. |
 | EmailJS contact form | `NEXT_PUBLIC_SERVICE_ID`, `NEXT_PUBLIC_TEMPLATE_ID`, `NEXT_PUBLIC_PUBLIC_KEY`; exposed to the browser. |
-| skillicons.dev | Skills image built from a list of IDs in the URL. Check that an ID is supported before adding it; use text for anything without an icon. |
 | 3D runtime assets | drei fetches its Draco decoder and environment map from third-party CDNs, so models need network access. |
 
 A local page takes precedence over a rewrite for the same path. Changing one proxy must not affect the other. Do not expose upstream URLs in the UI.

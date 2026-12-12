@@ -70,7 +70,7 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 
 - 📈 [GitHub ReadMe Stats](https://github.com/anuraghazra/github-readme-stats)  
 - 🎯 [GitHub ReadMe Streak Stats](https://github.com/denvercoder1/github-readme-streak-stats)  
-- 🛠 [Skill Icons](https://github.com/tandpfun/skill-icons)  
+- 🛠 [Skill Icons](https://github.com/tandpfun/skill-icons), with extra logos from [Devicon](https://github.com/devicons/devicon), [Lobe Icons](https://github.com/lobehub/lobe-icons), Microsoft Azure, and Progress Telerik  
 
 ### **🎵 Audio**  
 
