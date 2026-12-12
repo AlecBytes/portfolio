@@ -34,6 +34,7 @@ export default function ChatbotNotice() {
         <div className="flex flex-col xs:flex-row items-center justify-center gap-4">
           <Button href="/about">About me</Button>
           <Button href="/projects">View projects</Button>
+          <Button href="/resume">View résumé</Button>
         </div>
         {hasChatbot && (
           <p>
