@@ -16,84 +16,254 @@ Websites:
 
 */
 
+/*
+Shared by the Projects page (cards) and the Resume page (highlights).
+- id: unique, stable slug; also used as the React key
+- featured: true for current work, false for "Earlier & Academic Projects"
+- links: only verified, public URLs. Use `note` to explain a missing one.
+- image: optional, and only for real screenshots
+*/
 export const projectsData = [
   {
-    id: 1,
-    name: "Baseball Stats",
-    description: "Interesting data trends.",
-    date: "2023-12-20",
-    demoLink: "https://baseballdatatrends.com/",
+    id: "romnomicon",
+    name: "ROMnomicon",
+    tagline: "Retro Game Library & SD Card Manager",
+    description:
+      "A Windows desktop app for managing retro game libraries and the SD cards that go into handheld consoles. It grew out of setting up several Miyoo Mini Plus and Mini Flip handhelds as gifts, and now covers curated game lists, verified transfers, firmware installation, and save backups.",
+    stack: ["Angular", "TypeScript", "Rust", "Tauri", "SQLite", "GitHub Actions"],
+    status: "In development",
+    date: "2026 - Present",
+    featured: true,
+    image: {
+      src: "/projects/romnomicon-sd-cards.webp",
+      width: 1440,
+      height: 900,
+      alt: "ROMnomicon web demo showing registered SD cards, storage, and the default ROM list for a handheld",
+    },
+    links: [
+      { label: "Case study", href: "/projects/romnomicon" },
+      { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
+    ],
+    highlights: [
+      "Building a desktop app that organizes ROM libraries, curated game lists, handheld SD cards, firmware installation, and versioned save backups.",
+      "Pairs an Angular and TypeScript interface with a Rust backend in Tauri, using SQLite for the local library index.",
+      "Publishes an interactive web demo that runs the same interface against a simulated library.",
+    ],
   },
   {
-    id: 2,
+    id: "rag-chatbot",
+    name: "RAG Chatbot",
+    tagline: "Retrieval Augmented Generation",
+    description:
+      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. It is a work in progress and needs an update, so its answers may be out of date.",
+    stack: ["Next.js", "Tailwind CSS", "Vercel AI SDK", "OpenAI API", "PostgreSQL"],
+    status: "Needs update",
+    date: "Mar 2025",
+    featured: true,
+    links: [
+      { label: "Chatbot status", href: "/chatbot" },
+      { label: "Source", href: "https://github.com/AlecBytes/rag-chatbot-alec" },
+    ],
+    highlights: [
+      "Built a chatbot using retrieval-augmented generation (RAG) to answer questions based on external data.",
+      "Started with a Vercel AI SDK template, refining the prompt and embedding structured resume data into a vector database.",
+      "Tested and iterated on a working prototype, improving response accuracy by fine-tuning embeddings.",
+    ],
+  },
+  {
+    id: "minpoke",
+    name: "MinPoke",
+    tagline: "Offline Pokémon Companion for Retro Handhelds",
+    description:
+      "An unofficial, offline reference for the first three generations of Pokémon games. It runs as a Game Boy Advance homebrew ROM with Pokédexes, type matchups, moves, and locations, so it works on handhelds like the Miyoo Mini Plus and Flip.",
+    stack: ["C++", "Butano", "Python", "GitHub Actions"],
+    status: "In development",
+    date: "2026 - Present",
+    featured: true,
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/MinPoke" }],
+    highlights: [
+      "Developing a Game Boy Advance homebrew app that puts an offline game reference on retro handhelds.",
+      "Compiles reference data for eleven game editions, covering generations 1 to 3, into a single ROM with a Python build pipeline.",
+    ],
+  },
+  {
+    id: "advent-of-code-2026",
+    name: "Advent of Code 2026",
+    tagline: "Python Coding Challenges",
+    description:
+      "My Python solutions to this year's Advent of Code puzzles, as ongoing practice with algorithms, data structures, and problem solving.",
+    stack: ["Python"],
+    status: "In progress",
+    date: "Dec 2026",
+    featured: true,
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/AdventOfCode-2026" }],
+    highlights: [
+      "Solving daily programming puzzles in Python to practice algorithms and data structures.",
+    ],
+  },
+  {
+    id: "portfolio",
+    name: "AlecBytes Portfolio",
+    tagline: "This Website",
+    description:
+      "An interactive, wizard-themed portfolio with animated navigation and 3D models, including one generated from my graduation photo.",
+    stack: ["Next.js", "React", "Three.js", "Tailwind CSS", "Framer Motion"],
+    status: "Live",
+    date: "Feb 2025 - Present",
+    featured: true,
+    links: [
+      { label: "Live site", href: "https://www.alecbytes.com/" },
+      { label: "Source", href: "https://github.com/AlecBytes/portfolio" },
+    ],
+    highlights: [
+      "Gen AI 3D Model: Used meshy.ai to generate a 3D model from my graduation photo, alongside 3D assets from Sketchfab.",
+      "Engaging Animations & Effects: Combined Framer Motion and Three.js for smooth transitions and interactive elements.",
+      "Email Contact Form: Implemented react-hook-form so anyone can send me an email.",
+    ],
+  },
+  {
+    id: "chainlink",
     name: "ChainLink",
-    description: "Social App for Cyclists.",
-    date: "2025-12-15",
-    demoLink: "https://chainlink.connexx-ai.com/",
+    tagline: "Social App for Cyclists",
+    description:
+      "A social app where cyclists find and share group rides. I worked on security enhancements and features such as the friend system, ride sharing, and password reset.",
+    stack: ["React", "JavaScript", "Node.js", "MongoDB", "AWS"],
+    date: "Sept 2024 - Dec 2024",
+    featured: false,
+    links: [
+      { label: "Live demo", href: "https://chainlink.connexx-ai.com/" },
+      { label: "Source", href: "https://github.com/AlecBytes/connexx-chainlink" },
+    ],
+    highlights: [
+      "Led security enhancements and new features (friend system, ride sharing, password reset flow).",
+      "Collaborated with a 3-person dev team for production readiness using AWS.",
+    ],
   },
   {
-    id: 3,
-    name: "AI Model Training",
-    description: "Predict Song Genre & Popularity",
-    date: "2023-07-10",
-    demoLink: "https://github.com/AlecBytes/DataScienceFinalProject",
-  },
-  {
-    id: 4,
+    id: "pantrypal",
     name: "PantryPal",
-    description: "Food Donation Platform.",
-    date: "2023-12-20",
-    demoLink: "https://pantrypal-lac.vercel.app",
+    tagline: "Food Donation Platform",
+    description:
+      "A platform connecting restaurants' surplus food with local charities through a dynamic feed and notifications.",
+    stack: ["Vue.js", "Node.js", "PostgreSQL", "Supabase Auth", "Vercel"],
+    date: "Aug 2023 - Dec 2023",
+    featured: false,
+    links: [
+      { label: "Live demo", href: "https://pantrypal-lac.vercel.app" },
+      { label: "Source", href: "https://github.com/AlecBytes/PantryPal" },
+    ],
+    highlights: [
+      "Engineered a dynamic feed & notification system connecting restaurants' surplus food with local charities.",
+      "Led a 3-person team, focusing on secure architecture, efficient data flow, and real-time concurrency.",
+    ],
   },
   {
-    id: 5,
-    name: "Portfolio Website",
-    description: "This website.",
-    date: "2025-02-24",
-    demoLink:"https://www.alecbytes.com/"
+    id: "baseball-data-trends",
+    name: "Baseball Data Trends",
+    tagline: "Interactive Visualizations",
+    description:
+      "Five interactive visualizations of trends in baseball statistics, backed by a REST API and an Oracle Cloud database.",
+    stack: ["SQL", "Vue.js", "Node.js", "Oracle Cloud"],
+    date: "Aug 2023 - Dec 2023",
+    featured: false,
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/dbProject" }],
+    note: "Live demo currently offline",
+    highlights: [
+      "Five interactive visualizations of baseball statistical data, hosted on Oracle Cloud with an Autonomous SQL Database.",
+      "Frontend built with Vue.js & Quasar, backend powered by Node.js & Express.",
+      "REST API for querying and fetching data with SQL.",
+      "Authored optimized SQL queries to uncover key data trends in baseball statistics.",
+    ],
   },
   {
-    id: 5,
-    name: "Chatbot",
-    description: "Retrieval Augmented Generation (RAG) ",
-    date: "2025-03-05",
-    demoLink: "https://www.alecbytes.com/chatbot",
+    id: "song-prediction",
+    name: "AI Song Prediction",
+    tagline: "Predicting Song Genre and Popularity",
+    description:
+      "Random Forest and Neural Network models that predict a song's genre and popularity from Spotify audio features.",
+    stack: ["Python", "Jupyter", "PyTorch", "scikit-learn"],
+    date: "May 2023 - Jul 2023",
+    featured: false,
+    links: [
+      { label: "Source", href: "https://github.com/AlecBytes/DataScienceFinalProject" },
+    ],
+    highlights: [
+      "Analyzed a Spotify dataset, exploring and visualizing correlations between audio features and song popularity.",
+      "Preprocessed data using Python and pandas with dimensionality reduction techniques for optimized model inputs.",
+      "Developed and evaluated Random Forest and Neural Network models for genre and popularity prediction.",
+    ],
   },
-  // {
-  //   id: 6,
-  //   name: "JourneyLogger",
-  //   description: "Log your travels",
-  //   date: "2022-10-01",
-  //   demoLink: "https://journeylogger.example.com",
-  // },
-  // {
-  //   id: 7,
-  //   name: "StudyBuddy",
-  //   description: "Collaborative learning platform",
-  //   date: "2022-04-18",
-  //   demoLink: "https://studybuddy.example.com",
-  // },
-  // {
-  //   id: 8,
-  //   name: "TechTalk",
-  //   description: "Tech news aggregator",
-  //   date: "2022-11-05",
-  //   demoLink: "https://techtalk.example.com",
-  // },
-  // {
-  //   id: 9,
-  //   name: "FitTrack",
-  //   description: "Fitness and workout tracker",
-  //   date: "2022-03-22",
-  //   demoLink: "https://fittrack.example.com",
-  // },
-  // {
-  //   id: 10,
-  //   name: "MindfulMoments",
-  //   description: "Meditation and mindfulness app",
-  //   date: "2022-02-14",
-  //   demoLink: "https://mindfulmoments.example.com",
-  // },
+];
+
+// [skillicons.dev ID, accessible name]. Additive only: never remove an entry.
+export const skillIcons = [
+  ["git", "Git"],
+  ["github", "GitHub"],
+  ["java", "Java"],
+  ["js", "JavaScript"],
+  ["ts", "TypeScript"],
+  ["py", "Python"],
+  ["cpp", "C++"],
+  ["r", "R"],
+  ["processing", "Processing"],
+  ["html", "HTML"],
+  ["css", "CSS"],
+  ["sass", "Sass"],
+  ["tailwind", "Tailwind CSS"],
+  ["regex", "Regex"],
+  ["md", "Markdown"],
+  ["vue", "Vue.js"],
+  ["react", "React"],
+  ["nextjs", "Next.js"],
+  ["vite", "Vite"],
+  ["nodejs", "Node.js"],
+  ["npm", "npm"],
+  ["cypress", "Cypress"],
+  ["postman", "Postman"],
+  ["apollo", "Apollo"],
+  ["graphql", "GraphQL"],
+  ["fastapi", "FastAPI"],
+  ["supabase", "Supabase"],
+  ["postgres", "PostgreSQL"],
+  ["mongodb", "MongoDB"],
+  ["docker", "Docker"],
+  ["aws", "AWS"],
+  ["vercel", "Vercel"],
+  ["linux", "Linux"],
+  ["ubuntu", "Ubuntu"],
+  ["windows", "Windows"],
+  ["bash", "Bash"],
+  ["powershell", "PowerShell"],
+  ["vim", "Vim"],
+  ["visualstudio", "Visual Studio"],
+  ["vscode", "VS Code"],
+  ["idea", "IntelliJ IDEA"],
+  ["cmake", "CMake"],
+  ["pytorch", "PyTorch"],
+  ["tensorflow", "TensorFlow"],
+  ["sklearn", "scikit-learn"],
+  ["anaconda", "Anaconda"],
+  ["gmail", "Gmail"],
+  ["discord", "Discord"],
+  ["raspberrypi", "Raspberry Pi"],
+  ["qt", "Qt"],
+  ["latex", "LaTeX"],
+  ["cs", "C#"],
+  ["dotnet", ".NET"],
+  ["angular", "Angular"],
+  ["rust", "Rust"],
+  ["tauri", "Tauri"],
+  ["githubactions", "GitHub Actions"],
+];
+
+// Skills that skillicons.dev has no icon for.
+export const textSkills = [
+  "SQL Server / T-SQL",
+  "Telerik",
+  "Azure DevOps",
+  "Azure Blob Storage",
+  "Claude Code",
+  "OpenAI Codex",
 ];
 
 export const BtnList = [

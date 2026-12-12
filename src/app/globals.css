@@ -21,6 +21,19 @@
   @apply bg-background/20 border border-accent/30 border-solid backdrop-blur-[6px] shadow-glass-inset hover:shadow-glass-sm;
 }
 
+/* Darker custom-bg for longer text over a busy background */
+.project-card{
+  @apply bg-background/80;
+}
+
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-spin-slow,
+  .animate-spin-slow-reverse,
+  .bg-firefly-radial {
+    animation: none !important;
+  }
 }
 
 @keyframes move{

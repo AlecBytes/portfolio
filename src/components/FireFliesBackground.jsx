@@ -1,5 +1,6 @@
 "use client"
 import React, { useEffect, useState } from "react";
+import { useReducedMotion } from "framer-motion";
 
 const createFirefly = () => ({
     id: Math.random(),
@@ -11,7 +12,11 @@ const createFirefly = () => ({
 const FireFliesBackground = () => {
     const [fireflies, setFireflies] = useState([]);
 
+    const reduceMotion = useReducedMotion();
+
     useEffect(() => {
+        if (reduceMotion) return;
+
         const addFireflyPeriodically = () => {
             const newFirefly = createFirefly();
             setFireflies(currentFireflies =>
@@ -25,7 +30,7 @@ const FireFliesBackground = () => {
         const interval = setInterval(addFireflyPeriodically, 1000);
 
         return () => clearInterval(interval)
-    }, []);
+    }, [reduceMotion]);
 
 
     return (

@@ -1,39 +1,52 @@
 import React from "react";
 import ItemLayout from "./itemLayout";
+import SkillIcons from "../SkillIcons";
 import Image from "next/image";
 import diplomaPic from "../../../public/diploma.webp"
 import gradPic2 from "../../../public/grad-photo-handShake.webp"
 
 const AboutDetails = () => {
     return (
-        <section className="py-20 w-full">
+        <section className="py-10 w-full">
             <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
 
-                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
-                    <h2 className="text-xl md:text-2xl text-left w-full capitalize">
-                        Architect of Enchantment
+                <ItemLayout className={"col-span-full lg:col-span-8 row-span-3 flex-col items-start"}>
+                    <h2 className="text-xl md:text-2xl text-left w-full">
+                        Software Developer
                     </h2>
-                    <p className="font-light text-xs sm:text-sm md:text-base space-y-2">
-                        I recently transitioned into software development after earning my B.S. in Computer Science (<em>cum laude</em>, 3.95 GPA) from the University of Florida. I now work as a Junior Developer at Johnson &amp; Johnson Insurance, where I focus on SQL development, reporting, and insurance domain logic.
-                        <br /><br />
-                        Before that, I spent over a decade leading data migrations and onboarding projects at Enumerate, gaining deep experience in data transformation, client communication, and implementation strategy.
-                        <br /><br />
-                        I&apos;m especially interested in backend engineering, system design, and AI-driven applications — and always open to learning new tools and techniques. If you&apos;re working on something innovative or looking to connect around tech, I&apos;d love to chat.
+                    <div className="font-light text-sm md:text-base space-y-4">
+                        <p>
+                            I&apos;m a software developer with a background in data migration, team leadership, and enterprise software implementation. I enjoy solving complex problems, designing intuitive applications, and building practical, maintainable software.
+                        </p>
+                        <p>
+                            I joined Johnson &amp; Johnson Insurance as a Junior Developer in April 2025 and was promoted to Programmer I in May 2026. I develop and maintain insurance rating portals, business logic, reporting, and document generation systems using C#, .NET, Angular, TypeScript, SQL Server, Telerik, Azure DevOps, and Azure Blob Storage.
+                        </p>
+                        <p>
+                            I use AI-assisted software development with Claude Code and OpenAI Codex across professional and personal projects. My workflow emphasizes context management, efficient token usage, rapid prototyping, iterative refinement, and maintainable software.
+                        </p>
+                        <p>
+                            Before development, I progressed from technical support to Data Conversion Team Lead at Enumerate, leading data migration and customer onboarding projects. I earned my B.S. in Computer Science from the University of Florida in December 2024, graduating <em>cum laude</em> with a 3.93 GPA. Outside of work, I build personal projects and sharpen my programming and algorithmic problem-solving skills through challenges like Advent of Code.
+                        </p>
+                    </div>
+                </ItemLayout>
+
+                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
+                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
+                        13 <sub className="font-semibold text-base">months to promotion</sub>
                     </p>
                 </ItemLayout>
 
                 <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
                     <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        3.95 <sub className="font-semibold text-base">GPA @ UF, cum laude</sub>
+                        10+ <sub className="font-semibold text-base">years in the software industry</sub>
                     </p>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
+                <ItemLayout className={"col-span-full lg:col-span-4 text-accent"}>
                     <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        7 <sub className="font-semibold text-base">years in customer onboarding data conversion</sub>
+                        3.93 <sub className="font-semibold text-base">GPA @ UF, cum laude</sub>
                     </p>
                 </ItemLayout>
-
 
                 {/* <ItemLayout
                     className={"col-span-full sm:col-span-6 md:col-span-4 !p-0"}
@@ -54,12 +67,8 @@ const AboutDetails = () => {
                     />
                 </ItemLayout> */}
 
-                <ItemLayout className={"col-span-full"}> 
-                    <img className="w-full h-auto"
-                        src="https://skillicons.dev/icons?i=git,github,java,js,ts,py,cpp,r,processing,html,css,sass,tailwind,regex,md,vue,react,nextjs,vite,nodejs,npm,cypress,postman,apollo,graphql,fastapi,supabase,postgres,mongodb,docker,aws,vercel,linux,ubuntu,windows,bash,powershell,vim,visualstudio,vscode,idea,cmake,pytorch,tensorflow,sklearn,anaconda,gmail,discord,raspberrypi,qt,latex"
-                        alt="AlecBytes - Skills"
-                        loading="lazy"
-                    />
+                <ItemLayout className={"col-span-full flex-col"}>
+                    <SkillIcons />
                 </ItemLayout>
 
                 {/* <ItemLayout className={"col-span-full md:col-span-6 !p-0"}>
@@ -118,9 +127,9 @@ const AboutDetails = () => {
                 <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
                     <Image
                         src={diplomaPic}
-                        alt="Graduation Photo at University of Florida"
+                        alt="Bachelor of Science in Computer Science diploma, University of Florida, December 2024"
                         placeholder="blur"
-                        priority={true}
+                        loading="lazy"
                         sizes="(min-width: 1024px) 66vw, 100vw"
                         style={{
                             width: '100%',
@@ -138,6 +147,7 @@ const AboutDetails = () => {
                             UF Certified Electronic Credential Validation
                         </span>
                     </a>
+                    <p className="text-sm text-foreground/80">Credential ID available on request</p>
                 </ItemLayout>
 
                 <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4"}>

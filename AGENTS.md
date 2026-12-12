@@ -4,24 +4,25 @@ Alec Patterson's wizard-themed portfolio (alecbytes.com). Standing rules only: t
 
 ## Stack and architecture
 
-- Next.js 14 App Router, React 18, Tailwind 3, React Three Fiber/drei, Framer Motion. JavaScript only (`.js`/`.jsx`), npm, deployed on Vercel. No backend, database, or API routes.
+- Next.js 16 App Router, React 19, Tailwind 3, React Three Fiber/drei, Framer Motion. JavaScript only (`.js`/`.jsx`), npm, deployed on Vercel. No backend, database, or API routes.
 - Routes in `src/app` are thin server components: background image, 3D model, and one content component from `src/components/<feature>/index.jsx`. Put content and interactivity in the feature component.
 - `src/app/(sub pages)/layout.js` wraps every route except the homepage. The root layout mounts the fireflies, sound control, and analytics on all routes.
-- `src/app/data.js` holds the project list and homepage navigation (`BtnList`). The résumé page hardcodes its own copy of projects, and About and Résumé each hardcode skills and career facts, so change related copies together.
+- `src/app/data.js` holds projects (shared by the Projects cards and Résumé), skill icons (shared by About and Résumé), and homepage navigation (`BtnList`). Career facts are written separately in About and Résumé, and Résumé also has a text skills list, so change related copies together.
+- Every route exports `pageMetadata(...)` from `src/app/metadata.js`, which sets its canonical URL and social preview.
 - `BtnList` drives the orbit angles and the mobile two-column split. Adding or removing an entry changes the homepage layout.
 
 ## Commands
 
 - `npm run dev`, `npm run lint`, `npm run build`, `npm start`
-- There is no test suite. Lint currently passes with two `no-img-element` warnings for the skillicons images; add no new ones.
-- Stop the dev server before building; both write to `.next`.
+- There is no test suite. Lint currently passes with one `no-img-element` warning for the skillicons image; add no new ones.
+- Stay on ESLint 9 until the plugins in `eslint-config-next` support 10.
 
 ## Conventions
 
 - Import from `src` with `@/`. Match the surrounding file's formatting; do not reformat untouched code.
 - Add `"use client"` only where hooks, browser APIs, Framer Motion, or R3F need it. Keep route files as server components so they can export `metadata`.
-- Load 3D models with `next/dynamic` and `ssr: false`, inside `RenderModel`. `src/components/models` is gltfjsx output, and its GLBs are the compressed `*-transformed.glb` files in `public/models`.
-- Use the theme tokens (`background`, `foreground`, `muted`, `accent`) and the `custom-bg` glass class instead of new colors or card styles. `xs` is a custom 480px breakpoint.
+- Import 3D models from `@/components/models`, whose client wrapper loads them with `ssr: false`, and render them inside `RenderModel`. The model files are gltfjsx output, and its GLBs are the compressed `*-transformed.glb` files in `public/models`.
+- Use the theme tokens (`background`, `foreground`, `muted`, `accent`) and the `custom-bg` glass class instead of new colors or card styles. Add `project-card` to darken it behind longer text. `xs` is a custom 480px breakpoint.
 - Wrap About and Résumé cards in that feature's `ItemLayout`, on the 12-column grid.
 
 ## Integrations
@@ -30,7 +31,7 @@ Env values live in `.env.local` (gitignored) and Vercel. Never commit or print t
 
 | Integration | Notes |
 | --- | --- |
-| Chatbot (`/chatbot`) | Separate deployment, proxied in `next.config.mjs` via `NEXT_CHATBOT_DOMAIN`. If that is unset, the build fails on invalid rewrites. |
+| Chatbot (`/chatbot`) | Separate deployment, currently replaced by a local maintenance page with its `next.config.mjs` rewrites commented out. README.md has the steps to restore it. |
 | ROMnomicon demo (`/romnomicon-demo`) | Separate GitHub Pages deployment, proxied in `next.config.mjs`. Its base path and the trailing slash on the bare route are required. |
 | EmailJS contact form | `NEXT_PUBLIC_SERVICE_ID`, `NEXT_PUBLIC_TEMPLATE_ID`, `NEXT_PUBLIC_PUBLIC_KEY`; exposed to the browser. |
 | skillicons.dev | Skills image built from a list of IDs in the URL. Check that an ID is supported before adding it; use text for anything without an icon. |
@@ -43,7 +44,7 @@ A local page takes precedence over a rewrite for the same path. Changing one pro
 - Keep the wizard/fantasy identity: 3D models, fireflies, dark background, yellow accent, glass cards.
 - Do not change the homepage's appearance or layout unless asked.
 - Skills are additive. Never remove, recategorize, or restyle existing entries unless asked; they cover everything Alec has used at least once.
-- Every page must work on mobile, including descriptions and controls. Respect reduced-motion preferences in new animation.
+- Every page must work on mobile, including descriptions and controls. Respect reduced-motion preferences: `MotionProvider` covers Framer Motion and `RenderModel` covers 3D, but CSS animations need their own rule in `globals.css`.
 
 ## Content accuracy
 
@@ -68,6 +69,6 @@ A local page takes precedence over a rewrite for the same path. Changing one pro
 - Delegate only independent work with clear file ownership. Read-only research, link checks, and review are good candidates.
 - Give these files one writer at a time: `src/app/data.js`, `src/app/layout.js`, `src/components/resume/index.jsx`, `next.config.mjs`, `package.json` with its lockfile, and `README.md`. Most content work overlaps in them, so run it in sequence.
 - Settle shared data shapes before splitting up work that depends on them.
-- Parallel writers need separate worktrees, each with its own `npm ci` and `.env.local`. Never run two builds or dev servers in one checkout.
+- Parallel writers need separate worktrees, each with its own `npm ci` and `.env.local`. Next.js allows only one build and one dev server per checkout.
 - Give each subagent the issue number, owned files, and relevant constraints. Have it return changed files, checks run, and open questions.
 - The coordinating agent reviews the combined diff and runs the final checks.

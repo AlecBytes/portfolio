@@ -2,10 +2,13 @@ import Image from "next/image";
 import bg from "../../public/background/home-background.png"
 import RenderModel from "@/components/RenderModel";
 import Navigation from "@/components/navigation";
+import { pageMetadata } from "./metadata";
 
-import dynamic from "next/dynamic";
-const Wizard = dynamic(() => import ("@/components/models/Wizard"), {
-  ssr: false
+import { Wizard } from "@/components/models";
+export const metadata = pageMetadata({
+  description:
+    "Portfolio of Alec Patterson, a software developer working with C#, .NET, Angular, SQL Server, and AI-assisted software engineering.",
+  path: "/",
 });
 
 export default function Home() {

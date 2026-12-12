@@ -2,15 +2,18 @@ import Image from "next/image";
 import bg from "../../../../public/background/projects-background.png"
 import ProjectList from "@/components/projects";
 import { projectsData } from "../../data";
+import { pageMetadata } from "../../metadata";
 import RenderModel from "@/components/RenderModel";
-// import Staff from "@/components/models/Staff";
-import dynamic from "next/dynamic";
+import { Staff } from "@/components/models";
 
-const Staff = dynamic(() => import ("@/components/models/Staff"), {
-  ssr: false
+export const metadata = pageMetadata({
+  title: "Projects",
+  description:
+    "Projects by Alec Patterson, including ROMnomicon, a retro game library and SD card manager built with Angular, TypeScript, Rust, and Tauri.",
+  path: "/projects",
 });
 
-export default function Home() {
+export default function Projects() {
   return (
     <>
       <Image 

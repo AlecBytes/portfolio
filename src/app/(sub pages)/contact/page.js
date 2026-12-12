@@ -1,6 +1,13 @@
 import Image from "next/image";
 import bg from "../../../../public/background/contact-background.png"
 import Form from "@/components/contact/Form";
+import { pageMetadata } from "../../metadata";
+
+export const metadata = pageMetadata({
+  title: "Contact",
+  description: "Send a message to Alec Patterson, software developer.",
+  path: "/contact",
+});
 
 export default function Contact() {
   return (

@@ -31,20 +31,3 @@ export default function HatModel(props) {
 }
 
 useGLTF.preload('/models/book-transformed.glb')
-
-export function Model(props) {
-  const { nodes, materials } = useGLTF('/book-transformed.glb')
-  return (
-    <group {...props} dispose={null}>
-      <mesh
-        castShadow
-        receiveShadow
-        geometry={nodes.high_poly_default_0.geometry}
-        material={materials['default']}
-        rotation={[-Math.PI, 0, Math.PI]}
-      />
-    </group>
-  )
-}
-
-useGLTF.preload('/book-transformed.glb')

@@ -1,81 +1,73 @@
 import React from "react";
 import ItemLayout from "./itemLayout";
+import SkillIcons from "../SkillIcons";
+import ProjectLinks from "../projects/ProjectLinks";
+import { projectsData } from "@/app/data";
 
 const ResumeDetails = () => {
     return (
-        <section className="py-20 w-full">
+        <section className="py-10 w-full">
             <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
-                {/* Education Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        EDUCATION:
-                    </p>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
-                    <div className="font-light text-base 2xl:text-xl">
-                        <h3 className="font-semibold text-accent 2xl:text-xl">University of Florida</h3>
-                        <p className="2xl:text-xl">Bachelor of Science in <span className="font-semibold">Computer Science</span>, <em>Cum Laude</em></p>
-                        <p className="2xl:text-xl">College of Liberal Arts and Sciences</p>
-                        <p className="2xl:text-xl">December 2024 | Gainesville, FL</p>
-                        <p className="2xl:text-xl">3.95 GPA</p>
-                        <p className="mt-2 2xl:text-xl"><span className="font-semibold">Relevant Courses:</span> Software Engineering, Data Structures and Algorithms, Operating Systems, Computer Organization, Algorithm Abstraction and Design, Advanced Programming Fundamentals, Information and Database Management Systems, Enterprise Software Engineering Practices, Information Security, Data Science</p>
-                    </div>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-4 lg:row-span-1"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        3.95 GPA
-                    </p>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-4 lg:row-span-1"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        2024 Grad
-                    </p>
-                </ItemLayout>
-
                 {/* Experience Section */}
                 <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
                         EXPERIENCE:
-                    </p>
+                    </h2>
                 </ItemLayout>
-                
-                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start row-span-2">
+
+                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start">
                     <div className="space-y-6">
                         <div>
-                            <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl">
-                                <span className="text-accent">Junior Software Developer</span>
-                            </h3>
-                            <p className="2xl:text-2xl">Johnson & Johnson, Inc. | April 2025 - <span className="text-accent">Present</span></p>
+                            <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl text-accent">Johnson & Johnson Insurance</h3>
                             <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/60">St. Petersburg, FL (Remote)</p>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Programmer I</h4>
+                            <p className="2xl:text-2xl">May 2026 - <span className="text-accent">Present</span></p>
                             <ul className="list-disc ml-4 mt-2 space-y-1 xl:text-xl 2xl:text-2xl">
-                                <li>Develop and maintain <span className="font-semibold">T-SQL stored procedures</span> and database functions supporting Motion&apos;s Flood and High Value Homes rating platform.</li>
-                                <li>Enhance system reliability with <span className="font-semibold">debug logging, new database tables, and versioned schema changes</span> to meet compliance and audit needs.</li>
-                                <li>Maintenance on <span className="font-semibold">Telerik reports</span> and PDF delivery via <span className="font-semibold">Azure Blob Storage</span>.</li>
+                                <li>Develop and maintain <span className="font-semibold">insurance rating portals</span> and business logic with <span className="font-semibold">C#, .NET, Angular, and TypeScript</span>.</li>
+                                <li>Write <span className="font-semibold">T-SQL</span> for SQL Server in support of rating, reporting, and insurance business logic.</li>
+                                <li>Develop and maintain reporting and document generation systems with <span className="font-semibold">Telerik</span>, <span className="font-semibold">Azure Blob Storage</span>, and <span className="font-semibold">Azure DevOps</span>.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Junior Developer</h4>
+                            <p className="2xl:text-2xl">April 2025 - May 2026</p>
+                            <ul className="list-disc ml-4 mt-2 space-y-1 xl:text-xl 2xl:text-2xl">
+                                <li>Developed and maintained <span className="font-semibold">T-SQL stored procedures</span> and database functions supporting Motion&apos;s Flood and High Value Homes rating platform.</li>
+                                <li>Enhanced system reliability with <span className="font-semibold">debug logging, new database tables, and versioned schema changes</span> to meet compliance and audit needs.</li>
+                                <li>Maintained <span className="font-semibold">Telerik reports</span> and PDF delivery via <span className="font-semibold">Azure Blob Storage</span>.</li>
                             </ul>
                         </div>
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start row-span-2">
+                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start">
                     <div className="space-y-6">
                         <div>
-                            <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl">
-                                <span className="text-accent">Data Migration Specialist</span>: Implementation Services
-                            </h3>
-                            <p className="2xl:text-2xl">Enumerate (formerly TOPS Software) | January 2020 - <span className="text-accent">Present</span></p>
+                            <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl text-accent">Enumerate (formerly TOPS Software)</h3>
                             <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/60">Clearwater, FL (Remote)</p>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Data Conversion Team Lead</h4>
+                            <p className="2xl:text-2xl">January 2021 - April 2025</p>
+                            <ul className="list-disc ml-4 mt-2 space-y-1 xl:text-xl 2xl:text-2xl">
+                                <li>Led the data conversion team for SaaS customer onboarding projects.</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Data Conversion Specialist</h4>
+                            <p className="2xl:text-2xl">January 2020 - December 2020</p>
+                        </div>
+                        <div>
+                            <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Highlights across both roles</h4>
                             <ul className="list-disc ml-4 mt-2 space-y-1 xl:text-xl 2xl:text-2xl">
                                 <li>Developed & deployed a Python automation tool that cut manual data validation time by 50%.</li>
                                 <li>Reduced file transfer size by up to 90% through a custom JavaScript filter, accelerating enterprise data migration.</li>
                                 <li>Collaborated with engineers to refine the &quot;New Community Setup Wizard&quot;, leveraging data migration expertise.</li>
                                 <li>Accelerated data-migration workflows, reducing time-to-value from 90 days to 60 days.</li>
-                                <li>Team lead of Data Conversions for SaaS customer onboarding projects.</li>
-                                <li>Complete 3-15 data conversion projects each month.</li>
+                                <li>Completed 3-15 data conversion projects each month.</li>
                             </ul>
-
                         </div>
                     </div>
                 </ItemLayout>
@@ -109,10 +101,11 @@ const ResumeDetails = () => {
                     </div>
                 </ItemLayout>
 
+                {/* Skills Section */}
                 <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
                         SKILLS:
-                    </p>
+                    </h2>
                 </ItemLayout>
 
                 <ItemLayout className="col-span-full flex-col items-start row-span-1">
@@ -121,136 +114,74 @@ const ResumeDetails = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div>
                             <span className="font-semibold">Languages/Frameworks:</span><br />
-                            Java (OOP), Python, JavaScript (React/Node), GraphQL, SQL (Oracle/PostgreSQL), C++, R, HTML/CSS, TypeScript
+                            Java (OOP), Python, JavaScript (React/Node), GraphQL, SQL (Oracle/PostgreSQL), C++, R, HTML/CSS, TypeScript, C#, .NET, Angular, SQL Server/T-SQL, Rust, Tauri
                             </div>
                             <div>
                             <span className="font-semibold">Cloud & DevOps:</span><br />
-                            Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker
+                            Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, Azure DevOps, Azure Blob Storage, GitHub Actions
                             </div>
                             <div>
                             <span className="font-semibold">Developer Tools:</span><br />
-                            Git, Jira, Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar
+                            Git, Jira, Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar, Telerik, Claude Code, OpenAI Codex
                             </div>
                         </div>
                         </div>
                     </div>
                 </ItemLayout>
 
-
-                <ItemLayout className={"col-span-full"}> 
-                    <img className="w-full h-auto"
-                        src="https://skillicons.dev/icons?i=git,github,java,js,ts,py,cpp,r,processing,html,css,sass,tailwind,regex,md,vue,react,nextjs,vite,nodejs,npm,cypress,postman,apollo,graphql,fastapi,supabase,postgres,mongodb,docker,aws,vercel,linux,ubuntu,windows,bash,powershell,vim,visualstudio,vscode,idea,cmake,pytorch,tensorflow,sklearn,anaconda,gmail,discord,raspberrypi,qt,latex,
-"
-                        alt="AlecBytes - Skills"
-                        loading="lazy"
-                    />
+                <ItemLayout className={"col-span-full flex-col"}>
+                    <SkillIcons />
                 </ItemLayout>
 
+                {/* Projects Section */}
                 <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
                         PROJECTS:
+                    </h2>
+                </ItemLayout>
+
+                {projectsData.map(({id, name, tagline, stack, date, highlights, links, note}) => (
+                    <ItemLayout key={id} className={"col-span-full xl:col-span-6 flex-col items-start"}>
+                        <div>
+                            <h3 className="font-semibold text-lg">{name}: {tagline}</h3>
+                            <p>{stack.join(", ")} | {date}</p>
+                            <ul className="list-disc ml-4 mt-2 space-y-1">
+                                {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                            </ul>
+                            <ProjectLinks name={name} links={links} note={note} className="mt-4" />
+                        </div>
+                    </ItemLayout>
+                ))}
+
+                {/* Education Section */}
+                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
+                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                        EDUCATION:
+                    </h2>
+                </ItemLayout>
+
+                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
+                    <div className="font-light text-base 2xl:text-xl">
+                        <h3 className="font-semibold text-accent 2xl:text-xl">University of Florida</h3>
+                        <p className="2xl:text-xl">Bachelor of Science in <span className="font-semibold">Computer Science</span>, <em>Cum Laude</em></p>
+                        <p className="2xl:text-xl">College of Liberal Arts and Sciences</p>
+                        <p className="2xl:text-xl">December 2024 | Gainesville, FL</p>
+                        <p className="2xl:text-xl">3.93 GPA</p>
+                        <p className="mt-2 2xl:text-xl"><span className="font-semibold">Relevant Courses:</span> Software Engineering, Data Structures and Algorithms, Operating Systems, Information and Database Management Systems, Information Security, Data Science</p>
+                    </div>
+                </ItemLayout>
+
+                <ItemLayout className={"col-span-full lg:col-span-4 lg:row-span-1"}>
+                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                        3.93 GPA
                     </p>
                 </ItemLayout>
- 
-                {/* Projects Section */}
 
-                <ItemLayout className={"col-span-full xl:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* Portfolio */}
-                        <div>
-                            <h3 className="font-semibold text-lg">Personal Portfolio Website</h3>
-                            <p className="">Next.js, Tailwind CSS, Three.js, Vercel | Feb 2025</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Skill Icons: A section of my portfolio showcases the various programming languages and developer tools I&apos;ve used. Each skill is displayed as a visual icon.</li>
-                                <li>Gen AI 3D Model: I used meshy.ai to generate a 3D model from my graduation photo and tapped into additional 3D assets from Sketchfab. The result? A fun, immersive experience that merges code with a bit of magic.</li>
-                                <li>Engaging Animations & Effects: Thanks to framer-motion and Three.js integration, the site is packed with smooth transitions and interactive elements.</li>
-                                <li>Email Contact Form: Implemented react-hook-form for a seamless email form, allowing anyone to send me an email.</li>
-                                <li>GitHub Stats API: Integrated GitHub stats API with React components to highlight my contributions.</li>
-                                <li><a href="https://www.alecbytes.com/" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Live Demo</a> | <a href="https://github.com/AlecBytes/portfolio" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
+                <ItemLayout className={"col-span-full lg:col-span-4 lg:row-span-1"}>
+                    <p className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                        2024 Grad
+                    </p>
                 </ItemLayout>
-
-                <ItemLayout className={"col-span-full xl:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* Chatbot */}
-                        <div>
-                            <h3 className="font-semibold text-lg">Chatbot - Retrieval Augmented Generation (RAG)</h3>
-                            <p className="">Next.js, Tailwind CSS, Vercel AI SDK, OpenAI API, PostgreSQL vector db | Mar 2025</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Built a chatbot using retrieval-augmented generation (RAG) to answer questions based on external data.</li>
-                                <li>Started with a Vercel AI SDK template, refining the prompt and embedding structured resume data into a vector database.</li>
-                                <li>Tested and iterated on a working prototype, improving response accuracy by fine-tuning embeddings.</li>
-                                <li>Currently expanding the knowledge base and re-embedding updated information for better retrieval.</li>
-                                <li><a href="https://www.alecbytes.com/chatbot" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Live Demo</a> | <a href="https://github.com/AlecBytes/rag-chatbot-alec" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </ItemLayout>
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* ChainLink */}
-                        <div>
-                            <h3 className="font-semibold text-lg">ChainLink: Social App for Cyclists</h3>
-                            <p className="">React, JavaScript, Node.js, MongoDB, AWS | Sept 2024 - Dec 2024</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Led security enhancements and new features (friend system, ride sharing, password reset flow).</li>
-                                <li>Collaborated with a 3-person dev team for production readiness using AWS.</li>
-                                <li><a href="https://chainlink.connexx-ai.com/" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Live Demo</a> | <a href="https://github.com/AlecBytes/connexx-chainlink" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* PantryPal */}
-                        <div>
-                            <h3 className="font-semibold text-lg">PantryPal: Food Donation Platform</h3>
-                            <p className="">Vue.js, Node.js, PostgreSQL, Supabase Auth, Vercel | Aug 2023 - Dec 2023</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Engineered a dynamic feed & notification system connecting restaurants&apos; surplus food with local charities.</li>
-                                <li>Led a 3-person team, focusing on secure architecture, efficient data flow, and real-time concurrency.</li>
-                                <li><a href="https://pantrypal-lac.vercel.app" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Live Demo</a> | <a href="https://github.com/AlecBytes/PantryPal" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* Baseball Data Trends */}
-                        <div>
-                            <h3 className="font-semibold text-lg">Baseball Data Trend Visualizations</h3>
-                            <p className="">SQL, Vue.js, Node.js, Oracle Cloud | Aug 2023 - Dec 2023</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Five interactive visualizations of baseball statistical data, hosted on Oracle Cloud with an Autonomous SQL Database</li>
-                                <li>Frontend built with Vue.js & Quasar, backend powered by Node.js & Express</li>
-                                <li>REST API for querying and fetching data with SQL.</li>
-                                <li>Authored optimized SQL queries to uncover key data trends in baseball statistics.</li>
-                                <li><a href="https://baseballdatatrends.com" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">Live Demo</a> | <a href="https://github.com/AlecBytes/dbProject" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start"}>
-                    <div className="space-y-6">
-                        {/* AI Prediction Project */}
-                        <div>
-                            <h3 className="font-semibold text-lg">AI Prediction of Song Genre and Popularity</h3>
-                            <p className="">Python, Jupyter, PyTorch, scikit-learn | May 2023 - Jul 2023</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                <li>Analyzed a Spotify dataset, exploring and visualizing correlations between audio features and song popularity.</li>
-                                <li>Preprocessed data using Python and pandas with dimensionality reduction techniques for optimized model inputs.</li>
-                                <li>Developed and evaluated Random Forest and Neural Network models for genre and popularity prediction.</li>
-                                <li><a href="https://github.com/AlecBytes/DataScienceFinalProject" className="text-accent hover:underline" target="_blank" rel="noopener noreferrer">GitHub</a></li>
-                            </ul>
-                        </div>
-                    </div>
-                </ItemLayout>
-
             </div>
         </section>
     )

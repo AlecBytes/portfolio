@@ -1,93 +1,109 @@
 "use client"
-import React, { useCallback, useEffect, useRef, useState } from "react"
+import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion } from 'framer-motion'
 import { Volume2, VolumeX } from "lucide-react"
-import { createPortal } from "react-dom"
 
-const Modal = ({onClose, toggle}) => {
-    return createPortal(
-        <div className="fixed inset-0 bg-background/60 backdrop-blur-sm flex items-center justify-center">
-            <div className="bg-background/20 border border-accent/30 border-solid backdrop-blur-[6px] py-8 px-6 xs:px-10 sm:px-16 rounded shadow-glass-inset text-center space-y-8">
-                
-                <p className="font-light">Would you like the background music to play?</p>
+const STORAGE_KEY = "musicConsent"
+const INTERACTION_EVENTS = ["click", "keydown", "touchend"]
 
-                <div className="flex item-center justify-center space-x-4">
-                    <button onClick={toggle} className="px-4 py-2 border border-accent/30 border-solid hover:shadow-glass-sm rounded mr-2">Yes</button>
-                    <button onClick={onClose} className="px-4 py-2 border border-accent/30 border-solid hover:shadow-glass-sm rounded">No</button>
-                </div>
+// The visitor's saved choice. Music stays off until they turn it on. The in-memory
+// copy keeps the toggle working when localStorage is unavailable.
+let preference = null
+const subscribers = new Set()
 
-            </div>
-        </div>,
+const subscribe = (callback) => {
+    subscribers.add(callback)
+    return () => subscribers.delete(callback)
+}
 
-        document.getElementById("my-modal")
-    )
+const getPreference = () => {
+    if(preference === null){
+        try {
+            preference = localStorage.getItem(STORAGE_KEY) === "true"
+        } catch {
+            preference = false
+        }
+    }
+    return preference
+}
+
+const setPreference = (value) => {
+    preference = value
+    try {
+        localStorage.setItem(STORAGE_KEY, String(value))
+    } catch {
+        // Storage is blocked: the choice lasts until the page reloads.
+    }
+    subscribers.forEach((callback) => callback())
 }
 
 const Sound = () => {
     const audioRef = useRef(null)
+    const buttonRef = useRef(null)
     const [isPlaying, setIsPlaying] = useState(false)
-    const [showModal, setShowModal] = useState(false)
+    const musicEnabled = useSyncExternalStore(subscribe, getPreference, () => false)
 
-    const handleFirstUserInteraction = useCallback(() => {
-        const musicConsent = localStorage.getItem("musicConsent")
-        if(musicConsent === "true" && !isPlaying){
-            audioRef.current.play()
-            setIsPlaying(true)
-        }
-
-        ["click", "keydown", "touchstart"].forEach((event) =>
-            document.removeEventListener(event, handleFirstUserInteraction)
-        ) 
-    }, [isPlaying])
-
+    // Resume music for visitors who opted in. Browsers may block playback until the
+    // visitor interacts with the page, so keep trying on interaction until it starts.
     useEffect(() => {
-        const consent = localStorage.getItem("musicConsent")
-        const consentTime = localStorage.getItem("consentTime")
+        if(!musicEnabled) return
 
-        if(consent && consentTime && new Date(consentTime).getTime() + 3*24*60*60*1000 > new Date()) {
-            setIsPlaying(consent === "true")
+        const audio = audioRef.current
 
-            if(consent === "true"){
-                ["click", "keydown", "touchstart"].forEach((event) =>
-                    document.addEventListener(event, handleFirstUserInteraction )
-                ) 
-            }
-        }else{
-            setShowModal(true)
+        const removeListeners = () => {
+            INTERACTION_EVENTS.forEach((event) => document.removeEventListener(event, handleInteraction))
         }
 
-    }, [handleFirstUserInteraction])
+        const start = () => {
+            audio.play().then(removeListeners, () => {})
+        }
+
+        function handleInteraction(event){
+            // The toggle handles its own clicks and key presses.
+            if(!buttonRef.current?.contains(event.target)) start()
+        }
+
+        INTERACTION_EVENTS.forEach((event) => document.addEventListener(event, handleInteraction))
+        start()
+
+        return removeListeners
+    }, [musicEnabled])
 
     const toggle = () => {
-        const newState = !isPlaying
-        setIsPlaying(!isPlaying)
-        !isPlaying ? audioRef.current.play() : audioRef.current.pause()
-        localStorage.setItem("musicConsent", String(newState))
-        localStorage.setItem("consentTime", new Date().toISOString())
-        setShowModal(false)
+        if(isPlaying){
+            audioRef.current.pause()
+            setPreference(false)
+        }else{
+            audioRef.current.play().catch(() => {})
+            setPreference(true)
+        }
     }
 
     return (
         <div className='fixed top-4 right-2.5 xs:right-4 z-50 group'>
 
-            {
-                showModal && <Modal onClose={() => setShowModal(false)} toggle={toggle} />
-            }
-
-            <audio ref={audioRef} loop>
+            <audio
+                ref={audioRef}
+                loop
+                preload="none"
+                onPlay={() => setIsPlaying(true)}
+                onPause={() => setIsPlaying(false)}
+            >
                 <source src={"/audio/birds39-forest-20772.mp3"} type="audio/mpeg" />
                 your browser does not support the audio element
             </audio>
             
         <motion.button
 
+            ref={buttonRef}
             onClick={toggle}
             initial={{scale: 0}}
             animate={{scale: 1}}
             transition={{delay: 1}}
 
             className='w-10 h-10 xs:w-14 xs:h-14 text-foreground rounded-full flex items-center justify-center cursor-pointer z-50 p-2.5 xs:p-4 custom-bg'
-            aria-label={"Sound control button"}
+            aria-label={"Background music"}
+            aria-pressed={isPlaying}
             name={"Sound control button"}
         >
         {
