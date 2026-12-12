@@ -1,6 +1,21 @@
 /** Public GitHub Pages deployment of the ROMnomicon web demo (no trailing slash). */
 const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
 
+// The chatbot is deployed separately. /chatbot is a local page with a notice that links to
+// /chatbot/chat. The chatbot's own code expects the api and static paths below. Without
+// NEXT_CHATBOT_DOMAIN (origin, no trailing slash) these are skipped and the link is hidden.
+const CHATBOT = process.env.NEXT_CHATBOT_DOMAIN;
+const chatbotRewrites = CHATBOT
+  ? [
+      { source: '/chatbot/chat', destination: `${CHATBOT}/` },
+      { source: '/chatbot/api/:path*', destination: `${CHATBOT}/api/:path*` },
+      {
+        source: '/chatbot-static/_next/:path*',
+        destination: `${CHATBOT}/chatbot-static/_next/:path*`,
+      },
+    ]
+  : [];
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
     // Any other config here (e.g. reactStrictMode)
@@ -8,27 +23,7 @@ const nextConfig = {
   
     async rewrites() {
       return [
-        {
-          source: '/chatbot/api/:path*',
-          destination: `${process.env.NEXT_CHATBOT_DOMAIN}/api/:path*`,
-        },
-        // 1) Rewrite /chatbot -> chatbot's root /
-        {
-          source: '/chatbot',
-          destination: `${process.env.NEXT_CHATBOT_DOMAIN}/`,  
-        },
-
-        // 2) Rewrite /chatbot/:path* -> chatbot's /:path*
-        {
-          source: '/chatbot/:path*',
-          destination: `${process.env.NEXT_CHATBOT_DOMAIN}/:path*`,  
-        },
-
-        // 3) Serve chatbot’s static assets
-        {
-          source: '/chatbot-static/_next/:path*',
-          destination: `${process.env.NEXT_CHATBOT_DOMAIN}/chatbot-static/_next/:path*`,
-        },
+        ...chatbotRewrites,
 
         // ROMnomicon web demo, deployed separately to GitHub Pages by the ROMnomicon
         // repository. The demo is built with <base href="/romnomicon-demo/">, so the same

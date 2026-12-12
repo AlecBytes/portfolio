@@ -14,19 +14,21 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 
 ### **🌍 Pages & Sections**  
 
-- **Home** → Animated navigation buttons  
-- **Resume** → Education, work experience, and skills  
-- **About** → Skill icons, GitHub statistics  
-- **Projects** → Links to project demos  
+- **Home** → Animated navigation buttons and a 3D wizard
+- **Resume** → Experience, skills, projects, and education
+- **About** → Professional summary, skill icons, and education
+- **Projects** → Project cards with tech stacks, demos, and source links
+- **ROMnomicon** → Case study for my retro game library and SD card manager
 - **Contact** → Send me an email
-- **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec))
+- **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)), with a notice that it is no longer updated
+
+Background music is off by default and can be turned on with the sound button.
 
 ### **🔗 External Links**  
 
 - 📄 **Resume PDF**  
 - 🔗 **GitHub Profile**  
 - 🔗 **LinkedIn Profile**  
-- 🔗 **Twitter (X) Profile**  
 
 ---
 
@@ -68,7 +70,7 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 
 - 📈 [GitHub ReadMe Stats](https://github.com/anuraghazra/github-readme-stats)  
 - 🎯 [GitHub ReadMe Streak Stats](https://github.com/denvercoder1/github-readme-streak-stats)  
-- 🛠 [Skill Icons](https://github.com/tandpfun/skill-icons)  
+- 🛠 [Skill Icons](https://github.com/tandpfun/skill-icons), with extra logos from [Devicon](https://github.com/devicons/devicon), [Lobe Icons](https://github.com/lobehub/lobe-icons), Microsoft Azure, and Progress Telerik  
 
 ### **🎵 Audio**  
 
@@ -80,38 +82,61 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 
 ### Home
 
-![Home Page 1080p](./public/readme/home.png)
+![Home page](public/readme/home.webp)
 
 ### Projects
 
-![Projects Page 1080p](public/readme/projects.png)
+![Projects page](public/readme/projects.webp)
 
-### Contact
+### ROMnomicon Case Study
 
-![Contact Page 1080p](public/readme/contact.png)
+![ROMnomicon Case Study page](public/readme/romnomicon.webp)
 
 ### About
 
-![About Page 1080p p1](public/readme/about.png)
-![About Page 1080p p2](<public/readme/about 2.png>)
-![About Page 1080p p3](<public/readme/about 3.png>)
-![About Page 1080p p4](<public/readme/about 4.png>)
-![About Page 1080p p5](<public/readme/about 5.png>)
+![About page](public/readme/about.webp)
 
 ### Resume
 
-![Resume Page 1080p p1](<public/readme/resume 1.png>)
-![Resume Page 1080p p2](<public/readme/resume 2.png>)
-![Resume Page 1080p p3](<public/readme/resume 3.png>)
-![Resume Page 1080p p4](<public/readme/resume 4.png>)
-![Resume Page 1080p p5](<public/readme/resume 5.png>)
-![Resume Page 1080p p6](<public/readme/resume 6.png>)
+![Resume page](public/readme/resume.webp)
+
+### Contact
+
+![Contact page](public/readme/contact.webp)
+
+### Chatbot Notice
+
+![Chatbot Notice page](public/readme/chatbot.webp)
 
 ---
 
-## 🚀 **Project Setup**  
+## 🚀 **Project Setup**
 
-This project is built with [Next.js](https://nextjs.org/) and bootstrapped using [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).  
+Requires Node.js 20.9 or later.
+
+```sh
+npm install
+npm run dev     # http://localhost:3000
+npm run lint
+npm run build && npm start
+```
+
+The site builds without any environment variables. To send email from the contact form, add your [Email.js](https://www.emailjs.com/) values to `.env.local`:
+
+```sh
+NEXT_PUBLIC_SERVICE_ID=
+NEXT_PUBLIC_TEMPLATE_ID=
+NEXT_PUBLIC_PUBLIC_KEY=
+```
+
+### Integration routes
+
+| Route | Status |
+| --- | --- |
+| `/romnomicon-demo` | Shows a "demo paused" page for now. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
+| `/chatbot` | Local notice page that links to `/chatbot/chat`, which is proxied to the chatbot's own deployment. |
+
+The chatbot is optional. To link to it from `/chatbot`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel. Without it, the site builds normally and the link is hidden.
 
 ## 🙌 Credits
 

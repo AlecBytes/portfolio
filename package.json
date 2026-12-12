@@ -6,28 +6,28 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "next lint"
+    "lint": "eslint ."
   },
   "dependencies": {
     "@emailjs/browser": "^4.2.0",
-    "@react-three/drei": "^9.99.5",
-    "@react-three/fiber": "^8.15.16",
+    "@react-three/drei": "^10.7.9",
+    "@react-three/fiber": "^9.8.2",
     "@vercel/analytics": "^1.5.0",
     "@vercel/speed-insights": "^1.2.0",
     "clsx": "^2.1.0",
     "framer-motion": "^11.0.8",
-    "lucide-react": "^0.344.0",
-    "next": "14.2.10",
-    "react": "^18",
-    "react-dom": "^18",
+    "lucide-react": "^0.577.0",
+    "next": "16.5.1",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
     "react-hook-form": "^7.51.0",
     "sonner": "^1.4.3",
     "three": "^0.162.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.0.1",
-    "eslint": "^8",
-    "eslint-config-next": "14.1.1",
+    "eslint": "^9.39.5",
+    "eslint-config-next": "16.5.1",
     "postcss": "^8",
     "tailwindcss": "^3.3.0"
   }

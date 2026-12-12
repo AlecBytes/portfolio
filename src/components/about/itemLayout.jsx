@@ -6,8 +6,8 @@ const ItemLayout = ({children, className}) => {
     return (
         <motion.div
 
-            initial={{scale:0}}
-            whileInView={{scale: 1}}
+            initial={{opacity: 0, scale: 0.9}}
+            whileInView={{opacity: 1, scale: 1}}
             transition={{duration: 0.5}}
             viewport={{once: true}}
 

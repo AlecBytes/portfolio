@@ -1,16 +1,18 @@
 import Image from "next/image";
 import bg from "../../../../public/background/projects-background.png"
 import ProjectList from "@/components/projects";
+import ProjectStaff from "@/components/projects/ProjectStaff";
 import { projectsData } from "../../data";
-import RenderModel from "@/components/RenderModel";
-// import Staff from "@/components/models/Staff";
-import dynamic from "next/dynamic";
+import { pageMetadata } from "../../metadata";
 
-const Staff = dynamic(() => import ("@/components/models/Staff"), {
-  ssr: false
+export const metadata = pageMetadata({
+  title: "Projects",
+  description:
+    "Projects by Alec Patterson, including ROMnomicon, a retro game library and SD card manager built with Angular, TypeScript, Rust, and Tauri.",
+  path: "/projects",
 });
 
-export default function Home() {
+export default function Projects() {
   return (
     <>
       <Image 
@@ -21,11 +23,7 @@ export default function Home() {
     
         <ProjectList projects={projectsData} />
 
-        <div className='flex items-center justify-center fixed top-16 lg:top-20 -translate-x-1/2 lg:translate-x-0 -z-10 left-1/2 lg:-left-24 h-screen'>
-            <RenderModel>
-            <Staff />
-            </RenderModel>
-        </div>
+        <ProjectStaff />
     </>
   );
 }

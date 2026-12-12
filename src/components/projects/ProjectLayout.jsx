@@ -1,31 +1,48 @@
 import { motion } from 'framer-motion';
-import Link from 'next/link';
+import Image from 'next/image';
+import clsx from 'clsx';
+import ProjectLinks from './ProjectLinks';
 
-const item= {
-    hidden: {opacity: 0, y:100},
-    show: {opacity: 1, y:0}
-}
-
-const ProjectLink = motion(Link)
-
-const ProjectLayout = ({name, description, date, demoLink}) => {
+const ProjectLayout = ({name, tagline, description, stack, status, date, image, links, note, isFlagship}) => {
     return(
-        <ProjectLink
-        variants={item}
-        href={demoLink}
-        target={'_blank'}
-         className='text-sm md:text-base flex items-center justify-between w-full relative rounded-lg overflow-hidden p-4 md:p-6 custom-bg'>
+        <motion.article
+            initial={{opacity: 0, scale: 0.9}}
+            whileInView={{opacity: 1, scale: 1}}
+            transition={{duration: 0.5}}
+            viewport={{once: true}}
+            className={clsx(
+                'custom-bg project-card rounded-xl p-6 flex flex-col gap-4',
+                isFlagship && 'md:col-span-2 lg:p-8'
+            )}
+        >
+            <header>
+                <div className='flex flex-wrap items-start justify-between gap-x-4 gap-y-2'>
+                    <h3 className={clsx('font-semibold text-accent', isFlagship ? 'text-2xl lg:text-3xl' : 'text-xl')}>{name}</h3>
+                    {status && <span className='px-3 py-1 text-xs rounded-full border border-accent/30 whitespace-nowrap'>{status}</span>}
+                </div>
+                <p className='text-sm text-foreground/80 mt-1'>{tagline} | {date}</p>
+            </header>
 
-            <div className='flex items-center justify-center space-x-2'>
-                <h2 className='text-foreground'>{name}</h2>
-                <p className='text-muted hidden sm:inline-block'>{description}</p>
+            <div className={clsx('flex flex-col gap-4 flex-1', image && 'lg:grid lg:grid-cols-2 lg:gap-8 lg:items-center')}>
+                {image && (
+                    <Image
+                        {...image}
+                        alt={image.alt}
+                        sizes="(min-width: 1024px) 450px, 100vw"
+                        className='w-full h-auto rounded-lg border border-accent/30'
+                    />
+                )}
+                <div className='flex flex-col gap-4 flex-1'>
+                    <p className='font-light text-sm md:text-base'>{description}</p>
+                    <ul aria-label="Technology stack" className='flex flex-wrap gap-2'>
+                        {stack.map((tech) => (
+                            <li key={tech} className='px-2 py-1 text-xs rounded bg-foreground/10'>{tech}</li>
+                        ))}
+                    </ul>
+                    <ProjectLinks name={name} links={links} note={note} className='mt-auto' />
+                </div>
             </div>
-<div className='self-end flex-1 mx-2 mb-1 bg-transparent border-b border-dashed border-muted' />
-            <p className='text-muted sm:text-foreground'>
-                {new Date(date).toDateString()}
-            </p>
-        
-        </ProjectLink>
+        </motion.article>
     )
 }
 
