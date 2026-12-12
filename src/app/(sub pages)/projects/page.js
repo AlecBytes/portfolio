@@ -1,10 +1,9 @@
 import Image from "next/image";
 import bg from "../../../../public/background/projects-background.png"
 import ProjectList from "@/components/projects";
+import ProjectStaff from "@/components/projects/ProjectStaff";
 import { projectsData } from "../../data";
 import { pageMetadata } from "../../metadata";
-import RenderModel from "@/components/RenderModel";
-import { Staff } from "@/components/models";
 
 export const metadata = pageMetadata({
   title: "Projects",
@@ -24,11 +23,7 @@ export default function Projects() {
     
         <ProjectList projects={projectsData} />
 
-        <div className='flex items-center justify-center fixed top-16 lg:top-20 -translate-x-1/2 lg:translate-x-0 -z-10 left-1/2 lg:-left-24 h-screen'>
-            <RenderModel>
-            <Staff />
-            </RenderModel>
-        </div>
+        <ProjectStaff />
     </>
   );
 }
