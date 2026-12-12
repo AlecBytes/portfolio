@@ -75,7 +75,7 @@ export const projectsData = [
     name: "MinPoke",
     tagline: "Offline Pokémon Companion for Retro Handhelds",
     description:
-      "An unofficial, offline reference for the first three generations of Pokémon games. It runs as a Game Boy Advance homebrew ROM with Pokédexes, type matchups, moves, and locations, so it works on handhelds like the Miyoo Mini Plus and Flip.",
+      "An unofficial, offline reference for the first three generations of Pokémon games. It runs as a Game Boy Advance homebrew ROM with Pokédexes, type matchups, moves, and locations, and is designed for handhelds like the Miyoo Mini Plus and Flip.",
     stack: ["C++", "Butano", "Python", "GitHub Actions"],
     status: "In development",
     date: "2026 - Present",
@@ -107,7 +107,7 @@ export const projectsData = [
     tagline: "This Website",
     description:
       "An interactive, wizard-themed portfolio with animated navigation and 3D models, including one generated from my graduation photo.",
-    stack: ["Next.js", "React", "Three.js", "Tailwind CSS", "Framer Motion"],
+    stack: ["Next.js", "React", "Three.js", "Tailwind CSS", "Framer Motion", "Vercel"],
     status: "Live",
     date: "Feb 2025 - Present",
     featured: true,
@@ -116,6 +116,7 @@ export const projectsData = [
       { label: "Source", href: "https://github.com/AlecBytes/portfolio" },
     ],
     highlights: [
+      "Skill Icons: Displayed the programming languages and developer tools I've used as visual icons.",
       "Gen AI 3D Model: Used meshy.ai to generate a 3D model from my graduation photo, alongside 3D assets from Sketchfab.",
       "Engaging Animations & Effects: Combined Framer Motion and Three.js for smooth transitions and interactive elements.",
       "Email Contact Form: Implemented react-hook-form so anyone can send me an email.",
@@ -287,7 +288,7 @@ export const BtnList = [
     label: "ChatBot",
     link: "/chatbot",
     icon: "bot-message-square",
-    newTab: true,
+    newTab: false, // set to true when the separately deployed chatbot is restored
   },
   {
     label: "Resume",

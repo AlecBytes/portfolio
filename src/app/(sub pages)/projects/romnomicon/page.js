@@ -15,8 +15,7 @@ export const metadata = pageMetadata({
   path: PATH,
 });
 
-// Only list features documented in the public README:
-// https://github.com/AlecBytes/romnomicon-demo
+// Only list features that are publicly documented or visible in the web demo.
 const features = [
   ["Library", "Import, identify, deduplicate, and verify games while preserving the original files. Identification works offline using file hashes."],
   ["Curated lists", "Build reusable game selections for different handhelds, players, or card sizes."],
@@ -86,7 +85,7 @@ export default function RomnomiconCaseStudy() {
             ))}
           </dl>
           <p>
-            These features belong to the Windows desktop app, which is still in development. The web demo lets you try the interface with simulated files, cards, and devices.
+            These features belong to the Windows desktop app, which is still in development. Some save layouts have not been tested on a real card yet. The web demo lets you try the interface with simulated files, cards, and devices.
           </p>
         </Section>
 

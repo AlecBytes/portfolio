@@ -12,8 +12,21 @@ let preference = null
 const subscribers = new Set()
 
 const subscribe = (callback) => {
+    // Turning music off in one tab turns it off in the others. Turning it on does not
+    // spread, so two tabs never start playing together.
+    const handleStorage = (event) => {
+        if(event.key === STORAGE_KEY && event.newValue === "false"){
+            preference = false
+            callback()
+        }
+    }
+
     subscribers.add(callback)
-    return () => subscribers.delete(callback)
+    window.addEventListener("storage", handleStorage)
+    return () => {
+        subscribers.delete(callback)
+        window.removeEventListener("storage", handleStorage)
+    }
 }
 
 const getPreference = () => {
@@ -66,7 +79,10 @@ const Sound = () => {
         INTERACTION_EVENTS.forEach((event) => document.addEventListener(event, handleInteraction))
         start()
 
-        return removeListeners
+        return () => {
+            removeListeners()
+            audio.pause()
+        }
     }, [musicEnabled])
 
     const toggle = () => {

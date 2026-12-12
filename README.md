@@ -142,7 +142,7 @@ NEXT_PUBLIC_PUBLIC_KEY=
 2. Set `NEXT_CHATBOT_DOMAIN` to the chatbot deployment's origin, without a trailing slash, locally and in Vercel. If it is missing, the build fails with "Invalid rewrites found".
 3. Uncomment the chatbot rewrites in `next.config.mjs`.
 4. Delete `src/app/(sub pages)/chatbot`. A local page takes precedence over a rewrite.
-5. Update the chatbot's status, description, and link in `src/app/data.js`.
+5. In `src/app/data.js`, update the chatbot's status, description, and link, and set `newTab` back to `true` for its navigation button.
 
 ## 🙌 Credits
 
