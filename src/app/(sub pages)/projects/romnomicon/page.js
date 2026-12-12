@@ -1,18 +1,16 @@
 import Image from "next/image";
 import Link from "next/link";
 import bg from "../../../../../public/background/projects-background.png";
-import ProjectLinks from "@/components/projects/ProjectLinks";
 import { projectsData } from "../../../data";
 import { pageMetadata } from "../../../metadata";
 
-const PATH = "/projects/romnomicon";
 const project = projectsData.find(({ id }) => id === "romnomicon");
 
 export const metadata = pageMetadata({
   title: "ROMnomicon",
   description:
     "How and why Alec Patterson is building ROMnomicon, a retro game library and SD card manager, with Angular, TypeScript, Rust, and Tauri.",
-  path: PATH,
+  path: "/projects/romnomicon",
 });
 
 // Only list features that are publicly documented or visible in the web demo.
@@ -85,7 +83,7 @@ export default function RomnomiconCaseStudy() {
             ))}
           </dl>
           <p>
-            These features belong to the Windows desktop app, which is still in development. Some save layouts have not been tested on a real card yet. The web demo lets you try the interface with simulated files, cards, and devices.
+            These features belong to the Windows desktop app, which is still in development. Some save layouts have not been tested on a real card yet. The web demo, currently paused, runs the interface with simulated files, cards, and devices.
           </p>
         </Section>
 
@@ -111,15 +109,10 @@ export default function RomnomiconCaseStudy() {
         </Section>
 
         <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
-          <h2 className="font-semibold text-xl md:text-2xl text-accent">Try it</h2>
+          <h2 className="font-semibold text-xl md:text-2xl text-accent">Web demo</h2>
           <p className="font-light text-sm md:text-base">
-            The demo is designed for desktop-sized screens. Changes reset when you refresh.
+            The demo is temporarily paused while I prepare ROMnomicon for open-source distribution.
           </p>
-          <ProjectLinks
-            name={project.name}
-            links={project.links.filter(({ href }) => href !== PATH)}
-            className="justify-center"
-          />
           <p className="text-xs text-foreground/80">
             ROMnomicon is an independent project. It does not distribute games or BIOS files and is not affiliated with any console maker or game publisher.
           </p>

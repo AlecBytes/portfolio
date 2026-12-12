@@ -18,7 +18,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 - **Resume** → Experience, skills, projects, and education
 - **About** → Professional summary, skill icons, and education
 - **Projects** → Project cards with tech stacks, demos, and source links
-- **ROMnomicon** → Case study for my retro game library and SD card manager ([live demo](https://www.alecbytes.com/romnomicon-demo))
+- **ROMnomicon** → Case study for my retro game library and SD card manager
 - **Contact** → Send me an email
 - **Chatbot** → Currently a maintenance notice while the [GPT-4o RAG chatbot](https://github.com/AlecBytes/rag-chatbot-alec) waits for an update
 
@@ -133,7 +133,7 @@ NEXT_PUBLIC_PUBLIC_KEY=
 
 | Route | Status |
 | --- | --- |
-| `/romnomicon-demo` | Active. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
+| `/romnomicon-demo` | Shows a "demo paused" page for now. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
 | `/chatbot` | Maintenance notice. The proxy to the chatbot's own deployment is commented out. |
 
 ### Restoring the chatbot

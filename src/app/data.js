@@ -42,12 +42,14 @@ export const projectsData = [
     },
     links: [
       { label: "Case study", href: "/projects/romnomicon" },
-      { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
+      // When the demo is back, add { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" }
+      // and remove the note.
     ],
+    note: "Web demo temporarily paused",
     highlights: [
       "Building a desktop app that organizes ROM libraries, curated game lists, handheld SD cards, firmware installation, and versioned save backups.",
       "Pairs an Angular and TypeScript interface with a Rust backend in Tauri, using SQLite for the local library index.",
-      "Publishes an interactive web demo that runs the same interface against a simulated library.",
+      "Built an interactive web demo that runs the same interface against a simulated library.",
     ],
   },
   {
@@ -149,10 +151,8 @@ export const projectsData = [
     stack: ["Vue.js", "Node.js", "PostgreSQL", "Supabase Auth", "Vercel"],
     date: "Aug 2023 - Dec 2023",
     featured: false,
-    links: [
-      { label: "Live demo", href: "https://pantrypal-lac.vercel.app" },
-      { label: "Source", href: "https://github.com/AlecBytes/PantryPal" },
-    ],
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/PantryPal" }],
+    note: "Live app no longer available",
     highlights: [
       "Engineered a dynamic feed & notification system connecting restaurants' surplus food with local charities.",
       "Led a 3-person team, focusing on secure architecture, efficient data flow, and real-time concurrency.",
@@ -168,7 +168,7 @@ export const projectsData = [
     date: "Aug 2023 - Dec 2023",
     featured: false,
     links: [{ label: "Source", href: "https://github.com/AlecBytes/dbProject" }],
-    note: "Live demo currently offline",
+    note: "Live site no longer available",
     highlights: [
       "Five interactive visualizations of baseball statistical data, hosted on Oracle Cloud with an Autonomous SQL Database.",
       "Frontend built with Vue.js & Quasar, backend powered by Node.js & Express.",
