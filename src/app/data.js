@@ -52,6 +52,23 @@ export const projectsData = [
     ],
   },
   {
+    id: "aligner-tracker",
+    name: "Aligner Tracker",
+    tagline: "Local-First Orthodontic Aligner Tracking",
+    description:
+      "An offline-first iPhone app for tracking aligner wear time, tray changes, and treatment progress. It records timestamped in/out events, provides wear statistics and local reminders, and works without an account or internet connection. Coming soon to the Apple App Store, with an Android release planned to follow.",
+    stack: ["React Native", "TypeScript", "Expo", "SwiftUI", "SQLite"],
+    status: "In development",
+    date: "2026 - Present",
+    featured: true,
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" }],
+    highlights: [
+      "Developing a local-first mobile app for recording aligner wear, tray changes, and treatment history.",
+      "Uses SQLite and persisted timestamps to calculate wear time without a continuously running timer or network connection.",
+      "Built with React Native, TypeScript, Expo, and native SwiftUI interfaces, with on-device reminders.",
+    ],
+  },
+  {
     id: "minpoke",
     name: "MinPoke",
     tagline: "Offline Pokémon Companion for Retro Handhelds",
