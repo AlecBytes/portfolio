@@ -312,6 +312,34 @@ export const skillIcons = [
   ...academicSkills,
 ];
 
+// Curated résumé text; independent of the full skill icon collection.
+export const resumeSkillCategories = [
+  {
+    title: "Languages",
+    skills: ["C#", "TypeScript", "T-SQL", "JavaScript", "Python", "Rust", "Java", "C++", "R", "HTML/CSS"],
+  },
+  {
+    title: "Frameworks & Libraries",
+    skills: [".NET", "Angular", "React", "React Native", "Expo", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS", "SwiftUI (via Expo UI)", "Butano"],
+  },
+  {
+    title: "Databases",
+    skills: ["SQL Server", "Azure SQL Database", "SQLite", "PostgreSQL", "MongoDB", "Oracle Database"],
+  },
+  {
+    title: "Cloud & DevOps",
+    skills: ["Azure DevOps", "Azure Repos", "Azure Pipelines", "Azure Blob Storage", "GitHub Actions", "AWS", "Supabase", "Vercel", "Docker", "Oracle Cloud"],
+  },
+  {
+    title: "AI-Assisted Development",
+    skills: ["Claude Code", "OpenAI Codex", "ChatGPT", "GitHub Copilot"],
+  },
+  {
+    title: "Developer Tools & Testing",
+    skills: ["Git", "Visual Studio", "VS Code", "SSMS", "Telerik", "Jira", "Postman", "pytest", "Cypress", "IntelliJ", "Jupyter Notebook", "ImageMagick", "Vite"],
+  },
+];
+
 // Homepage header. The chatbot is linked from its Projects entry instead.
 export const navLinks = [
   { label: "Home", href: "/" },
