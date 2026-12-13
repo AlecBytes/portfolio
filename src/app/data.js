@@ -316,11 +316,11 @@ export const skillIcons = [
 export const resumeSkillCategories = [
   {
     title: "Languages",
-    skills: ["C#", "TypeScript", "SQL", "JavaScript", "Python", "Rust", "Java", "C++", "R", "HTML/CSS"],
+    skills: ["C#", "TypeScript", "SQL", "JavaScript", "Python", "Java", "C++", "HTML/CSS"],
   },
   {
     title: "Frameworks & Libraries",
-    skills: [".NET", "Angular", "React", "React Native", "Expo", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS", "SwiftUI (via Expo UI)"],
+    skills: [".NET", "Angular", "React", "React Native (Expo, Expo UI/SwiftUI)", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS"],
   },
   {
     title: "Databases",
@@ -328,15 +328,15 @@ export const resumeSkillCategories = [
   },
   {
     title: "Cloud & DevOps",
-    skills: ["Azure DevOps", "Azure Repos", "Azure Pipelines", "Azure Blob Storage", "GitHub Actions", "AWS", "Supabase", "Vercel", "Docker", "Oracle Cloud"],
+    skills: ["Azure DevOps", "Azure Repos", "Azure Pipelines", "Azure Blob Storage", "GitHub Actions", "AWS", "Supabase", "Vercel", "Docker", "Linux", "Oracle Cloud"],
   },
   {
     title: "AI-Assisted Development",
-    skills: ["Claude Code", "OpenAI Codex", "ChatGPT", "GitHub Copilot"],
+    skills: ["Claude Code", "OpenAI Codex", "ChatGPT", "GitHub Copilot", "Agentic Development Workflows", "Context Management", "MCP", "Prompt Engineering"],
   },
   {
     title: "Developer Tools & Testing",
-    skills: ["Git", "Visual Studio", "VS Code", "SSMS", "Telerik", "Jira", "Postman", "pytest", "Cypress", "IntelliJ", "Jupyter Notebook", "ImageMagick", "Vite"],
+    skills: ["Git (CLI)", "PowerShell", "Bash", "Visual Studio", "VS Code", "SSMS", "Telerik", "Jira", "Postman", "pytest", "Cypress", "IntelliJ", "Jupyter Notebook", "ImageMagick", "Vite"],
   },
 ];
 
