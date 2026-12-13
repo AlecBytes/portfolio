@@ -28,6 +28,7 @@ const ResumeDetails = () => {
                                 <li>Develop and maintain <span className="font-semibold">insurance rating portals</span> and business logic with <span className="font-semibold">C#, .NET, Angular, and TypeScript</span>.</li>
                                 <li>Write <span className="font-semibold">T-SQL</span> for SQL Server in support of rating, reporting, and insurance business logic.</li>
                                 <li>Develop and maintain reporting and document generation systems with <span className="font-semibold">Telerik</span>, <span className="font-semibold">Azure Blob Storage</span>, and <span className="font-semibold">Azure DevOps</span>.</li>
+                                <li>Integrate <span className="font-semibold">AI-assisted development with Claude Code</span> into daily engineering workflows.</li>
                             </ul>
                         </div>
                         <div>
