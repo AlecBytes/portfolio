@@ -123,7 +123,7 @@ const ResumeDetails = () => {
                             </div>
                             <div>
                             <span className="font-semibold">Developer Tools:</span><br />
-                            Telerik, Claude Code, OpenAI Codex, GitHub Copilot, Git, Jira, SQL Server Management Studio (SSMS), Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar, pytest, ImageMagick
+                            Telerik, Claude Code, OpenAI Codex, ChatGPT, GitHub Copilot, Git, Jira, SQL Server Management Studio (SSMS), Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar, pytest, ImageMagick
                             </div>
                         </div>
                         </div>
