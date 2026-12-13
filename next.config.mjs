@@ -2,7 +2,7 @@
 const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
 
 /** Public GitHub Pages deployment of the Aligner Tray Tracker demo. */
-const ALIGNER_DEMO = 'https://alecbytes.github.io/Aligner-Tray-Tracker/demo';
+const ALIGNER_DEMO = 'https://alecbytes.github.io/Aligner-Tray-Tracker';
 
 // The chatbot is deployed separately. /chatbot is a local page with a notice that links to
 // /chatbot/chat. The chatbot's own code expects the api and static paths below. Without
@@ -28,13 +28,14 @@ const nextConfig = {
       return [
         ...chatbotRewrites,
 
-        // Aligner Tray Tracker demo and its assets retain their GitHub Pages path.
+        // Expo exports assets and its isolation worker at the project base path.
+        // The demo entry is a file, not a directory; avoid a trailing slash.
         {
           source: '/Aligner-Tray-Tracker/demo',
-          destination: `${ALIGNER_DEMO}/`,
+          destination: `${ALIGNER_DEMO}/demo.html`,
         },
         {
-          source: '/Aligner-Tray-Tracker/demo/:path*',
+          source: '/Aligner-Tray-Tracker/:path*',
           destination: `${ALIGNER_DEMO}/:path*`,
         },
 
