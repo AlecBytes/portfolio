@@ -73,10 +73,6 @@ const AboutDetails = () => {
                     />
                 </ItemLayout> */}
 
-                <ItemLayout className={"col-span-full"}>
-                    <SkillIcons />
-                </ItemLayout>
-
                 {/* <ItemLayout className={"col-span-full md:col-span-6 !p-0"}>
                     <img className="w-full h-auto"
                         src={`${process.env.NEXT_PUBLIC_GITHUB_STREAK_STATS_URL}?user=alecbytes&theme=dark&hide_border=true&background=FEFE5B00&ring=FEFE5B&currStreakLabel=FEFE5B`}
@@ -171,6 +167,10 @@ const AboutDetails = () => {
                             }}
                         />
                     </div>
+                </ItemLayout>
+
+                <ItemLayout className={"col-span-full"}>
+                    <SkillIcons />
                 </ItemLayout>
 
             </div>

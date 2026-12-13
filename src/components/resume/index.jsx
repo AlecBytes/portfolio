@@ -133,26 +133,6 @@ const ResumeDetails = () => {
                     <SkillIcons />
                 </ItemLayout>
 
-                {/* Projects Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        PROJECTS:
-                    </h2>
-                </ItemLayout>
-
-                {projectsData.map(({id, name, tagline, stack, date, highlights, links, note}) => (
-                    <ItemLayout key={id} className={"col-span-full xl:col-span-6 flex-col items-start"}>
-                        <div>
-                            <h3 className="font-semibold text-lg">{name}: {tagline}</h3>
-                            <p>{stack.join(", ")} | {date}</p>
-                            <ul className="list-disc ml-4 mt-2 space-y-1">
-                                {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
-                            </ul>
-                            <ProjectLinks name={name} links={links} note={note} className="mt-4" />
-                        </div>
-                    </ItemLayout>
-                ))}
-
                 {/* Education Section */}
                 <ItemLayout className={"col-span-full row-span-1 text-accent"}>
                     <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
@@ -182,6 +162,26 @@ const ResumeDetails = () => {
                         2024 Grad
                     </p>
                 </ItemLayout>
+
+                {/* Projects Section */}
+                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
+                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
+                        PROJECTS:
+                    </h2>
+                </ItemLayout>
+
+                {projectsData.map(({id, name, tagline, stack, date, highlights, links, note}) => (
+                    <ItemLayout key={id} className={"col-span-full xl:col-span-6 flex-col items-start"}>
+                        <div>
+                            <h3 className="font-semibold text-lg">{name}: {tagline}</h3>
+                            <p>{stack.join(", ")} | {date}</p>
+                            <ul className="list-disc ml-4 mt-2 space-y-1">
+                                {highlights.map((highlight) => <li key={highlight}>{highlight}</li>)}
+                            </ul>
+                            <ProjectLinks name={name} links={links} note={note} className="mt-4" />
+                        </div>
+                    </ItemLayout>
+                ))}
             </div>
         </section>
     )
