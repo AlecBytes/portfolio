@@ -1,10 +1,14 @@
 /** Public GitHub Pages deployment of the ROMnomicon web demo (no trailing slash). */
 const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
 
-// The chatbot is deployed separately and proxied at /chatbot/chat. /chatbot is a local page. The chatbot's own code expects the api and static paths below. Without
-// NEXT_CHATBOT_DOMAIN (origin, no trailing slash) these are skipped.
-// Offline since December 2026: its Next.js version has a critical vulnerability. Set this to
-// false only after the chatbot is upgraded, and restore the link in the /chatbot page.
+/** Public GitHub Pages deployment of the Aligner Tray Tracker demo. */
+const ALIGNER_DEMO = 'https://alecbytes.github.io/Aligner-Tray-Tracker';
+
+// The chatbot is deployed separately and proxied at /chatbot/chat. /chatbot is a local page.
+// The chatbot's own code expects the api and static paths below. Without NEXT_CHATBOT_DOMAIN
+// (origin, no trailing slash) these are skipped.
+// Offline since December 2026 for an upgrade. Set this to false once the upgraded chatbot is
+// deployed, and restore the link in the /chatbot page.
 const CHATBOT_OFFLINE = true;
 const CHATBOT = CHATBOT_OFFLINE ? undefined : process.env.NEXT_CHATBOT_DOMAIN;
 const chatbotRewrites = CHATBOT
@@ -33,6 +37,17 @@ const nextConfig = {
     async rewrites() {
       return [
         ...chatbotRewrites,
+
+        // Expo exports assets and its isolation worker at the project base path.
+        // The demo entry is a file, not a directory; avoid a trailing slash.
+        {
+          source: '/Aligner-Tray-Tracker/demo',
+          destination: `${ALIGNER_DEMO}/demo.html`,
+        },
+        {
+          source: '/Aligner-Tray-Tracker/:path*',
+          destination: `${ALIGNER_DEMO}/:path*`,
+        },
 
         // ROMnomicon web demo, deployed separately to GitHub Pages by the ROMnomicon
         // repository. The demo is built with <base href="/romnomicon-demo/">, so the same

@@ -68,6 +68,7 @@ export const projectsData = [
     ],
     links: [
       { label: "Details", href: "/projects/aligner-tracker" },
+      { label: "Live demo", href: "https://www.alecbytes.com/Aligner-Tray-Tracker/demo" },
       { label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" },
     ],
     highlights: [

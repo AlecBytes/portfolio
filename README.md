@@ -136,6 +136,7 @@ NEXT_PUBLIC_PUBLIC_KEY=
 | Route | Status |
 | --- | --- |
 | `/romnomicon-demo` | The interactive ROMnomicon demo. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
+| `/Aligner-Tray-Tracker/demo` | Interactive Aligner Tray Tracker demo, proxied to its GitHub Pages deployment in `next.config.mjs`. |
 | `/chatbot` | Local notice page. The chatbot is temporarily offline, so `/chatbot/chat` redirects here. |
 
 The chatbot is deployed separately and is turned off by `CHATBOT_OFFLINE` in `next.config.mjs`. To bring it back, set that to `false`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel, and restore the link on the `/chatbot` page.
