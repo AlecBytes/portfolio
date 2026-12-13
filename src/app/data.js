@@ -44,6 +44,7 @@ export const projectsData = [
       { label: "Details", href: "/projects/romnomicon" },
       // Absolute because the demo is a separate app, so it needs a full page load.
       { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
+      { label: "Source", href: "https://github.com/AlecBytes/romnomicon" },
     ],
     highlights: [
       "Building a desktop app that organizes ROM libraries, curated game lists, handheld SD cards, firmware installation, and versioned save backups.",
