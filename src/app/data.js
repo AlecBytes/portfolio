@@ -274,6 +274,8 @@ export const skillIcons = [
   ["sqlserver", "SQL Server / T-SQL"],
   ["telerik", "Telerik"],
   ["azuredevops", "Azure DevOps"],
+  ["azurepipelines", "Azure Pipelines"],
+  ["azuresql", "Azure SQL Database"],
   ["azureblob", "Azure Blob Storage"],
   ["claudecode", "Claude Code"],
   ["codex", "OpenAI Codex"],
