@@ -9,6 +9,9 @@ const sourceUrl = project.links.find(({ label }) => label === "Source").href;
 const screenshots = [
   { src: "/projects/aligner-tracker/tray-in.png", alt: "Aligner Tracker with trays in", caption: "Trays in" },
   { src: "/projects/aligner-tracker/tray-out.png", alt: "Aligner Tracker with trays out", caption: "Trays out" },
+  { src: "/projects/aligner-tracker/notifications.png", alt: "Aligner Tracker notification settings", caption: "Notifications" },
+  { src: "/projects/aligner-tracker/menu.png", alt: "Aligner Tracker app menu", caption: "App menu" },
+  { src: "/projects/aligner-tracker/retainer-mode.png", alt: "Aligner Tracker retainer mode", caption: "Retainer mode" },
   { src: "/projects/aligner-tracker/treatment-plan.png", alt: "Aligner Tracker treatment plan screen", caption: "Treatment plan" },
 ];
 
@@ -18,6 +21,7 @@ const features = [
   ["Event corrections", "Fix missed or incorrect in/out events without losing treatment history."],
   ["Statistics", "Review wear time and progress using data stored on the device."],
   ["Local reminders", "Schedule wear and tray-change reminders without relying on a server."],
+  ["Retainer mode", "Track wear after active aligner treatment."],
   ["Personalization", "Choose from six free color themes."],
 ];
 
@@ -26,6 +30,19 @@ const Section = ({ title, children }) => (
     <h2 className="font-semibold text-xl md:text-2xl text-accent">{title}</h2>
     <div className="font-light text-sm md:text-base space-y-4">{children}</div>
   </section>
+);
+
+const ScreenshotPair = ({ items }) => (
+  <div className="grid grid-cols-1 min-[360px]:grid-cols-2 gap-4 sm:gap-6 max-w-[520px] mx-auto">
+    {items.map(({ src, alt, caption }) => (
+      <figure key={src} className="w-full max-w-[240px] mx-auto space-y-2">
+        <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Enlarge ${caption} screenshot (opens in a new tab)`} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
+          <Image src={src} alt={alt} width={750} height={1631} sizes="(min-width: 560px) 240px, (min-width: 360px) 45vw, 80vw" className="w-full h-auto rounded-xl border border-accent/30" />
+        </a>
+        <figcaption className="text-center text-sm text-foreground/80">{caption}</figcaption>
+      </figure>
+    ))}
+  </div>
 );
 
 export default function AlignerTrackerDetails() {
@@ -39,22 +56,6 @@ export default function AlignerTrackerDetails() {
         <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
       </header>
 
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:gap-4">
-        {screenshots.map(({ src, alt, caption }) => (
-          <figure key={src} className="w-full max-w-[240px] mx-auto space-y-2">
-            <Image
-              src={src}
-              alt={alt}
-              width={750}
-              height={1631}
-              sizes="(min-width: 640px) 240px, 80vw"
-              className="w-full h-auto rounded-xl border border-accent/30"
-            />
-            <figcaption className="text-center text-sm text-foreground/80">{caption}</figcaption>
-          </figure>
-        ))}
-      </div>
-
       <Section title="Why I built it">
         <p>
           I wear orthodontic aligners and wanted an app that made tracking them as easy as possible.
@@ -65,6 +66,8 @@ export default function AlignerTrackerDetails() {
           and stays out of the way. This is a personal project first, not a business I am trying to build.
         </p>
       </Section>
+
+      <ScreenshotPair items={screenshots.slice(0, 2)} />
 
       <Section title="What it does">
         <dl className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
@@ -77,7 +80,18 @@ export default function AlignerTrackerDetails() {
         </dl>
       </Section>
 
-      <Section title="Local-first by design">
+      <ScreenshotPair items={screenshots.slice(2, 4)} />
+
+      <Section title="Designed for everyday use">
+        <p>
+          The app keeps everyday tracking simple while supporting changes to treatment plans and the transition to retainers.
+          Local reminders and customizable themes help it fit into a daily routine without adding unnecessary complexity.
+        </p>
+      </Section>
+
+      <ScreenshotPair items={[screenshots[5], screenshots[4]]} />
+
+      <Section title="Local-first architecture">
         <p>
           Wear tracking is something I need to be able to do anywhere, even without an internet connection.
           Treatment plans, tray history, and in/out events are stored in SQLite on the device.
