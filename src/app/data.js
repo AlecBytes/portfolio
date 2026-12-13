@@ -107,9 +107,9 @@ export const projectsData = [
     name: "RAG Chatbot",
     tagline: "Retrieval Augmented Generation",
     description:
-      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. I haven't updated it since 2025, so its answers may be out of date.",
+      "A chatbot that answers questions about my background by retrieving relevant resume data from a vector database. It's undergoing a magical metamorphosis and will return soon.",
     stack: ["Next.js", "Tailwind CSS", "Vercel AI SDK", "OpenAI API", "PostgreSQL"],
-    status: "Needs updating",
+    status: "Temporarily offline",
     date: "Mar 2025",
     featured: true,
     links: [

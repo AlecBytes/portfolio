@@ -22,7 +22,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 - **Aligner Tracker** → Project details for my local-first orthodontic aligner tracking app
 - **MinPoke** → Project details for my offline Pokémon companion for retro handhelds
 - **Contact** → Send me an email
-- **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)), with a notice that it is no longer updated
+- **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)). Temporarily offline
 
 Background music is off by default and can be turned on with the sound button.
 
@@ -137,9 +137,9 @@ NEXT_PUBLIC_PUBLIC_KEY=
 | --- | --- |
 | `/romnomicon-demo` | The interactive ROMnomicon demo. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
 | `/Aligner-Tray-Tracker/demo` | Interactive Aligner Tray Tracker demo, proxied to its GitHub Pages deployment in `next.config.mjs`. |
-| `/chatbot` | Local notice page that links to `/chatbot/chat`, which is proxied to the chatbot's own deployment. |
+| `/chatbot` | Local notice page. The chatbot is temporarily offline, so `/chatbot/chat` redirects here. |
 
-The chatbot is optional. To link to it from `/chatbot`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel. Without it, the site builds normally and the link is hidden.
+The chatbot is deployed separately and is turned off by `CHATBOT_OFFLINE` in `next.config.mjs`. To bring it back, set that to `false`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel, and restore the link on the `/chatbot` page.
 
 ## 🙌 Credits
 

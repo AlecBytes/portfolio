@@ -4,10 +4,13 @@ const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
 /** Public GitHub Pages deployment of the Aligner Tray Tracker demo. */
 const ALIGNER_DEMO = 'https://alecbytes.github.io/Aligner-Tray-Tracker';
 
-// The chatbot is deployed separately. /chatbot is a local page with a notice that links to
-// /chatbot/chat. The chatbot's own code expects the api and static paths below. Without
-// NEXT_CHATBOT_DOMAIN (origin, no trailing slash) these are skipped and the link is hidden.
-const CHATBOT = process.env.NEXT_CHATBOT_DOMAIN;
+// The chatbot is deployed separately and proxied at /chatbot/chat. /chatbot is a local page.
+// The chatbot's own code expects the api and static paths below. Without NEXT_CHATBOT_DOMAIN
+// (origin, no trailing slash) these are skipped.
+// Offline since December 2026 for an upgrade. Set this to false once the upgraded chatbot is
+// deployed, and restore the link in the /chatbot page.
+const CHATBOT_OFFLINE = true;
+const CHATBOT = CHATBOT_OFFLINE ? undefined : process.env.NEXT_CHATBOT_DOMAIN;
 const chatbotRewrites = CHATBOT
   ? [
       { source: '/chatbot/chat', destination: `${CHATBOT}/` },
@@ -24,6 +27,13 @@ const nextConfig = {
     // Any other config here (e.g. reactStrictMode)
     reactStrictMode: true,
   
+    // Send old chatbot links to the local page while there is no chatbot to proxy.
+    async redirects() {
+      return CHATBOT
+        ? []
+        : [{ source: '/chatbot/chat', destination: '/chatbot', permanent: false }];
+    },
+
     async rewrites() {
       return [
         ...chatbotRewrites,
