@@ -316,11 +316,11 @@ export const skillIcons = [
 export const resumeSkillCategories = [
   {
     title: "Languages",
-    skills: ["C#", "TypeScript", "T-SQL", "JavaScript", "Python", "Rust", "Java", "C++", "R", "HTML/CSS"],
+    skills: ["C#", "TypeScript", "SQL", "JavaScript", "Python", "Rust", "Java", "C++", "R", "HTML/CSS"],
   },
   {
     title: "Frameworks & Libraries",
-    skills: [".NET", "Angular", "React", "React Native", "Expo", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS", "SwiftUI (via Expo UI)", "Butano"],
+    skills: [".NET", "Angular", "React", "React Native", "Expo", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS", "SwiftUI (via Expo UI)"],
   },
   {
     title: "Databases",
