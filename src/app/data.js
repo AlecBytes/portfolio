@@ -277,6 +277,7 @@ export const skillIcons = [
   ["azureblob", "Azure Blob Storage"],
   ["claudecode", "Claude Code"],
   ["codex", "OpenAI Codex"],
+  ["githubcopilot", "GitHub Copilot"],
   ["sqlite", "SQLite"],
   ["butano", "Butano"],
 ];
