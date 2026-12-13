@@ -12,6 +12,92 @@
   }
 }
 
+/* Homepage layout. See src/components/home. */
+@layer components {
+.home-page{
+  min-height: 100svh;
+}
+
+.home-page a:focus-visible{
+  @apply outline outline-2 outline-offset-4 outline-accent rounded;
+}
+
+.home-container{
+  @apply w-full max-w-[1440px] mx-auto px-4 xs:px-6 md:px-8 lg:px-12;
+}
+
+.home-title{
+  font-size: clamp(2.25rem, 11.5vw, 3.75rem);
+  line-height: 1.05;
+}
+
+.home-hero{
+  @apply grid gap-6 pt-8;
+}
+
+.home-hero-copy{
+  @apply relative isolate flex flex-col gap-4 lg:gap-5;
+}
+
+/* Soft shade that keeps the text readable over the brighter parts of the forest. */
+.home-hero-copy::before{
+  content: "";
+  @apply absolute -inset-x-4 -inset-y-12 md:-inset-x-24 md:-inset-y-28 -z-10 pointer-events-none;
+  background: radial-gradient(closest-side, rgb(var(--background) / 0.65) 45%, transparent);
+}
+
+/* The canvas and its decoration fill this box, so it sets the size of the wizard. */
+.home-hero-stage{
+  @apply relative isolate min-w-0 overflow-hidden;
+  height: clamp(18rem, 52svh, 28rem);
+}
+
+.home-hero-glow{
+  background: radial-gradient(closest-side, rgb(var(--accent) / 0.14), transparent);
+}
+
+@media (min-width: 768px){
+  .home-title{
+    font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+  }
+
+  .home-hero{
+    @apply items-center gap-8 py-6;
+    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    min-height: min(84svh, 58rem);
+  }
+
+  .home-hero-stage{
+    @apply self-stretch;
+    height: auto;
+    min-height: min(26rem, 84svh);
+  }
+}
+
+/* Short landscape screens: tighter copy, and a wizard no taller than the screen. */
+@media (min-width: 560px) and (max-height: 500px){
+  .home-title{
+    font-size: clamp(2.25rem, 5.5vw, 3rem);
+  }
+
+  .home-hero{
+    @apply items-center gap-6 pt-3 pb-4;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    min-height: 0;
+  }
+
+  .home-hero-copy{
+    @apply gap-2;
+  }
+
+  .home-hero-stage{
+    @apply self-start;
+    height: min(84svh, 22rem);
+    min-height: 0;
+  }
+}
+}
+
 @layer utilities {
 .pause{
   animation-play-state: paused;

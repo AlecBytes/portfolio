@@ -1,12 +1,18 @@
 "use client"
-import React, { useRef } from 'react'
+import React, { useEffect, useRef } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { useFrame } from '@react-three/fiber'
 
-export default function Wizard(props) {
+export default function Wizard({onLoad, ...props}) {
   const { nodes, materials } = useGLTF('/models/AlecGrad-transformed.glb')
 
     const modelRef = useRef()
+
+  // Runs once the model file has loaded; useGLTF suspends until then.
+  useEffect(() => {
+    onLoad?.()
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [])
   
   useFrame((state, delta, xrFrame) => {
     modelRef.current.position.y = Math.sin(state.clock.elapsedTime) * 0.15

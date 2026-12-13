@@ -14,7 +14,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 
 ### **🌍 Pages & Sections**  
 
-- **Home** → Animated navigation buttons and a 3D wizard
+- **Home** → Introduction, 3D wizard, and featured project
 - **Resume** → Experience, skills, projects, and education
 - **About** → Professional summary, skill icons, and education
 - **Projects** → Project cards with tech stacks, demos, and source links

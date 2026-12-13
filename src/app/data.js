@@ -107,7 +107,7 @@ export const projectsData = [
     name: "AlecBytes Portfolio",
     tagline: "This Website",
     description:
-      "An interactive, wizard-themed portfolio with animated navigation and 3D models, including one generated from my graduation photo.",
+      "An interactive, wizard-themed portfolio with animated 3D models, including one generated from my graduation photo.",
     stack: ["Next.js", "React", "Three.js", "Tailwind CSS", "Framer Motion", "Vercel"],
     status: "Live",
     date: "Feb 2025 - Present",
@@ -264,41 +264,17 @@ export const skillIcons = [
   ["butano", "Butano"],
 ];
 
-export const BtnList = [
-  { label: "Home", link: "/", icon: "home", newTab: false },
-  { label: "About", link: "/about", icon: "about", newTab: false },
-  { label: "Projects", link: "/projects", icon: "projects", newTab: false },
-  { label: "Contact", link: "/contact", icon: "contact", newTab: false },
-  {
-    label: "Github",
-    link: "https://www.github.com/alecbytes",
-    icon: "github",
-    newTab: true,
-  },
-  {
-    label: "LinkedIn",
-    link: "https://www.linkedin.com/in/alexanderjackpatterson",
-    icon: "linkedin",
-    newTab: true,
-  },
-  {
-    label: "ChatBot",
-    link: "/chatbot",
-    icon: "bot-message-square",
-    newTab: false,
-  },
-  {
-    label: "Resume",
-    link: "/resume",
-    icon: "resume",
-    newTab: false,
-  },
-    // {
-  //   label: "X",
-  //   link: "https://www.x.com/alecbytes",
-  //   icon: "twitter",
-  //   newTab: true,
-  // },
+// Homepage header. The chatbot is linked from its Projects entry instead.
+export const navLinks = [
+  { label: "Home", href: "/" },
+  { label: "About", href: "/about" },
+  { label: "Projects", href: "/projects" },
+  { label: "Resume", href: "/resume" },
+  { label: "Contact", href: "/contact" },
 ];
 
-
+// Homepage header and footer. The header picks each icon by label.
+export const socialLinks = [
+  { label: "GitHub", href: "https://www.github.com/alecbytes" },
+  { label: "LinkedIn", href: "https://www.linkedin.com/in/alexanderjackpatterson" },
+];
