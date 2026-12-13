@@ -115,15 +115,15 @@ const ResumeDetails = () => {
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                             <div>
                             <span className="font-semibold">Languages/Frameworks:</span><br />
-                            C#, .NET, Angular, TypeScript, SQL Server/T-SQL, Java (OOP), Python, JavaScript (React/Node), GraphQL, SQL (Oracle/PostgreSQL), SQLite, C++, Butano, R, HTML/CSS, Rust, Tauri
+                            C#, .NET, Angular, TypeScript, SQL Server/T-SQL, Java (OOP), Python, JavaScript (React/Node), React Native, Expo, SwiftUI (via Expo UI), GraphQL, SQL (Oracle/PostgreSQL), SQLite, C++, Butano, R, HTML/CSS, Rust, Tauri
                             </div>
                             <div>
                             <span className="font-semibold">Cloud & DevOps:</span><br />
-                            Azure DevOps, Azure Pipelines, Azure SQL Database, Azure Blob Storage, Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, GitHub Actions
+                            Azure DevOps, Azure Repos, Azure Pipelines, Azure SQL Database, Azure Blob Storage, Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, GitHub Actions
                             </div>
                             <div>
                             <span className="font-semibold">Developer Tools:</span><br />
-                            Telerik, Claude Code, OpenAI Codex, GitHub Copilot, Git, Jira, Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar
+                            Telerik, Claude Code, OpenAI Codex, GitHub Copilot, Git, Jira, SQL Server Management Studio (SSMS), Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar, pytest, ImageMagick
                             </div>
                         </div>
                         </div>
