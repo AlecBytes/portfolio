@@ -3,7 +3,7 @@ import Image from 'next/image';
 import clsx from 'clsx';
 import ProjectLinks from './ProjectLinks';
 
-const ProjectLayout = ({name, tagline, description, stack, status, date, image, links, note, isFlagship}) => {
+const ProjectLayout = ({name, tagline, description, stack, status, date, image, images, links, note, isFlagship}) => {
     return(
         <motion.article
             initial={{opacity: 0, scale: 0.9}}
@@ -31,6 +31,22 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
                         sizes="(min-width: 1024px) 450px, 100vw"
                         className='w-full h-auto rounded-lg border border-accent/30'
                     />
+                )}
+                {images?.length > 0 && (
+                    <div className='grid grid-cols-2 gap-3 items-start w-full max-w-[420px] mx-auto'>
+                        {images.map((screenshot) => (
+                            <Image
+                                key={screenshot.src}
+                                {...screenshot}
+                                alt={screenshot.alt}
+                                sizes="(min-width: 768px) 200px, 42vw"
+                                className={clsx(
+                                    'w-full h-auto rounded-lg border border-accent/30',
+                                    screenshot.height > screenshot.width ? 'max-w-[145px] mx-auto' : '[image-rendering:pixelated]'
+                                )}
+                            />
+                        ))}
+                    </div>
                 )}
                 <div className='flex flex-col gap-4 flex-1'>
                     <p className='font-light text-sm md:text-base'>{description}</p>

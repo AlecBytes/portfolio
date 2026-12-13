@@ -21,7 +21,7 @@ Shared by the Projects page (cards) and the Resume page (highlights).
 - id: unique, stable slug; also used as the React key
 - featured: true for current work, false for "Earlier & Academic Projects"
 - links: only verified, public URLs. Use `note` to explain a missing one.
-- image: optional, and only for real screenshots
+- image or images: optional, and only for real screenshots
 */
 export const projectsData = [
   {
@@ -62,6 +62,10 @@ export const projectsData = [
     status: "In development",
     date: "2026 - Present",
     featured: true,
+    images: [
+      { src: "/projects/aligner-tracker/tray-in.png", width: 750, height: 1631, alt: "Aligner Tracker — trays in" },
+      { src: "/projects/aligner-tracker/tray-out.png", width: 750, height: 1631, alt: "Aligner Tracker — trays out" },
+    ],
     links: [
       { label: "Details", href: "/projects/aligner-tracker" },
       { label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" },
@@ -82,6 +86,10 @@ export const projectsData = [
     status: "In development",
     date: "2026 - Present",
     featured: true,
+    images: [
+      { src: "/projects/minpoke/home.png", width: 240, height: 160, alt: "MinPoke home menu" },
+      { src: "/projects/minpoke/game-selection.png", width: 240, height: 160, alt: "MinPoke game selection" },
+    ],
     links: [{ label: "Source", href: "https://github.com/AlecBytes/MinPoke" }],
     highlights: [
       "Developing a Game Boy Advance homebrew app that puts an offline game reference on retro handhelds.",
