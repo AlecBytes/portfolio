@@ -36,7 +36,7 @@ Env values live in `.env.local` (gitignored) and Vercel. Never commit or print t
 
 | Integration | Notes |
 | --- | --- |
-| Chatbot (`/chatbot`) | A local notice page links to the separately deployed chatbot, proxied at `/chatbot/chat` when `NEXT_CHATBOT_DOMAIN` is set. Its API and static paths in `next.config.mjs` are hardcoded in the chatbot, so do not rename them. |
+| Chatbot (`/chatbot`) | Temporarily offline: `CHATBOT_OFFLINE` in `next.config.mjs` turns off the proxy to the separately deployed chatbot and redirects `/chatbot/chat` to the local notice page. Keep it off until the chatbot's Next.js is upgraded. When on, it is proxied at `/chatbot/chat` using `NEXT_CHATBOT_DOMAIN`. Its API and static paths in `next.config.mjs` are hardcoded in the chatbot, so do not rename them. |
 | ROMnomicon demo (`/romnomicon-demo`) | Separate GitHub Pages deployment, proxied in `next.config.mjs`. Its base path and the trailing slash on the bare route are required. If it goes down, remove both the `Live demo` link in `data.js` and the case study's demo buttons, which read their URL from it. |
 | EmailJS contact form | `NEXT_PUBLIC_SERVICE_ID`, `NEXT_PUBLIC_TEMPLATE_ID`, `NEXT_PUBLIC_PUBLIC_KEY`; exposed to the browser. |
 | 3D runtime assets | drei fetches its Draco decoder and environment map from third-party CDNs, so models need network access. |
