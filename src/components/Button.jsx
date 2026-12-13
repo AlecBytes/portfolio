@@ -1,10 +1,15 @@
 import Link from "next/link";
 
-const Button = ({ href, children, className = "", ...props }) => {
+const variants = {
+  solid: "bg-accent text-black hover:bg-accent/90",
+  outline: "border border-accent bg-background/60 text-accent hover:bg-accent hover:text-black",
+};
+
+const Button = ({ href, children, variant = "solid", className = "", ...props }) => {
   return (
     <Link
       href={href}
-      className={`inline-block px-6 py-3 bg-accent text-black font-medium rounded-lg hover:bg-accent/90 transition-colors ${className}`}
+      className={`inline-block px-6 py-3 font-medium rounded-lg transition-colors ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
