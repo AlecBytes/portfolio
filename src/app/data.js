@@ -237,7 +237,6 @@ const professionalSkills = [
   ["azuredevops", "Azure DevOps"],
   ["mongodb", "MongoDB"],
   ["jira", "Jira"],
-  ["py", "Python"],
   ["html", "HTML"],
   ["css", "CSS"],
   ["sass", "Sass"],
@@ -250,13 +249,19 @@ const professionalSkills = [
 ];
 
 const personalSkills = [
+  // Priority personal tools and technologies
+  ["py", "Python"],
   ["codex", "OpenAI Codex"],
-  ["githubcopilot", "GitHub Copilot"],
+  ["chatgpt", "ChatGPT"],
   ["github", "GitHub"],
+  ["githubcopilot", "GitHub Copilot"],
+  ["supabase", "Supabase"],
+  ["expo", "Expo"],
+  ["nodejs", "Node.js"],
+  // Remaining personal skills
   ["githubactions", "GitHub Actions"],
   ["react", "React"],
   ["reactnative", "React Native"],
-  ["expo", "Expo"],
   ["swiftui", "SwiftUI"],
   ["nextjs", "Next.js"],
   ["tailwind", "Tailwind CSS"],
@@ -265,9 +270,7 @@ const personalSkills = [
   ["sqlite", "SQLite"],
   ["cpp", "C++"],
   ["butano", "Butano"],
-  ["supabase", "Supabase"],
   ["postgres", "PostgreSQL"],
-  ["nodejs", "Node.js"],
   ["vite", "Vite"],
   ["vercel", "Vercel"],
   ["pytest", "pytest"],
