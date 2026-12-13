@@ -136,6 +136,7 @@ NEXT_PUBLIC_PUBLIC_KEY=
 | Route | Status |
 | --- | --- |
 | `/romnomicon-demo` | The interactive ROMnomicon demo. Proxied to a separate GitHub Pages deployment in `next.config.mjs`. |
+| `/Aligner-Tray-Tracker/demo` | Interactive Aligner Tray Tracker demo, proxied to its GitHub Pages deployment in `next.config.mjs`. |
 | `/chatbot` | Local notice page that links to `/chatbot/chat`, which is proxied to the chatbot's own deployment. |
 
 The chatbot is optional. To link to it from `/chatbot`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel. Without it, the site builds normally and the link is hidden.
