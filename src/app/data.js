@@ -214,24 +214,28 @@ export const projectsData = [
 
 // [file name in public/skills, accessible name]. Additive only: never remove an entry.
 const professionalSkills = [
+  // Entries display in array order. Move a row to change its position.
+  // Priority developer tools
+  ["claudecode", "Claude Code"],
+  ["git", "Git"],
+  ["vscode", "VS Code"],
+  ["visualstudio", "Visual Studio"],
+  // Priority Azure services
+  ["azuresql", "Azure SQL Database"],
+  ["azurerepos", "Azure Repos"],
+  ["azurepipelines", "Azure Pipelines"],
+  ["azureblob", "Azure Blob Storage"],
+  // Remaining professional skills
   ["cs", "C#"],
   ["dotnet", ".NET"],
   ["angular", "Angular"],
   ["ts", "TypeScript"],
   ["js", "JavaScript"],
   ["sqlserver", "SQL Server / T-SQL"],
-  ["azuresql", "Azure SQL Database"],
   ["ssms", "SQL Server Management Studio (SSMS)"],
   ["telerik", "Telerik"],
   ["azuredevops", "Azure DevOps"],
-  ["azurerepos", "Azure Repos"],
-  ["azurepipelines", "Azure Pipelines"],
-  ["azureblob", "Azure Blob Storage"],
   ["mongodb", "MongoDB"],
-  ["claudecode", "Claude Code"],
-  ["git", "Git"],
-  ["visualstudio", "Visual Studio"],
-  ["vscode", "VS Code"],
   ["jira", "Jira"],
   ["py", "Python"],
   ["html", "HTML"],
