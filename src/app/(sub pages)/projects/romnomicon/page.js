@@ -1,10 +1,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import bg from "../../../../../public/background/projects-background.png";
+import Button from "@/components/Button";
 import { projectsData } from "../../../data";
 import { pageMetadata } from "../../../metadata";
 
 const project = projectsData.find(({ id }) => id === "romnomicon");
+const demoUrl = project.links.find(({ label }) => label === "Live demo").href;
 
 export const metadata = pageMetadata({
   title: "ROMnomicon",
@@ -49,6 +51,7 @@ export default function RomnomiconCaseStudy() {
             {project.status} | {project.date}
           </p>
           <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
+          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
         </header>
 
         <figure className="space-y-2">
@@ -83,7 +86,7 @@ export default function RomnomiconCaseStudy() {
             ))}
           </dl>
           <p>
-            These features belong to the Windows desktop app, which is still in development. Some save layouts have not been tested on a real card yet. The web demo, currently paused, runs the interface with simulated files, cards, and devices.
+            These features belong to the Windows desktop app, which is still in development. Some save layouts have not been tested on a real card yet. The web demo runs the interface with simulated files, cards, and devices.
           </p>
         </Section>
 
@@ -111,8 +114,9 @@ export default function RomnomiconCaseStudy() {
         <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
           <h2 className="font-semibold text-xl md:text-2xl text-accent">Web demo</h2>
           <p className="font-light text-sm md:text-base">
-            The demo is temporarily paused while I prepare ROMnomicon for open-source distribution.
+            Try the app in your browser with nothing to install. Everything is simulated, and your changes reset when you refresh. It works best on a desktop-sized screen.
           </p>
+          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
           <p className="text-xs text-foreground/80">
             ROMnomicon is an independent project. It does not distribute games or BIOS files and is not affiliated with any console maker or game publisher.
           </p>
