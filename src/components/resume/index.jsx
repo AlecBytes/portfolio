@@ -2,7 +2,7 @@ import React from "react";
 import ItemLayout from "./itemLayout";
 import SkillIcons from "../SkillIcons";
 import ProjectLinks from "../projects/ProjectLinks";
-import { projectsData } from "@/app/data";
+import { projectsData, resumeSkillCategories } from "@/app/data";
 
 const ResumeDetails = () => {
     return (
@@ -28,6 +28,7 @@ const ResumeDetails = () => {
                                 <li>Develop and maintain <span className="font-semibold">insurance rating portals</span> and business logic with <span className="font-semibold">C#, .NET, Angular, and TypeScript</span>.</li>
                                 <li>Write <span className="font-semibold">T-SQL</span> for SQL Server in support of rating, reporting, and insurance business logic.</li>
                                 <li>Develop and maintain reporting and document generation systems with <span className="font-semibold">Telerik</span>, <span className="font-semibold">Azure Blob Storage</span>, and <span className="font-semibold">Azure DevOps</span>.</li>
+                                <li>Integrate <span className="font-semibold">AI-assisted development with Claude Code</span> into daily engineering workflows.</li>
                             </ul>
                         </div>
                         <div>
@@ -109,23 +110,13 @@ const ResumeDetails = () => {
                 </ItemLayout>
 
                 <ItemLayout className="col-span-full flex-col items-start row-span-1">
-                    <div className="space-y-6">
-                        <div>
-                        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                            <div>
-                            <span className="font-semibold">Languages/Frameworks:</span><br />
-                            C#, .NET, Angular, TypeScript, SQL Server/T-SQL, Java (OOP), Python, JavaScript (React/Node), GraphQL, SQL (Oracle/PostgreSQL), SQLite, C++, Butano, R, HTML/CSS, Rust, Tauri
+                    <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        {resumeSkillCategories.map(({title, skills}) => (
+                            <div key={title} className="min-w-0">
+                                <h3 className="font-semibold">{title}</h3>
+                                <p className="mt-1">{skills.join(", ")}</p>
                             </div>
-                            <div>
-                            <span className="font-semibold">Cloud & DevOps:</span><br />
-                            Azure DevOps, Azure Blob Storage, Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, GitHub Actions
-                            </div>
-                            <div>
-                            <span className="font-semibold">Developer Tools:</span><br />
-                            Telerik, Claude Code, OpenAI Codex, Git, Jira, Visual Studio, VS Code, IntelliJ, Jupyter Notebook, Postman, Vite, Quasar
-                            </div>
-                        </div>
-                        </div>
+                        ))}
                     </div>
                 </ItemLayout>
 

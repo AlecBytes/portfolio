@@ -52,6 +52,23 @@ export const projectsData = [
     ],
   },
   {
+    id: "aligner-tracker",
+    name: "Aligner Tracker",
+    tagline: "Local-First Orthodontic Aligner Tracking",
+    description:
+      "An offline-first iPhone app for tracking aligner wear time, tray changes, and treatment progress. It records timestamped in/out events, provides wear statistics and local reminders, and works without an account or internet connection. Coming soon to the Apple App Store, with an Android release planned to follow.",
+    stack: ["React Native", "TypeScript", "Expo", "SwiftUI", "SQLite"],
+    status: "In development",
+    date: "2026 - Present",
+    featured: true,
+    links: [{ label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" }],
+    highlights: [
+      "Developing a local-first mobile app for recording aligner wear, tray changes, and treatment history.",
+      "Uses SQLite and persisted timestamps to calculate wear time without a continuously running timer or network connection.",
+      "Built with React Native, TypeScript, Expo, and native SwiftUI interfaces, with on-device reminders.",
+    ],
+  },
+  {
     id: "minpoke",
     name: "MinPoke",
     tagline: "Offline Pokémon Companion for Retro Handhelds",
@@ -196,72 +213,131 @@ export const projectsData = [
 ];
 
 // [file name in public/skills, accessible name]. Additive only: never remove an entry.
-export const skillIcons = [
+const professionalSkills = [
+  // Entries display in array order. Move a row to change its position.
+  // Priority developer tools
+  ["claudecode", "Claude Code"],
   ["git", "Git"],
-  ["github", "GitHub"],
-  ["java", "Java"],
-  ["js", "JavaScript"],
+  ["vscode", "VS Code"],
+  ["visualstudio", "Visual Studio"],
+  // Priority Azure services
+  ["azuresql", "Azure SQL Database"],
+  ["azurerepos", "Azure Repos"],
+  ["azurepipelines", "Azure Pipelines"],
+  ["azureblob", "Azure Blob Storage"],
+  // Remaining professional skills
+  ["cs", "C#"],
+  ["dotnet", ".NET"],
+  ["angular", "Angular"],
   ["ts", "TypeScript"],
-  ["py", "Python"],
-  ["cpp", "C++"],
-  ["r", "R"],
-  ["processing", "Processing"],
+  ["js", "JavaScript"],
+  ["sqlserver", "SQL Server / T-SQL"],
+  ["ssms", "SQL Server Management Studio (SSMS)"],
+  ["telerik", "Telerik"],
+  ["azuredevops", "Azure DevOps"],
+  ["mongodb", "MongoDB"],
+  ["jira", "Jira"],
   ["html", "HTML"],
   ["css", "CSS"],
   ["sass", "Sass"],
-  ["tailwind", "Tailwind CSS"],
   ["regex", "Regex"],
   ["md", "Markdown"],
-  ["vue", "Vue.js"],
-  ["react", "React"],
-  ["nextjs", "Next.js"],
-  ["vite", "Vite"],
-  ["nodejs", "Node.js"],
   ["npm", "npm"],
-  ["cypress", "Cypress"],
   ["postman", "Postman"],
-  ["apollo", "Apollo"],
-  ["graphql", "GraphQL"],
-  ["fastapi", "FastAPI"],
+  ["powershell", "PowerShell"],
+  ["windows", "Windows"],
+];
+
+const personalSkills = [
+  // Priority personal tools and technologies
+  ["py", "Python"],
+  ["codex", "OpenAI Codex"],
+  ["chatgpt", "ChatGPT"],
+  ["github", "GitHub"],
+  ["githubcopilot", "GitHub Copilot"],
   ["supabase", "Supabase"],
+  ["expo", "Expo"],
+  ["nodejs", "Node.js"],
+  // Remaining personal skills
+  ["githubactions", "GitHub Actions"],
+  ["react", "React"],
+  ["reactnative", "React Native"],
+  ["swiftui", "SwiftUI"],
+  ["nextjs", "Next.js"],
+  ["tailwind", "Tailwind CSS"],
+  ["rust", "Rust"],
+  ["tauri", "Tauri"],
+  ["sqlite", "SQLite"],
+  ["cpp", "C++"],
+  ["butano", "Butano"],
   ["postgres", "PostgreSQL"],
-  ["mongodb", "MongoDB"],
-  ["docker", "Docker"],
-  ["aws", "AWS"],
+  ["vite", "Vite"],
   ["vercel", "Vercel"],
+  ["pytest", "pytest"],
+  ["imagemagick", "ImageMagick"],
+  ["docker", "Docker"],
   ["linux", "Linux"],
   ["ubuntu", "Ubuntu"],
-  ["windows", "Windows"],
   ["bash", "Bash"],
-  ["powershell", "PowerShell"],
-  ["vim", "Vim"],
-  ["visualstudio", "Visual Studio"],
-  ["vscode", "VS Code"],
-  ["idea", "IntelliJ IDEA"],
-  ["cmake", "CMake"],
+  ["raspberrypi", "Raspberry Pi"],
+  ["discord", "Discord"],
+  ["gmail", "Gmail"],
+];
+
+const academicSkills = [
+  ["java", "Java"],
+  ["vue", "Vue.js"],
+  ["aws", "AWS"],
+  ["graphql", "GraphQL"],
+  ["apollo", "Apollo"],
+  ["fastapi", "FastAPI"],
+  ["cypress", "Cypress"],
+  ["r", "R"],
   ["pytorch", "PyTorch"],
   ["tensorflow", "TensorFlow"],
   ["sklearn", "scikit-learn"],
   ["anaconda", "Anaconda"],
-  ["gmail", "Gmail"],
-  ["discord", "Discord"],
-  ["raspberrypi", "Raspberry Pi"],
+  ["processing", "Processing"],
+  ["idea", "IntelliJ IDEA"],
+  ["cmake", "CMake"],
   ["qt", "Qt"],
+  ["vim", "Vim"],
   ["latex", "LaTeX"],
-  ["cs", "C#"],
-  ["dotnet", ".NET"],
-  ["angular", "Angular"],
-  ["rust", "Rust"],
-  ["tauri", "Tauri"],
-  ["githubactions", "GitHub Actions"],
-  ["sqlserver", "SQL Server / T-SQL"],
-  ["telerik", "Telerik"],
-  ["azuredevops", "Azure DevOps"],
-  ["azureblob", "Azure Blob Storage"],
-  ["claudecode", "Claude Code"],
-  ["codex", "OpenAI Codex"],
-  ["sqlite", "SQLite"],
-  ["butano", "Butano"],
+];
+
+// Display one continuous grid, ordered by experience. Move or add entries above.
+export const skillIcons = [
+  ...professionalSkills,
+  ...personalSkills,
+  ...academicSkills,
+];
+
+// Curated résumé text; independent of the full skill icon collection.
+export const resumeSkillCategories = [
+  {
+    title: "Languages",
+    skills: ["C#", "TypeScript", "SQL", "JavaScript", "Python", "Java", "C++", "HTML/CSS"],
+  },
+  {
+    title: "Frameworks & Libraries",
+    skills: [".NET", "Angular", "React", "React Native (Expo, Expo UI/SwiftUI)", "Next.js", "Node.js", "Vue.js", "Tauri", "Tailwind CSS"],
+  },
+  {
+    title: "Databases",
+    skills: ["SQL Server", "Azure SQL Database", "SQLite", "PostgreSQL", "MongoDB", "Oracle Database"],
+  },
+  {
+    title: "Cloud & DevOps",
+    skills: ["Azure DevOps", "Azure Repos", "Azure Pipelines", "Azure Blob Storage", "GitHub Actions", "AWS", "Supabase", "Vercel", "Docker", "Linux", "Oracle Cloud"],
+  },
+  {
+    title: "AI-Assisted Development",
+    skills: ["Claude Code", "OpenAI Codex", "ChatGPT", "GitHub Copilot", "Agentic Development Workflows", "Context Management", "MCP", "Prompt Engineering"],
+  },
+  {
+    title: "Developer Tools & Testing",
+    skills: ["Git (CLI)", "PowerShell", "Bash", "Visual Studio", "VS Code", "SSMS", "Telerik", "Jira", "Postman", "pytest", "Cypress", "IntelliJ", "Jupyter Notebook", "ImageMagick", "Vite"],
+  },
 ];
 
 // Homepage header. The chatbot is linked from its Projects entry instead.
