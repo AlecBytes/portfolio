@@ -41,7 +41,7 @@ export const projectsData = [
       alt: "ROMnomicon web demo showing registered SD cards, storage, and the default ROM list for a handheld",
     },
     links: [
-      { label: "Case study", href: "/projects/romnomicon" },
+      { label: "Details", href: "/projects/romnomicon" },
       // Absolute because the demo is a separate app, so it needs a full page load.
       { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
     ],
@@ -61,7 +61,10 @@ export const projectsData = [
     status: "In development",
     date: "2026 - Present",
     featured: true,
-    links: [{ label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" }],
+    links: [
+      { label: "Details", href: "/projects/aligner-tracker" },
+      { label: "Source", href: "https://github.com/AlecBytes/Aligner-Tray-Tracker" },
+    ],
     highlights: [
       "Developing a local-first mobile app for recording aligner wear, tray changes, and treatment history.",
       "Uses SQLite and persisted timestamps to calculate wear time without a continuously running timer or network connection.",

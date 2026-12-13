@@ -18,7 +18,8 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 - **Resume** → Experience, skills, projects, and education
 - **About** → Professional summary, skill icons, and education
 - **Projects** → Project cards with tech stacks, demos, and source links
-- **ROMnomicon** → Case study for my retro game library and SD card manager
+- **ROMnomicon** → Project details for my retro game library and SD card manager
+- **Aligner Tracker** → Project details for my local-first orthodontic aligner tracking app
 - **Contact** → Send me an email
 - **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)), with a notice that it is no longer updated
 
