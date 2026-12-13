@@ -8,7 +8,7 @@ import { pageMetadata } from "../../metadata";
 export const metadata = pageMetadata({
   title: "Projects",
   description:
-    "Projects by Alec Patterson, including ROMnomicon, a retro game library and SD card manager built with Angular, TypeScript, Rust, and Tauri.",
+    "Projects by Alec Patterson, including ROMnomicon, a retro game library and SD card manager, and Aligner Tracker, a local-first iPhone app for orthodontic aligner wear.",
   path: "/projects",
 });
 
