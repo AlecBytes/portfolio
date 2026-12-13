@@ -4,6 +4,7 @@ import Button from "@/components/Button";
 import { projectsData } from "@/app/data";
 
 const project = projectsData.find(({ id }) => id === "aligner-tracker");
+const demoUrl = project.links.find(({ label }) => label === "Live demo").href;
 const sourceUrl = project.links.find(({ label }) => label === "Source").href;
 
 const screenshots = [
@@ -53,7 +54,10 @@ export default function AlignerTrackerDetails() {
         <p>{project.tagline}</p>
         <p className="text-sm text-foreground/80">{project.status} | {project.date}</p>
         <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
-        <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
+          <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
+        </div>
       </header>
 
       <Section title="Why I built it">
@@ -132,7 +136,10 @@ export default function AlignerTrackerDetails() {
           Version 1.0 is planned as a free, local-only app, including all six themes.
           An Android release on Google Play is planned to follow.
         </p>
-        <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
+        <div className="flex flex-wrap justify-center gap-3">
+          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
+          <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
+        </div>
         <p className="text-xs text-foreground/80">
           Aligner Tracker is a personal tracking tool, not a substitute for professional orthodontic advice.
         </p>
