@@ -26,7 +26,7 @@ export default function Resume() {
       <PageHero
         model={<BookModel />}
         title="Alec's Resume"
-        subtitle="Experience, Skills, Projects, and Education"
+        subtitle="Experience, Skills, Education, and Projects"
       >
         <Button
           href="/resume.pdf"
