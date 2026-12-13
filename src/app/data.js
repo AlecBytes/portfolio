@@ -89,6 +89,8 @@ export const projectsData = [
     images: [
       { src: "/projects/minpoke/home.png", width: 240, height: 160, alt: "MinPoke home menu" },
       { src: "/projects/minpoke/game-selection.png", width: 240, height: 160, alt: "MinPoke game selection" },
+      { src: "/projects/minpoke/controller-search.png", width: 240, height: 160, alt: "MinPoke controller search for Deoxys" },
+      { src: "/projects/minpoke/charizard-defense.png", width: 240, height: 160, alt: "MinPoke Charizard defensive type matchups" },
     ],
     links: [{ label: "Source", href: "https://github.com/AlecBytes/MinPoke" }],
     highlights: [
