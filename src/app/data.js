@@ -42,10 +42,9 @@ export const projectsData = [
     },
     links: [
       { label: "Case study", href: "/projects/romnomicon" },
-      // When the demo is back, add { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" }
-      // and remove the note.
+      // Absolute because the demo is a separate app, so it needs a full page load.
+      { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
     ],
-    note: "Web demo temporarily paused",
     highlights: [
       "Building a desktop app that organizes ROM libraries, curated game lists, handheld SD cards, firmware installation, and versioned save backups.",
       "Pairs an Angular and TypeScript interface with a Rust backend in Tauri, using SQLite for the local library index.",
