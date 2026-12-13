@@ -119,7 +119,7 @@ const ResumeDetails = () => {
                             </div>
                             <div>
                             <span className="font-semibold">Cloud & DevOps:</span><br />
-                            Azure DevOps, Azure Blob Storage, Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, GitHub Actions
+                            Azure DevOps, Azure Pipelines, Azure SQL Database, Azure Blob Storage, Linux, AWS (EC2), Oracle OCI, Supabase, MongoDB Atlas, Vercel, Docker, GitHub Actions
                             </div>
                             <div>
                             <span className="font-semibold">Developer Tools:</span><br />
