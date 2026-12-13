@@ -1,6 +1,9 @@
 /** Public GitHub Pages deployment of the ROMnomicon web demo (no trailing slash). */
 const ROMNOMICON_DEMO = 'https://alecbytes.github.io/romnomicon-demo';
 
+/** Public GitHub Pages deployment of the Aligner Tray Tracker demo. */
+const ALIGNER_DEMO = 'https://alecbytes.github.io/Aligner-Tray-Tracker/demo';
+
 // The chatbot is deployed separately. /chatbot is a local page with a notice that links to
 // /chatbot/chat. The chatbot's own code expects the api and static paths below. Without
 // NEXT_CHATBOT_DOMAIN (origin, no trailing slash) these are skipped and the link is hidden.
@@ -24,6 +27,16 @@ const nextConfig = {
     async rewrites() {
       return [
         ...chatbotRewrites,
+
+        // Aligner Tray Tracker demo and its assets retain their GitHub Pages path.
+        {
+          source: '/Aligner-Tray-Tracker/demo',
+          destination: `${ALIGNER_DEMO}/`,
+        },
+        {
+          source: '/Aligner-Tray-Tracker/demo/:path*',
+          destination: `${ALIGNER_DEMO}/:path*`,
+        },
 
         // ROMnomicon web demo, deployed separately to GitHub Pages by the ROMnomicon
         // repository. The demo is built with <base href="/romnomicon-demo/">, so the same
