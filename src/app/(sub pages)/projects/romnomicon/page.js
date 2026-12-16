@@ -6,6 +6,7 @@ import { projectsData } from "../../../data";
 import { pageMetadata } from "../../../metadata";
 
 const project = projectsData.find(({ id }) => id === "romnomicon");
+const download = project.links.find(({ label }) => label === "Download Beta");
 const demoUrl = project.links.find(({ label }) => label === "Live demo").href;
 
 export const metadata = pageMetadata({
@@ -32,6 +33,15 @@ const Section = ({ title, children }) => (
   </section>
 );
 
+function ProjectActions() {
+  return (
+    <div className="flex flex-wrap justify-center gap-3">
+      <Button href={download.href} target="_blank" rel="noopener noreferrer">{download.label}</Button>
+      <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
+    </div>
+  );
+}
+
 export default function RomnomiconCaseStudy() {
   return (
     <>
@@ -51,7 +61,7 @@ export default function RomnomiconCaseStudy() {
             {project.status} | {project.date}
           </p>
           <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
-          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
+          <ProjectActions />
         </header>
 
         <figure className="space-y-2">
@@ -112,11 +122,14 @@ export default function RomnomiconCaseStudy() {
         </Section>
 
         <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
-          <h2 className="font-semibold text-xl md:text-2xl text-accent">Web demo</h2>
+          <h2 className="font-semibold text-xl md:text-2xl text-accent">Windows beta and web demo</h2>
+          <p className="font-light text-sm md:text-base">
+            Download the portable ZIP for Windows x64. Check the <a className="text-accent hover:underline" href="https://github.com/AlecBytes/romnomicon/releases/tag/v1.3.0">release notes and checksums</a> before running the unsigned app.
+          </p>
           <p className="font-light text-sm md:text-base">
             Try the app in your browser with nothing to install. Everything is simulated, and your changes reset when you refresh. It works best on a desktop-sized screen.
           </p>
-          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
+          <ProjectActions />
           <p className="text-xs text-foreground/80">
             ROMnomicon is an independent project. It does not distribute games or BIOS files and is not affiliated with any console maker or game publisher.
           </p>

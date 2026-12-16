@@ -31,7 +31,7 @@ export const projectsData = [
     description:
       "A Windows desktop app for managing retro game libraries and the SD cards that go into handheld consoles. It grew out of setting up several Miyoo Mini Plus and Mini Flip handhelds as gifts, and now covers curated game lists, verified transfers, firmware installation, and save backups.",
     stack: ["Angular", "TypeScript", "Rust", "Tauri", "SQLite", "GitHub Actions"],
-    status: "In development",
+    status: "Public Beta",
     date: "2026 - Present",
     featured: true,
     image: {
@@ -42,6 +42,7 @@ export const projectsData = [
     },
     links: [
       { label: "Details", href: "/projects/romnomicon" },
+      { label: "Download Beta", href: "https://github.com/AlecBytes/romnomicon/releases/download/v1.3.0/ROMnomicon-v1.3.0-Windows-x64.zip" },
       // Absolute because the demo is a separate app, so it needs a full page load.
       { label: "Live demo", href: "https://www.alecbytes.com/romnomicon-demo" },
       { label: "Source", href: "https://github.com/AlecBytes/romnomicon" },
