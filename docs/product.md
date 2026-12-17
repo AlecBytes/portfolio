@@ -1,0 +1,21 @@
+# What the portfolio does
+
+Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. The graduation wizard, fireflies, dark backgrounds, yellow accents and glass panels give the site its identity. Visitors should be able to read the content and follow links even if the home wizard never loads.
+
+| Local route | Visitor task |
+| --- | --- |
+| `/` | Read the introduction, navigate the site, find social profiles and explore the featured ROMnomicon project. |
+| `/about` | Read the career narrative, browse skill icons and review education. |
+| `/resume` | Review education, experience, skills and project highlights. The downloadable PDF is older than the page. |
+| `/projects` | Browse featured and earlier work, then follow available details, demo, download or source links. |
+| `/projects/romnomicon` | Compare the Windows public beta with a web demo that simulates files, devices and cards. |
+| `/projects/aligner-tracker` | Explore the local-first aligner tracker in development and open its web demo. |
+| `/projects/minpoke` | Explore the offline handheld companion in development through screenshots and source. |
+| `/contact` | Reach Alec via the email form or LinkedIn. |
+| `/chatbot` | Read the maintenance notice. The legacy chatbot is offline. |
+
+The portfolio describes these projects. The two [proxied demos](integrations.md) are deployed separately. A demo does not establish that a desktop or device feature is complete. Check [project data](../src/app/data.js) and the case study before updating a claim.
+
+## Proposed work
+
+[Issue #24](https://github.com/AlecBytes/portfolio/issues/24) proposes a browser-only assistant on the existing chatbot page. Visitors cannot query it today. Keep the notice and offline status accurate until the replacement is verified.

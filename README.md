@@ -114,7 +114,7 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 
 ## 🚀 **Project Setup**
 
-Requires Node.js 20.9 or later.
+Requires Node.js 20.9 or later. See the [project guides](docs/README.md) for architecture, content updates, integrations and testing.
 
 ```sh
 npm install
@@ -139,7 +139,7 @@ NEXT_PUBLIC_PUBLIC_KEY=
 | `/Aligner-Tray-Tracker/demo` | Interactive Aligner Tray Tracker demo, proxied to its GitHub Pages deployment in `next.config.mjs`. |
 | `/chatbot` | Local notice page. The chatbot is temporarily offline, so `/chatbot/chat` redirects here. |
 
-The chatbot is deployed separately and is turned off by `CHATBOT_OFFLINE` in `next.config.mjs`. To bring it back, set that to `false`, set `NEXT_CHATBOT_DOMAIN` to its deployment's origin, without a trailing slash, locally and in Vercel, and restore the link on the `/chatbot` page.
+The legacy chatbot remains offline pending an upgrade. See the [integration guide](docs/integrations.md) for the current routing and proposed browser-only replacement.
 
 ## 🙌 Credits
 
