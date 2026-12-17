@@ -1,0 +1,15 @@
+# Architecture decision records
+
+Read the relevant record before changing a boundary or replacing a design. These records reconstruct established choices from code and history. An accepted retrospective describes what the repository uses today. It does not imply a formal vote or a known original decision date.
+
+| Record | Status | Revisit when changing |
+| --- | --- | --- |
+| [0001 · Server routes and client components](0001-route-boundaries.md) | Accepted, retrospective | Metadata, route composition or browser-only code |
+| [0002 · Graduation wizard and poster](0002-wizard-poster.md) | Accepted, retrospective | Homepage identity, 3D loading or fallback |
+| [0003 · Separate demo deployments](0003-demo-rewrites.md) | Accepted, retrospective | Hosting, proxy entries or asset paths |
+
+## Adding a record
+
+Use the next four-digit number and a descriptive filename. Include status, date if known, context, decision, evidence, rationale and consequences. Identify inferences and record alternatives only when documented. Link the source and relevant issue or PR. Add the record here and link it from the guide it affects.
+
+Use Proposed for an unsettled choice and Accepted once agreed. When replacing a decision, retain the old record, mark it Superseded and link forward to the new one. Link back from the replacement. Keep routine fixes in issues and PRs. Current editing instructions belong in the [guides](../README.md).
