@@ -27,11 +27,14 @@ const nextConfig = {
     // Any other config here (e.g. reactStrictMode)
     reactStrictMode: true,
   
-    // Send old chatbot links to the local page while there is no chatbot to proxy.
     async redirects() {
-      return CHATBOT
-        ? []
-        : [{ source: '/chatbot/chat', destination: '/chatbot', permanent: false }];
+      const redirects = [
+        { source: '/homeoffice', destination: 'https://homeoffice.alecbytes.com/', permanent: false },
+      ];
+      if (!CHATBOT) {
+        redirects.push({ source: '/chatbot/chat', destination: '/chatbot', permanent: false });
+      }
+      return redirects;
     },
 
     async rewrites() {
