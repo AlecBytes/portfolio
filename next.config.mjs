@@ -28,18 +28,18 @@ const nextConfig = {
     reactStrictMode: true,
   
     async redirects() {
-      const redirects = [
-        { source: '/homeoffice', destination: 'https://homeoffice.alecbytes.com/', permanent: false },
-      ];
-      if (!CHATBOT) {
-        redirects.push({ source: '/chatbot/chat', destination: '/chatbot', permanent: false });
-      }
-      return redirects;
+      return CHATBOT
+        ? []
+        : [{ source: '/chatbot/chat', destination: '/chatbot', permanent: false }];
     },
 
     async rewrites() {
       return [
         ...chatbotRewrites,
+
+        // The room sets its document base to /homeoffice/ on the portfolio.
+        { source: '/homeoffice', destination: 'https://homeoffice.alecbytes.com/' },
+        { source: '/homeoffice/:path+', destination: 'https://homeoffice.alecbytes.com/:path+' },
 
         // Expo exports assets and its isolation worker at the project base path.
         // The demo entry is a file, not a directory; avoid a trailing slash.

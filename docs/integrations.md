@@ -4,7 +4,7 @@ Read [next.config.mjs](../next.config.mjs) before changing a route. A local page
 
 ## Home office
 
-`/homeoffice` redirects visitors to `https://homeoffice.alecbytes.com/` with a temporary 307. The room is hosted separately on ChatGPT Sites. Check that the subdomain serves the room over HTTPS before deploying this redirect.
+`/homeoffice` serves the separately hosted ChatGPT Site through an external rewrite. The room sets its document base to `/homeoffice/` at the bare entry so the nested rewrite can proxy its scripts, textures and photos. Use a full page load. Check the address bar, both room views and the photo dialogs on preview. A separate apex-to-www redirect, if configured in Vercel, runs before these rules.
 
 ## GitHub Pages demos
 
