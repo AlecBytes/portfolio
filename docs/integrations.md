@@ -2,6 +2,10 @@
 
 Read [next.config.mjs](../next.config.mjs) before changing a route. A local page takes precedence over a matching rewrite here. Test each integration independently after a proxy change. Keep upstream URLs out of the UI.
 
+## Home office
+
+`/homeoffice` redirects visitors to `https://homeoffice.alecbytes.com/` with a temporary 307. The room is hosted separately on ChatGPT Sites. Check that the subdomain serves the room over HTTPS before deploying this redirect.
+
 ## GitHub Pages demos
 
 Use a full page load so each app initializes its own document. Use an absolute portfolio URL in [projectsData](../src/app/data.js) or a plain `<a>`. Preserve case and keep the specific entry before the matching wildcard. See [ADR 0003](decisions/0003-demo-rewrites.md).
