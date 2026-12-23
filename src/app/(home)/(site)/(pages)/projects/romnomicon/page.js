@@ -1,9 +1,8 @@
 import Image from "next/image";
 import Link from "next/link";
-import bg from "../../../../../public/background/projects-background.png";
 import Button from "@/components/Button";
-import { projectsData } from "../../../data";
-import { pageMetadata } from "../../../metadata";
+import { projectsData } from "@/app/data";
+import { pageMetadata } from "@/app/metadata";
 
 const project = projectsData.find(({ id }) => id === "romnomicon");
 const download = project.links.find(({ label }) => label === "Download Beta");
@@ -27,7 +26,7 @@ const features = [
 ];
 
 const Section = ({ title, children }) => (
-  <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4">
+  <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4">
     <h2 className="font-semibold text-xl md:text-2xl text-accent">{title}</h2>
     <div className="font-light text-sm md:text-base space-y-4">{children}</div>
   </section>
@@ -45,22 +44,14 @@ function ProjectActions() {
 export default function RomnomiconCaseStudy() {
   return (
     <>
-      <Image
-        src={bg}
-        priority
-        sizes="100vw"
-        alt=""
-        className="-z-50 fixed top-0 left-0 w-full h-full object-cover object-center opacity-50"
-      />
-
-      <article className="w-full max-w-4xl space-y-6 md:space-y-8">
-        <header className="text-center space-y-3">
-          <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl text-accent">{project.name}</h1>
+      <article className="home-container !max-w-4xl pt-10 pb-10 space-y-6 md:space-y-8">
+        <header className="home-hero-copy items-center text-center !gap-3">
+          <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl">{project.name}</h1>
           <p>{project.tagline}</p>
-          <p className="text-sm text-foreground/80">
+          <p className="on-graph text-sm text-foreground/80">
             {project.status} | {project.date}
           </p>
-          <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
+          <p className="on-graph text-sm text-foreground/80">{project.stack.join(", ")}</p>
           <ProjectActions />
         </header>
 
@@ -72,7 +63,7 @@ export default function RomnomiconCaseStudy() {
             sizes="(min-width: 896px) 896px, 100vw"
             className="w-full h-auto rounded-xl border border-accent/30"
           />
-          <figcaption className="text-center text-sm text-foreground/80">
+          <figcaption className="on-graph w-fit mx-auto text-center text-sm text-foreground/80">
             Managing SD cards in the web demo, with simulated data
           </figcaption>
         </figure>
@@ -121,7 +112,7 @@ export default function RomnomiconCaseStudy() {
           </p>
         </Section>
 
-        <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
+        <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
           <h2 className="font-semibold text-xl md:text-2xl text-accent">Windows beta and web demo</h2>
           <p className="font-light text-sm md:text-base">
             Download the portable ZIP for Windows x64. Check the <a className="text-accent hover:underline" href="https://github.com/AlecBytes/romnomicon/releases/tag/v1.3.0">release notes and checksums</a> before running the unsigned app.
@@ -136,7 +127,7 @@ export default function RomnomiconCaseStudy() {
         </section>
 
         <p className="text-center">
-          <Link href="/projects" className="text-accent hover:underline">All projects</Link>
+          <Link href="/projects" className="on-graph text-accent hover:underline">All projects</Link>
         </p>
       </article>
     </>

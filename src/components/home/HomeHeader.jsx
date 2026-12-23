@@ -19,12 +19,13 @@ const HomeHeader = ({page}) => {
             <nav aria-label="Main" className="order-last md:order-none w-full md:w-auto md:ml-auto mt-1 md:mt-0">
                 <ul className="flex justify-between xs:justify-start xs:gap-2 md:gap-0 lg:gap-4 -mx-2 md:mx-0">
                     {navLinks.map(({label, href}) => {
-                        const isActive = href === page
+                        // A project's own page counts as Projects.
+                        const isActive = href === page || (href !== "/" && page.startsWith(`${href}/`))
                         return (
                             <li key={href}>
                                 <Link
                                     href={href}
-                                    aria-current={isActive ? "page" : undefined}
+                                    aria-current={href === page ? "page" : isActive || undefined}
                                     className={clsx(
                                         "flex items-center justify-center min-w-11 min-h-11 px-1.5 xs:px-2 text-sm xs:text-base underline-offset-8 decoration-2 transition-colors",
                                         isActive ? "text-accent underline" : "hover:text-accent"

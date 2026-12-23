@@ -6,8 +6,7 @@ Start in [projectsData](../../src/app/data.js). Give each project a stable uniqu
 
 | Consumer | Dependency |
 | --- | --- |
-| [Home feature](../../src/components/home/FeaturedProject.jsx) | Looks up `romnomicon` by id, expects a single image and emphasizes the first link. Changing array order does not select a new home feature. |
-| [ROMnomicon](../../src/app/%28sub%20pages%29/projects/romnomicon/page.js) | Looks up `Download Beta` and `Live demo` by label. |
+| [ROMnomicon](../../src/app/%28home%29/%28site%29/%28pages%29/projects/romnomicon/page.js) | Looks up `Download Beta` and `Live demo` by label. |
 | [Aligner Tracker](../../src/components/projects/AlignerTrackerDetails.jsx) | Looks up `aligner-tracker` and reads `Live demo` and `Source`. |
 | [MinPoke](../../src/components/projects/MinPokeDetails.jsx) | Looks up `minpoke` and reads `Source`. |
 | [Home office](../../src/components/office/content.js) | Reads `Live demo` for `romnomicon` and `aligner-tracker`, `Source` for `minpoke` and the GitHub social link. Its descriptions are independent copies. |
@@ -24,7 +23,7 @@ Compare [About](../../src/components/about/index.jsx) and [Résumé](../../src/c
 
 Confirm roles, dates, metrics, duties and certifications with Alec if uncertain. Avoid claims of data engineering or technical leadership. Name the specific Azure products used.
 
-The [résumé route](../../src/app/%28sub%20pages%29/resume/page.js) labels [resume.pdf](../../public/resume.pdf) as November 2025 and points readers to the page for current experience. Open the linked file and compare it with the page before removing that notice. Report discrepancies to Alec. The PDFs in public have no editable source here. Never fabricate a replacement or substitute another PDF by filename.
+The [résumé route](../../src/app/%28home%29/%28site%29/%28pages%29/resume/page.js) labels [resume.pdf](../../public/resume.pdf) as November 2025 and points readers to the page for current experience. Open the linked file and compare it with the page before removing that notice. Report discrepancies to Alec. The PDFs in public have no editable source here. Never fabricate a replacement or substitute another PDF by filename.
 
 ## Skills
 

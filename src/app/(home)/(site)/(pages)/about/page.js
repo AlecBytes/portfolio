@@ -1,7 +1,6 @@
 import AboutDetails from "@/components/about";
-import AboutHero from "@/components/about/AboutHero";
-import Backdrop from "@/components/home/backdrop";
-import { pageMetadata } from "../../../metadata";
+import PageTitle from "@/components/PageTitle";
+import { pageMetadata } from "@/app/metadata";
 
 export const metadata = pageMetadata({
   title: "About",
@@ -13,8 +12,7 @@ export const metadata = pageMetadata({
 export default function About() {
   return (
     <>
-      <Backdrop isFull />
-      <AboutHero />
+      <PageTitle title="Alec Patterson" />
       <AboutDetails />
     </>
   );

@@ -1,12 +1,12 @@
 "use client"
-import { useState } from "react"
+import { useEffect, useLayoutEffect, useRef, useState } from "react"
 import { usePathname } from "next/navigation"
 import HomeHeader from "./HomeHeader"
 import HomeFooter from "./HomeFooter"
 import PauseButton from "./PauseButton"
 
-// The header and footer around Home and About. They stay in place while visitors move between
-// the two, and only the page in the middle changes.
+// The header and footer around every page in (site). They stay in place while visitors move
+// between pages, and only the middle changes.
 const SiteShell = ({children}) => {
     const pathname = usePathname()
     // Home stays under the office overlay.
@@ -18,6 +18,23 @@ const SiteShell = ({children}) => {
         setLastPage(page)
         setHasMoved(true)
     }
+
+    // Next.js keeps a small scroll offset when the new page's top is already in view, which would
+    // cut off the header. Back and Forward keep the position the browser restores.
+    const shownPage = useRef(page)
+    const isHistoryMove = useRef(false)
+
+    useEffect(() => {
+        const onPopState = () => { isHistoryMove.current = true }
+        window.addEventListener("popstate", onPopState)
+        return () => window.removeEventListener("popstate", onPopState)
+    }, [])
+
+    useLayoutEffect(() => {
+        if (page !== shownPage.current && !isHistoryMove.current) window.scrollTo(0, 0)
+        shownPage.current = page
+        isHistoryMove.current = false
+    }, [page, pathname])
 
     return (
         <div className="home-page flex min-h-screen flex-col">

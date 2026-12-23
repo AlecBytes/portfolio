@@ -14,7 +14,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 
 ### **🌍 Pages & Sections**  
 
-- **Home** → Introduction, animated 3D home office, and featured project
+- **Home** → Introduction and animated 3D home office
 - **Home Office** → Explore the office full screen, with project links and personal stories
 - **Resume** → Experience, skills, projects, and education
 - **About** → Professional summary, skill icons, and education with a 3D graduation wizard
@@ -22,7 +22,7 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 - **ROMnomicon** → Project details for my retro game library and SD card manager
 - **Aligner Tracker** → Project details for my local-first orthodontic aligner tracking app
 - **MinPoke** → Project details for my offline Pokémon companion for retro handhelds
-- **Contact** → Send me an email
+- **Contact** → Message me on LinkedIn or send me an email
 - **Chatbot** → Ask questions about me ([GPT-4o RAG](https://github.com/AlecBytes/rag-chatbot-alec)). Temporarily offline
 
 Background music is off by default and can be turned on with the sound button.
@@ -51,11 +51,6 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 
 ![3D model generation](./public/readme/3D-model-gen.png)  
 ![3D texture generation](./public/readme/3D-texture-gen.png)  
-
-### **📦 3D Models Used**  
-
-- **["Magic Book"](https://sketchfab.com/3d-models/magic-book-560340d959d142959fea81b8f262b476)**  
-- **["Wizard Staff"](https://skfb.ly/6QYZw)**  
 
 The home office is drawn in code with Three.js ([license](public/office/three-LICENSE.txt)).  
 

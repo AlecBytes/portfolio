@@ -8,7 +8,7 @@ const sourceUrl = project.links.find(({ label }) => label === "Source").href;
 const releasesUrl = sourceUrl + "/releases";
 
 const Section = ({ title, children }) => (
-  <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4">
+  <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4">
     <h2 className="font-semibold text-xl md:text-2xl text-accent">{title}</h2>
     <div className="font-light text-sm md:text-base space-y-4">{children}</div>
   </section>
@@ -23,7 +23,7 @@ const Screenshots = ({ items }) => (
           <a href={src} target="_blank" rel="noopener noreferrer" aria-label={"Open " + caption + " screenshot in a new tab"} className="block rounded-lg focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
             <Image src={src} alt={caption} width={240} height={160} unoptimized className="w-full h-auto rounded-lg border border-accent/30 [image-rendering:pixelated]" />
           </a>
-          <figcaption className="text-center text-sm text-foreground/80">{caption}</figcaption>
+          <figcaption className="on-graph w-fit mx-auto text-center text-sm text-foreground/80">{caption}</figcaption>
         </figure>
       );
     })}
@@ -39,12 +39,12 @@ const Actions = () => (
 
 export default function MinPokeDetails() {
   return (
-    <article className="w-full max-w-4xl space-y-6 md:space-y-8">
-      <header className="text-center space-y-3">
-        <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl text-accent">{project.name}</h1>
+    <article className="home-container !max-w-4xl pt-10 pb-10 space-y-6 md:space-y-8">
+      <header className="home-hero-copy items-center text-center !gap-3">
+        <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl">{project.name}</h1>
         <p>{project.tagline}</p>
-        <p className="text-sm text-foreground/80">Preview available | {project.date}</p>
-        <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
+        <p className="on-graph text-sm text-foreground/80">Preview available | {project.date}</p>
+        <p className="on-graph text-sm text-foreground/80">{project.stack.join(", ")}</p>
         <Actions />
       </header>
       <Section title="Why I built it">
@@ -88,7 +88,7 @@ export default function MinPokeDetails() {
       <Section title="AI-assisted engineering">
         <p>I use AI coding agents to help implement and iterate on the application. My focus is on defining requirements, choosing the architecture, reviewing results and validating the behavior through emulator testing.</p>
       </Section>
-      <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
+      <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
         <h2 className="font-semibold text-xl md:text-2xl text-accent">Download and compatibility</h2>
         <p className="font-light text-sm md:text-base">MinPoke is available as a preview. Download the release ZIP, extract MinPoke.gba and launch it in a GBA emulator or copy it into your handheld&apos;s GBA library.</p>
         <p className="font-light text-sm md:text-base">All eleven editions have been tested in desktop mGBA. The Miyoo Mini Plus, Mini Flip and GKD Pixel 2 are target devices; individual hardware verification is still pending in the project documentation.</p>
@@ -96,7 +96,7 @@ export default function MinPokeDetails() {
         <p className="text-sm"><a className="text-accent hover:underline" href={sourceUrl + "/blob/main/docs/SCREENSHOTS.md"} target="_blank" rel="noopener noreferrer">More screenshots</a>{" · "}<a className="text-accent hover:underline" href={sourceUrl + "/blob/main/docs/TESTING.md"} target="_blank" rel="noopener noreferrer">Installation and testing guide</a></p>
         <p className="text-xs text-foreground/80">MinPoke is an independent GPLv3 fan project and is not affiliated with Nintendo, Game Freak or The Pokémon Company. <a href={sourceUrl + "/blob/main/docs/REFERENCES.md"} target="_blank" rel="noopener noreferrer" className="text-accent hover:underline">References and notices</a>.</p>
       </section>
-      <p className="text-center"><Link href="/projects" className="text-accent hover:underline">All projects</Link></p>
+      <p className="text-center"><Link href="/projects" className="on-graph text-accent hover:underline">All projects</Link></p>
     </article>
   );
 }

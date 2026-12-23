@@ -27,7 +27,7 @@ const features = [
 ];
 
 const Section = ({ title, children }) => (
-  <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4">
+  <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4">
     <h2 className="font-semibold text-xl md:text-2xl text-accent">{title}</h2>
     <div className="font-light text-sm md:text-base space-y-4">{children}</div>
   </section>
@@ -40,7 +40,7 @@ const ScreenshotPair = ({ items }) => (
         <a href={src} target="_blank" rel="noopener noreferrer" aria-label={`Enlarge ${caption} screenshot (opens in a new tab)`} className="block rounded-xl focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent">
           <Image src={src} alt={alt} width={750} height={1631} sizes="(min-width: 560px) 240px, (min-width: 360px) 45vw, 80vw" className="w-full h-auto rounded-xl border border-accent/30" />
         </a>
-        <figcaption className="text-center text-sm text-foreground/80">{caption}</figcaption>
+        <figcaption className="on-graph w-fit mx-auto text-center text-sm text-foreground/80">{caption}</figcaption>
       </figure>
     ))}
   </div>
@@ -48,12 +48,12 @@ const ScreenshotPair = ({ items }) => (
 
 export default function AlignerTrackerDetails() {
   return (
-    <article className="w-full max-w-4xl space-y-6 md:space-y-8">
-      <header className="text-center space-y-3">
-        <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl text-accent">{project.name}</h1>
+    <article className="home-container !max-w-4xl pt-10 pb-10 space-y-6 md:space-y-8">
+      <header className="home-hero-copy items-center text-center !gap-3">
+        <h1 className="font-bold text-4xl xs:text-5xl sm:text-6xl">{project.name}</h1>
         <p>{project.tagline}</p>
-        <p className="text-sm text-foreground/80">{project.status} | {project.date}</p>
-        <p className="text-sm text-foreground/80">{project.stack.join(", ")}</p>
+        <p className="on-graph text-sm text-foreground/80">{project.status} | {project.date}</p>
+        <p className="on-graph text-sm text-foreground/80">{project.stack.join(", ")}</p>
         <div className="flex flex-wrap justify-center gap-3">
           <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
           <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
@@ -129,7 +129,7 @@ export default function AlignerTrackerDetails() {
         </p>
       </Section>
 
-      <section className="custom-bg project-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
+      <section className="custom-bg page-card rounded-xl p-6 sm:p-8 space-y-4 text-center">
         <h2 className="font-semibold text-xl md:text-2xl text-accent">Availability</h2>
         <p className="font-light text-sm md:text-base">
           The initial iPhone release is being prepared for the Apple App Store.
@@ -146,7 +146,7 @@ export default function AlignerTrackerDetails() {
       </section>
 
       <p className="text-center">
-        <Link href="/projects" className="text-accent hover:underline">All projects</Link>
+        <Link href="/projects" className="on-graph text-accent hover:underline">All projects</Link>
       </p>
     </article>
   );

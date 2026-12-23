@@ -15,7 +15,7 @@ Use a full page load so each app initializes its own document. Use an absolute p
 | `/romnomicon-demo` | Target the demo directory with its trailing slash. Forward `/romnomicon-demo/:path*` under the same base. | The build uses `/romnomicon-demo/` as its base. Omitting the slash on the bare entry's destination can redirect visitors off the site. |
 | `/Aligner-Tray-Tracker/demo` | Target `demo.html` without a trailing slash. Forward the entire `/Aligner-Tray-Tracker/:path*` prefix. | Expo assets, WASM and the isolation worker live alongside the entry. A wildcard under only the demo path misses them. |
 
-If ROMnomicon's demo goes down, remove the shared Live demo link, the [case study](../src/app/%28sub%20pages%29/projects/romnomicon/page.js) lookup and its demo buttons together. Check Home, Projects and Résumé. See [label dependencies](features/content-and-projects.md) before changing either demo.
+If ROMnomicon's demo goes down, remove the shared Live demo link, the [case study](../src/app/%28home%29/%28site%29/%28pages%29/projects/romnomicon/page.js) lookup and its demo buttons together. Check Home, Projects and Résumé. See [label dependencies](features/content-and-projects.md) before changing either demo.
 
 ## Chatbot today
 

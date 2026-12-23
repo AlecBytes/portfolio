@@ -1,5 +1,5 @@
 import React from "react";
-import ItemLayout from "./itemLayout";
+import ItemLayout from "../ItemLayout";
 import SkillIcons from "../SkillIcons";
 import GraduationWizard from "./GraduationWizard";
 import Image from "next/image";
@@ -131,7 +131,7 @@ const AboutDetails = () => {
                     <SkillIcons />
                 </ItemLayout>
 
-                <h2 className="about-heading col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
                     Education
                 </h2>
 

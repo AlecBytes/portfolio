@@ -69,12 +69,17 @@
   line-height: 1.05;
 }
 
+/* Fills the space above the footer, so the graph does too on tall screens. */
+main:has(> .home-hero){
+  @apply flex flex-col;
+}
+
 .home-hero{
-  @apply relative;
+  @apply relative flex flex-1 flex-col justify-center;
   overflow-x: clip;
 }
 
-/* Runs behind the header too, and fades into the featured project. */
+/* Runs behind the header too, and fades out above the footer. */
 .home-backdrop{
   @apply absolute inset-x-0 bottom-0 -z-10 pointer-events-none;
   top: -7.5rem;
@@ -143,7 +148,6 @@
 .home-pause,
 .home-page > header,
 .home-page > footer,
-.home-page main > section:not(.home-hero),
 .home-hero-copy,
 .home-hero-controls,
 .home-hero-office::before,
@@ -152,7 +156,7 @@
   transition: opacity 450ms ease;
 }
 
-:root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header, .home-page > footer, .home-page main > section:not(.home-hero), .home-hero-copy, .home-hero-controls){
+:root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header, .home-page > footer, .home-hero-copy, .home-hero-controls){
   opacity: 0;
 }
 
@@ -196,10 +200,10 @@
    readable. */
 .home-page > header a,
 .home-hero-copy > p,
-.home-page:has(.about-hero) > footer :is(p, a),
+.home-page:has(.home-backdrop-full) > footer :is(p, a),
 .home-hero-copy > h1,
-.about-heading,
-.about-card sub,
+.on-graph,
+.page-card :is(h2, h3, sub),
 .office-title,
 .office-hint{
   text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
@@ -211,10 +215,10 @@
 
 /* Small text also gets a soft patch of its own. */
 .home-page > header nav a,
-.home-page:has(.about-hero) > header > a,
-.home-page:has(.about-hero) > footer :is(p, a),
+.home-page:has(.home-backdrop-full) > header > a,
+.home-page:has(.home-backdrop-full) > footer :is(p, a),
 .home-hero-copy > .font-mono,
-.about-heading,
+.on-graph,
 .office-title,
 .office-hint{
   @apply rounded;
@@ -247,8 +251,12 @@
   max-height: 60svh;
 }
 
-.about-hero{
+.page-title{
   @apply flex pt-8 pb-4 md:pt-14;
+}
+
+.contact-page{
+  @apply grid gap-8 pt-8 pb-10 md:pt-14 lg:grid-cols-2 lg:gap-12 lg:items-center lg:min-h-[72svh];
 }
 
 .graduation-glow{
@@ -433,9 +441,9 @@
     animation: office-fade 300ms 350ms ease-out both;
   }
 
-  /* A page arrives after a move between Home and About. The header and graph stay. */
-  main[data-moved] :is(.home-hero-copy, .home-hero-controls),
-  main[data-moved] > section:not(.home-hero, .about-hero){
+  /* A page arrives after a move. The header and graph stay. */
+  main[data-moved] .home-hero :is(.home-hero-copy, .home-hero-controls),
+  main[data-moved] > :not(.home-hero, .home-backdrop){
     animation: page-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
   }
 
@@ -447,7 +455,6 @@
   .home-pause,
   .home-page > header,
   .home-page > footer,
-  .home-page main > section:not(.home-hero),
   .home-hero-copy,
   .home-hero-controls{
     transition: opacity 450ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
@@ -465,7 +472,7 @@
     transform: translateX(-6rem);
   }
 
-  :root:has(.office-overlay) :is(.home-hero-controls, .home-page main > section:not(.home-hero), .home-page > footer){
+  :root:has(.office-overlay) :is(.home-hero-controls, .home-page > footer){
     transform: translateY(5rem);
   }
 }
@@ -538,8 +545,8 @@
   @apply bg-background/80;
 }
 
-/* The cards on About. A lower number shows more of the graph. Recheck the text contrast. */
-.about-card{
+/* The cards on every page except Home. A lower number shows more of the graph. Recheck the text contrast. */
+.page-card{
   @apply bg-background/65;
 }
 

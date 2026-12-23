@@ -3,8 +3,12 @@ import React, { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 
-// These pages have their own backdrop.
-const PAGES_WITHOUT_FIREFLIES = ["/", "/about", "/office"];
+// These pages, and any below them, show the graph instead.
+const GRAPH_PAGES = ["/about", "/projects", "/resume", "/contact", "/office"];
+
+const hasGraph = (pathname) => (
+    pathname === "/" || GRAPH_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`))
+);
 
 const createFirefly = () => ({
     id: Math.random(),
@@ -17,7 +21,7 @@ const FireFliesBackground = () => {
     const [fireflies, setFireflies] = useState([]);
 
     const reduceMotion = useReducedMotion();
-    const isHidden = PAGES_WITHOUT_FIREFLIES.includes(usePathname());
+    const isHidden = hasGraph(usePathname());
 
     useEffect(() => {
         if (reduceMotion || isHidden) return;
