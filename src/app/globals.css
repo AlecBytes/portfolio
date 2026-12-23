@@ -428,6 +428,21 @@
   @apply bg-background/20 border border-accent/30 border-solid backdrop-blur-[6px] shadow-glass-inset hover:shadow-glass-sm;
 }
 
+.sound-volume{
+  @apply invisible opacity-0 transition-[opacity,visibility] duration-200;
+}
+
+.sound-control:is(:hover, :active, :has(:focus-visible)) .sound-volume{
+  @apply visible opacity-100;
+}
+
+/* A tap leaves focus on the button, so the slider stays until a tap elsewhere. */
+@media (hover: none){
+  .sound-control:focus-within .sound-volume{
+    @apply visible opacity-100;
+  }
+}
+
 /* Darker custom-bg for longer text over a busy background */
 .project-card{
   @apply bg-background/80;
