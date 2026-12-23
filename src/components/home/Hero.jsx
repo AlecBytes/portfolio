@@ -23,7 +23,7 @@ const Hero = () => {
                     </p>
                     <div className="flex flex-wrap gap-3 xs:gap-4 pt-2">
                         <Button href="/projects" className="!px-4 xs:!px-6">Explore my projects</Button>
-                        <Button href="/resume" variant="outline" className="!px-4 xs:!px-6">View resume</Button>
+                        <Button href="/about" variant="outline" className="!px-4 xs:!px-6">About</Button>
                     </div>
                     <p className="font-mono text-sm text-foreground/80">
                         C# · .NET · Angular · SQL Server
