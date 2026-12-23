@@ -1,8 +1,9 @@
 "use client"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
 import clsx from "clsx"
 import { hasWebGL } from "@/components/hasWebGL"
 import { useOffice } from "@/components/office/OfficeProvider"
+import { TRANSITION_MS } from "@/components/office/transition"
 import { whenIdle } from "@/components/whenIdle"
 import { WIDE_QUERY, tall, wide } from "./graph"
 
@@ -37,10 +38,13 @@ const isEmptySpace = (event) => {
 }
 
 // The live 3D graph. children is the still, which shows until the scene has drawn.
-const HeroBackdrop = ({children}) => {
-    const { canAnimate, isExpanded, setIsBackdropFailed } = useOffice()
+const LiveBackdrop = ({children}) => {
+    const { canAnimate, isExpanded, reduceMotion, selection, setIsBackdropFailed } = useOffice()
+    const isCovered = selection !== null
     const isWide = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(WIDE_QUERY).matches, () => null)
     const hostRef = useRef(null)
+    const sceneRef = useRef(null)
+    const wasExpanded = useRef(isExpanded)
     const [isStarted, setIsStarted] = useState(false)
     const [renderer, setRenderer] = useState(null)
 
@@ -97,18 +101,72 @@ const HeroBackdrop = ({children}) => {
         }
     }, [isStarted, isWide, setIsBackdropFailed])
 
+    // The scene fills the window while the office is expanded. It keeps filling it until the office
+    // has closed, then takes its place in the hero again, so the graph is never cut off or moved.
+    useLayoutEffect(() => {
+        if (wasExpanded.current === isExpanded) return
+        wasExpanded.current = isExpanded
+
+        const scene = sceneRef.current
+        delete scene.dataset.closing
+        if (!renderer || reduceMotion) {
+            renderer?.settle()
+            return
+        }
+        if (!isExpanded) scene.dataset.closing = ""
+
+        const screen = scene.getBoundingClientRect()
+        const page = scene.parentElement.getBoundingClientRect()
+        // Where the page's soft edges are inside the window.
+        scene.style.setProperty("--backdrop-start", `${page.top - screen.top}px`)
+        scene.style.setProperty("--backdrop-end", `${page.bottom - screen.top}px`)
+        if (isExpanded) renderer.reframe(page, screen, screen)
+        else renderer.reframe(screen, page, screen)
+
+        const stop = () => {
+            clearTimeout(timer)
+            window.removeEventListener("scroll", finish)
+            delete scene.dataset.closing
+        }
+        const finish = () => {
+            stop()
+            scene.style.removeProperty("--backdrop-start")
+            scene.style.removeProperty("--backdrop-end")
+            renderer.settle()
+        }
+        const timer = setTimeout(finish, TRANSITION_MS)
+        // A fixed scene cannot follow the page, so scrolling ends the move early.
+        if (!isExpanded) window.addEventListener("scroll", finish)
+
+        return stop
+    }, [renderer, isExpanded, reduceMotion])
+
     useEffect(() => {
-        if (!renderer || !canAnimate || isExpanded) return
+        if (!renderer || !canAnimate || isCovered) return
 
         const host = hostRef.current
-        const hero = host.closest(".home-hero")
         let isVisible = false
-
         const updateLoop = () => renderer.setRunning(isVisible && !document.hidden)
         const intersectionObserver = new IntersectionObserver((entries) => {
             isVisible = entries.at(-1).isIntersecting
             updateLoop()
         })
+        intersectionObserver.observe(host)
+        document.addEventListener("visibilitychange", updateLoop)
+
+        return () => {
+            intersectionObserver.disconnect()
+            document.removeEventListener("visibilitychange", updateLoop)
+            renderer.setRunning(false)
+        }
+    }, [renderer, canAnimate, isCovered])
+
+    // Only the hero reacts to the pointer. The expanded office has its own gestures.
+    useEffect(() => {
+        const host = hostRef.current
+        const hero = host.closest(".home-hero")
+        if (!hero || !renderer || !canAnimate || isExpanded) return
+
         const handleMove = (event) => {
             if (event.pointerType !== "mouse") return
             const box = host.getBoundingClientRect()
@@ -123,28 +181,26 @@ const HeroBackdrop = ({children}) => {
             renderer.startNear(event.clientX - box.left, event.clientY - box.top)
         }
 
-        intersectionObserver.observe(host)
-        document.addEventListener("visibilitychange", updateLoop)
         hero.addEventListener("pointermove", handleMove, { passive: true })
         hero.addEventListener("pointerleave", handleLeave)
         hero.addEventListener("click", handleClick)
 
         return () => {
-            intersectionObserver.disconnect()
-            document.removeEventListener("visibilitychange", updateLoop)
             hero.removeEventListener("pointermove", handleMove)
             hero.removeEventListener("pointerleave", handleLeave)
             hero.removeEventListener("click", handleClick)
-            renderer.setRunning(false)
+            renderer.lean(0, 0, null)
         }
     }, [renderer, canAnimate, isExpanded])
 
     return (
         <div aria-hidden="true" className="home-backdrop">
-            <div className={clsx("home-backdrop-layer", renderer && "opacity-0")}>{children}</div>
-            <div ref={hostRef} className={clsx("home-backdrop-layer", !renderer && "opacity-0")} />
+            <div ref={sceneRef} className="home-backdrop-scene">
+                <div className={clsx("home-backdrop-layer", renderer && "opacity-0")}>{children}</div>
+                <div ref={hostRef} className={clsx("home-backdrop-layer", !renderer && "opacity-0")} />
+            </div>
         </div>
     )
 }
 
-export default HeroBackdrop
+export default LiveBackdrop

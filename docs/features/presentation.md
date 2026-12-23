@@ -15,13 +15,13 @@ A 3D graph runs behind the header, the text and the office. A green pulse perfor
 | Vertices, edges, camera, colors or the search | `graph.js` |
 | First frame, also shown without JavaScript | `BackdropStill.jsx` |
 | 3D scene and animation | `renderer.js` |
-| Loading, pause, visibility, pointer and clicks | `HeroBackdrop.jsx` |
+| Loading, pause, visibility, pointer, clicks and filling the window | `LiveBackdrop.jsx` |
 
 - Keep the name, message and office as the focus. If the scene feels busy, reduce glow, movement and vertices first. The graph may pass behind copy, so keep the shade, letter halo and small-text patches in globals.css.
 - Reserve green for the search and the primary action. Use lavender for other emphasis and monospace only for small technical lines.
 - Change the still and the renderer together so the scene fades in without a jump.
-- The hero's one Pause button stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and under the expanded office. With reduced motion the still shows a search in progress.
-- A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text and the room never do. The canvas itself ignores the pointer and is hidden from assistive technology.
+- The hero's one Pause button stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and while a story is open. It keeps running behind the expanded office and on `/office`. With reduced motion the still shows a search in progress.
+- A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text and the room never do. Neither does the expanded office, which keeps its own gestures. The canvas itself ignores the pointer and is hidden from assistive technology.
 
 ## Motion and access
 

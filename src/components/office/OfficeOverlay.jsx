@@ -10,7 +10,7 @@ import { useOffice } from "./OfficeProvider"
 // dialog traps focus and makes the page behind it inert.
 const OfficeOverlay = () => {
     const router = useRouter()
-    const { focusExpand } = useOffice()
+    const { focusExpand, rememberRoom } = useOffice()
     const dialogRef = useRef(null)
     const isClosing = useRef(false)
 
@@ -20,17 +20,22 @@ const OfficeOverlay = () => {
         const overflow = page.style.overflow
 
         if (!dialog.open) dialog.showModal()
+        // The page stays visible while it floats away, so the missing scrollbar must not shift it.
+        const paddingRight = page.style.paddingRight
+        page.style.paddingRight = `${window.innerWidth - page.clientWidth}px`
         page.style.overflow = "hidden"
         // The sound button is out of reach behind the dialog, so its music waits too.
         const releaseMusic = holdMusic()
 
         return () => {
+            rememberRoom()
             page.style.overflow = overflow
+            page.style.paddingRight = paddingRight
             releaseMusic()
             dialog.close()
             focusExpand()
         }
-    }, [focusExpand])
+    }, [focusExpand, rememberRoom])
 
     // The overlay only opens on top of a history entry, so going back once always closes it.
     const close = () => {
@@ -43,7 +48,7 @@ const OfficeOverlay = () => {
         <dialog
             ref={dialogRef}
             aria-labelledby="office-title"
-            className="office-overlay office-backdrop"
+            className="office-overlay"
             onKeyDown={(event) => {
                 if (event.key !== "Escape") return
                 event.preventDefault()

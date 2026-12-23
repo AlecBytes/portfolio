@@ -1,16 +1,11 @@
 import Button from "@/components/Button";
 import HeroOffice from "./HeroOffice";
-import BackdropStill from "./backdrop/BackdropStill";
-import HeroBackdrop from "./backdrop/HeroBackdrop";
-import { tall, wide } from "./backdrop/graph";
+import Backdrop from "./backdrop";
 
 const Hero = () => {
     return (
         <section aria-labelledby="home-title" className="home-hero">
-            <HeroBackdrop>
-                <BackdropStill graph={wide} className="home-backdrop-wide" />
-                <BackdropStill graph={tall} className="home-backdrop-tall" />
-            </HeroBackdrop>
+            <Backdrop />
 
             <div className="home-hero-grid home-container">
                 <div className="home-hero-copy">

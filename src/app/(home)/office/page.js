@@ -1,3 +1,4 @@
+import Backdrop from "@/components/home/backdrop";
 import HomeBtn from "@/components/HomeBtn";
 import OfficeExperience from "@/components/office/OfficeExperience";
 import { pageMetadata } from "../../metadata";
@@ -11,7 +12,8 @@ export const metadata = pageMetadata({
 
 export default function Office() {
   return (
-    <main className="office-backdrop relative h-dvh overflow-hidden">
+    <main className="office-page relative isolate h-dvh overflow-hidden">
+      <Backdrop />
       <HomeBtn />
       <OfficeExperience />
     </main>

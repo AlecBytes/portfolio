@@ -2,6 +2,12 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
+import { TRANSITION_MS } from "./transition"
+
+const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+
+// The room's shape in office-poster.webp. The live scene fits its stage the same way.
+const ROOM_ASPECT = 1.17
 
 const OfficeContext = createContext(null)
 
@@ -22,6 +28,37 @@ const useReducedMotionPreference = () => useSyncExternalStore(
     () => null
 )
 
+// Where the room sits on screen, inside the stage's padding and including any animation.
+const measureRoom = (stage) => {
+    const box = stage.getBoundingClientRect()
+    const css = getComputedStyle(stage)
+    const scale = box.width / stage.offsetWidth
+    const [top, right, bottom, left] = [css.paddingTop, css.paddingRight, css.paddingBottom, css.paddingLeft]
+        .map((value) => parseFloat(value) * scale)
+    const width = box.width - left - right
+    const height = box.height - top - bottom
+    return {
+        x: box.left + left + width / 2,
+        y: box.top + top + height / 2,
+        width: Math.min(width, height * ROOM_ASPECT),
+    }
+}
+
+// Plays a stage from where the room was to where it is now.
+const moveRoom = (stage, from) => {
+    // An earlier move may still be playing if the visitor reversed midway.
+    stage.getAnimations().forEach((animation) => animation.cancel())
+    const box = stage.getBoundingClientRect()
+    const to = measureRoom(stage)
+    const scale = from.width / to.width
+    const x = from.x - box.left - (to.x - box.left) * scale
+    const y = from.y - box.top - (to.y - box.top) * scale
+    stage.animate([
+        { transformOrigin: "0 0", transform: `translate(${x}px, ${y}px) scale(${scale})` },
+        { transformOrigin: "0 0", transform: "none" },
+    ], TRANSITION)
+}
+
 // Shares one office between the homepage hero, the overlay and /office. The newest
 // interactive stage gets the canvas. When it goes away, the canvas returns to the hero.
 const OfficeProvider = ({children}) => {
@@ -34,6 +71,8 @@ const OfficeProvider = ({children}) => {
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
     const expandRef = useRef(null)
+    const leavingRoom = useRef(null)
+    const lastStage = useRef(null)
 
     const activeStage = stages.filter(({interactive}) => interactive).at(-1) ?? stages.at(-1) ?? null
     const pausePreference = motionChoice ?? reduceMotion
@@ -101,6 +140,27 @@ const OfficeProvider = ({children}) => {
         else engine.detach()
     }, [engine, activeStage])
 
+    // Expanding starts from the hero, which stays mounted under the overlay. Closing starts from
+    // the place that the overlay recorded before it closed.
+    useLayoutEffect(() => {
+        const previous = lastStage.current
+        const room = leavingRoom.current
+        lastStage.current = activeStage
+        leavingRoom.current = null
+        if (!activeStage || !previous || reduceMotion) return
+
+        if (room) moveRoom(activeStage.node, room)
+        else if (activeStage.interactive && previous.node.isConnected && previous !== activeStage) {
+            moveRoom(activeStage.node, measureRoom(previous.node))
+        }
+    }, [activeStage, reduceMotion])
+
+    // Call while the overlay is still on screen.
+    const rememberRoom = useCallback(() => {
+        const stage = lastStage.current?.node
+        if (stage?.offsetWidth) leavingRoom.current = measureRoom(stage)
+    }, [])
+
     const registerStage = useCallback((stage) => {
         setStages((current) => [...current, stage])
         return () => setStages((current) => current.filter((item) => item !== stage))
@@ -118,6 +178,7 @@ const OfficeProvider = ({children}) => {
         isExpanded,
         isBackdropFailed,
         setIsBackdropFailed,
+        reduceMotion,
         liveNode: engine && status === "ready" ? activeStage?.node : null,
         selection,
         expandRef,
@@ -125,7 +186,8 @@ const OfficeProvider = ({children}) => {
         select: setSelection,
         registerStage,
         focusExpand,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, activeStage, selection, registerStage, focusExpand])
+        rememberRoom,
+    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, reduceMotion, activeStage, selection, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

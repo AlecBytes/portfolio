@@ -2,7 +2,7 @@
 
 **Accepted · December 2026 · [Issue #31](https://github.com/AlecBytes/portfolio/issues/31)**
 
-Builds on [ADR 0004](0004-home-office.md).
+Builds on [ADR 0004](0004-home-office.md). [ADR 0006](0006-home-graph-3d.md) supersedes the backdrop, shared geometry, routes and plain office pages. The palette still applies.
 
 ## Context
 

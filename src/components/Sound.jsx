@@ -116,7 +116,7 @@ const Sound = () => {
     }
 
     return (
-        <div className='fixed top-4 right-2.5 xs:right-4 z-50 group'>
+        <div className='sound-control fixed top-4 right-2.5 xs:right-4 z-50 group'>
 
             <audio
                 ref={audioRef}

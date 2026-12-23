@@ -16,7 +16,7 @@ const HeroOffice = () => {
                 aria-label="Animated 3D scene of Alec coding in his home office with his dog and tortoise nearby"
             />
 
-            <div className="flex justify-center gap-3">
+            <div className="home-hero-controls flex justify-center gap-3">
                 {/* One button stops the office and the backdrop, so it stays while either can move. */}
                 {(status !== "failed" || !isBackdropFailed) &&
                     <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">

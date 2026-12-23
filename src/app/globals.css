@@ -52,10 +52,86 @@
 
 /* Runs behind the header too, and fades into the featured project. */
 .home-backdrop{
-  @apply absolute inset-x-0 bottom-0 -z-10 overflow-hidden pointer-events-none;
+  @apply absolute inset-x-0 bottom-0 -z-10 pointer-events-none;
   top: -7.5rem;
+}
+
+/* --backdrop-edge is how visible the scene is outside its soft top and bottom edges. */
+.home-backdrop-scene{
+  @apply absolute inset-0 overflow-hidden;
+  /* Its own layer from the start, so text keeps its smoothing when the canvas appears. */
+  will-change: transform;
+  --backdrop-edge: 0;
+  --fade: calc((var(--backdrop-end, 100%) - var(--backdrop-start, 0%)) * 0.12);
+  mask-image: linear-gradient(
+    rgb(0 0 0 / var(--backdrop-edge)) var(--backdrop-start, 0%),
+    black calc(var(--backdrop-start, 0%) + var(--fade)),
+    black calc(var(--backdrop-end, 100%) - var(--fade)),
+    rgb(0 0 0 / var(--backdrop-edge)) var(--backdrop-end, 100%)
+  );
+}
+
+/* A violet glow behind the room: in the hero, then centered when the office is expanded. */
+.home-backdrop-scene::before,
+.home-backdrop-scene::after{
+  content: "";
+  @apply absolute inset-0;
+}
+
+.home-backdrop-scene::before{
   background: radial-gradient(70% 30% at 50% 72%, rgb(121 68 170 / 0.3), transparent);
-  mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+}
+
+.home-backdrop-scene::after{
+  @apply opacity-0;
+  background: radial-gradient(70% 60% at 50% 48%, rgb(121 68 170 / 0.4), transparent);
+}
+
+:root:has(.office-overlay) .home-backdrop-scene,
+.office-page .home-backdrop-scene{
+  @apply fixed;
+  --backdrop-edge: 1;
+}
+
+:root:has(.office-overlay) .home-backdrop-scene::before,
+.office-page .home-backdrop-scene::before{
+  @apply opacity-0;
+}
+
+:root:has(.office-overlay) .home-backdrop-scene::after,
+.office-page .home-backdrop-scene::after{
+  @apply opacity-100;
+}
+
+.home-backdrop-scene[data-closing]{
+  @apply fixed;
+}
+
+/* The page floats away around the office, then back when it closes. Its layout, scroll
+   position and focus stay as they were. */
+.sound-control,
+.home-page > header,
+.home-page > footer,
+.home-page main > section:not(.home-hero),
+.home-hero-copy,
+.home-hero-controls,
+.home-hero-office::before,
+.home-backdrop-scene::before,
+.home-backdrop-scene::after{
+  transition: opacity 450ms ease;
+}
+
+:root:has(.office-overlay) :is(.sound-control, .home-page > header, .home-page > footer, .home-page main > section:not(.home-hero), .home-hero-copy, .home-hero-controls){
+  opacity: 0;
+}
+
+:root:has(.office-overlay) .home-hero-office::before{
+  opacity: 0;
+}
+
+/* The overlay shows the room now, so its place in the hero is empty. */
+:root:has(.office-overlay) .home-hero-stage{
+  visibility: hidden;
 }
 
 /* The still and the live scene, one above the other. */
@@ -89,14 +165,22 @@
    readable. */
 .home-page > header a,
 .home-hero-copy > p,
-.home-hero-copy > h1{
+.home-hero-copy > h1,
+.office-title,
+.office-hint{
   text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
+}
+
+.home-hero-copy > .font-mono{
+  @apply self-start;
 }
 
 /* Small text also gets a soft patch of its own. */
 .home-page > header nav a,
-.home-hero-copy > .font-mono{
-  @apply self-start rounded;
+.home-hero-copy > .font-mono,
+.office-title,
+.office-hint{
+  @apply rounded;
   background: rgb(var(--background) / 0.6);
   box-shadow: 0 0 0.5rem 0.25rem rgb(var(--background) / 0.6);
 }
@@ -133,6 +217,9 @@
 @media (min-width: 768px){
   .home-backdrop{
     top: -4.25rem;
+  }
+
+  .home-backdrop-scene::before{
     background: radial-gradient(60% 60% at 62% 50%, rgb(121 68 170 / 0.26), transparent);
   }
 
@@ -163,6 +250,9 @@
 @media (min-width: 560px) and (max-height: 500px){
   .home-backdrop{
     top: -1.5rem;
+  }
+
+  .home-backdrop-scene::before{
     background: radial-gradient(60% 60% at 62% 50%, rgb(121 68 170 / 0.26), transparent);
   }
 
@@ -218,7 +308,7 @@
 }
 
 .office-title{
-  @apply absolute top-8 inset-x-16 text-center font-semibold text-base xs:text-lg leading-6 pointer-events-none;
+  @apply absolute top-8 inset-x-16 w-fit mx-auto text-center font-semibold text-base xs:text-lg leading-6 pointer-events-none;
 }
 
 .office-toolbar{
@@ -262,11 +352,11 @@
 }
 
 .office-overlay{
-  @apply fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none overflow-hidden border-0 bg-background text-foreground;
+  @apply fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none overflow-hidden border-0 bg-transparent text-foreground;
 }
 
-.office-backdrop{
-  background: radial-gradient(70% 60% at 50% 48%, rgb(121 68 170 / 0.45), transparent) rgb(var(--background));
+.office-overlay::backdrop{
+  background: transparent;
 }
 
 .office-dialog{
@@ -284,7 +374,7 @@
   }
 
   .office-title{
-    @apply top-4 left-20 right-auto w-24 text-left text-base leading-5;
+    @apply top-4 left-20 right-auto w-24 mx-0 text-left text-base leading-5;
   }
 
   .office-overlay .office-title{
@@ -297,8 +387,34 @@
 }
 
 @media (prefers-reduced-motion: no-preference){
-  .office-overlay{
-    animation: office-fade 200ms ease-out;
+  /* The controls arrive once the room is nearly in place. */
+  .office-overlay :is(.office-title, .office-toolbar, .office-close){
+    animation: office-fade 300ms 350ms ease-out both;
+  }
+
+  .sound-control,
+  .home-page > header,
+  .home-page > footer,
+  .home-page main > section:not(.home-hero),
+  .home-hero-copy,
+  .home-hero-controls{
+    transition: opacity 450ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-backdrop-scene{
+    transition: --backdrop-edge 700ms ease;
+  }
+
+  :root:has(.office-overlay) :is(.sound-control, .home-page > header){
+    transform: translateY(-4rem);
+  }
+
+  :root:has(.office-overlay) .home-hero-copy{
+    transform: translateX(-6rem);
+  }
+
+  :root:has(.office-overlay) :is(.home-hero-controls, .home-page main > section:not(.home-hero), .home-page > footer){
+    transform: translateY(5rem);
   }
 }
 }
@@ -325,6 +441,12 @@
   .bg-firefly-radial {
     animation: none !important;
   }
+}
+
+@property --backdrop-edge{
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
 }
 
 @keyframes office-fade{

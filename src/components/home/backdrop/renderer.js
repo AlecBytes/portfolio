@@ -3,6 +3,7 @@ import {
     Group, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera,
     PointLight, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three-office"
+import { TRANSITION_MS } from "@/components/office/transition"
 import {
     CAMERA_DISTANCE, COLORS, EDGE_RADIUS, FOG, WIDTH_IN_UNITS, depthFirstWalk, firstMove, walkState,
 } from "./graph"
@@ -102,6 +103,14 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
 
     let width = 0
     let height = 0
+    let isRunning = false
+    // Pixels per unit, and how far the scene's center sits from the canvas's center.
+    const view = { unit: 1, x: 0, y: 0 }
+    // The box that the scene fits. Null means the canvas itself.
+    let frameBox = null
+    let canvasCenter = null
+    let reframing = null
+
     let time = 0
     let frame = 0
     let last = 0
@@ -213,7 +222,30 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         glowSizes.setX(index, size)
     }
 
+    const unitFor = (box) => Math.max(box.height / 2, box.width / WIDTH_IN_UNITS)
+    const middleOf = (box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 })
+
+    // The view that shows the scene in a box somewhere on screen.
+    const viewOf = (box) => {
+        const { x, y } = middleOf(box)
+        return { unit: unitFor(box), x: x - canvasCenter.x, y: y - canvasCenter.y }
+    }
+
+    const placeCamera = () => {
+        const target = frameBox ? viewOf(frameBox) : { unit: unitFor({ width, height }), x: 0, y: 0 }
+        const left = reframing ? (1 - reframing.progress) ** 3 : 0
+        Object.keys(view).forEach((key) => {
+            view[key] = target[key] + (reframing ? reframing.start[key] - target[key] : 0) * left
+        })
+
+        camera.aspect = width / height
+        camera.fov = Math.atan(height / 2 / view.unit / CAMERA_DISTANCE) * 360 / Math.PI
+        camera.setViewOffset(width, height, -view.x, -view.y, width, height)
+        glow.material.uniforms.pixels.value = renderer.getPixelRatio() * view.unit * CAMERA_DISTANCE
+    }
+
     const draw = () => {
+        placeCamera()
         // Turning, leaning and drift all start at zero, where the still is.
         world.rotation.y = Math.sin(time * 0.13) * 0.4 + pointer.x * 0.12
         world.rotation.x = Math.sin(time * 0.09) * 0.1 + pointer.y * 0.08
@@ -258,39 +290,69 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         renderer.render(scene, camera)
     }
 
+    // Reframing also plays while the search is paused.
     const tick = (now) => {
-        frame = requestAnimationFrame(tick)
-        if (now - last < FRAME_MS) return
-        update(last ? Math.min(0.1, (now - last) / 1000) : 0)
+        frame = isRunning || reframing ? requestAnimationFrame(tick) : 0
+        if (!reframing && now - last < FRAME_MS) return
+        const delta = last ? Math.min(0.1, (now - last) / 1000) : 0
         last = now
+        if (reframing) {
+            reframing.progress += delta * 1000 / TRANSITION_MS
+            if (reframing.progress >= 1) reframing = null
+        }
+        if (isRunning) update(delta)
         draw()
     }
 
-    const setRunning = (isRunning) => {
-        if (isRunning && !frame) {
-            last = 0
-            frame = requestAnimationFrame(tick)
-        } else if (!isRunning && frame) {
+    const begin = () => {
+        if (frame) return
+        last = 0
+        frame = requestAnimationFrame(tick)
+    }
+
+    const setRunning = (value) => {
+        isRunning = value
+        if (isRunning) begin()
+        else if (!reframing) {
             cancelAnimationFrame(frame)
             frame = 0
         }
     }
 
+    const resize = () => {
+        if (width === canvas.clientWidth && height === canvas.clientHeight) return
+        width = canvas.clientWidth
+        height = canvas.clientHeight
+        if (!width || !height) return
+        // Phones have dense screens and small GPUs, so they draw fewer pixels.
+        renderer.setPixelRatio(Math.min(width < 768 ? 1.5 : 2, window.devicePixelRatio))
+        renderer.setSize(width, height, false)
+        draw()
+    }
+
     canvas.addEventListener("webglcontextlost", onLost)
 
     return {
-        resize() {
-            width = canvas.clientWidth
-            height = canvas.clientHeight
-            if (!width || !height) return
-            const unit = Math.max(height / 2, width / WIDTH_IN_UNITS)
-            camera.aspect = width / height
-            camera.fov = Math.atan(height / 2 / unit / CAMERA_DISTANCE) * 360 / Math.PI
-            camera.updateProjectionMatrix()
-            // Phones have dense screens and small GPUs, so they draw fewer pixels.
-            renderer.setPixelRatio(Math.min(width < 768 ? 1.5 : 2, window.devicePixelRatio))
-            renderer.setSize(width, height, false)
-            glow.material.uniforms.pixels.value = renderer.getPixelRatio() * unit * CAMERA_DISTANCE
+        resize,
+        // Moves the scene from one box on screen to another without moving the canvas, whose
+        // place is canvasBox. A second call continues from the current view.
+        reframe(from, to, canvasBox) {
+            const before = canvasCenter
+            canvasCenter = middleOf(canvasBox)
+            const start = reframing
+                ? { unit: view.unit, x: view.x + before.x - canvasCenter.x, y: view.y + before.y - canvasCenter.y }
+                : viewOf(from)
+            frameBox = to
+            reframing = { start, progress: 0 }
+            resize()
+            draw()
+            begin()
+        },
+        // Fits the scene to its canvas again.
+        settle() {
+            frameBox = null
+            reframing = null
+            resize()
             draw()
         },
         setRunning,
@@ -303,6 +365,7 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
             startSearch(distances.indexOf(Math.min(...distances)))
         },
         dispose() {
+            reframing = null
             setRunning(false)
             canvas.removeEventListener("webglcontextlost", onLost)
             ;[spheres, tubes, glow].forEach((object) => {

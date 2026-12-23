@@ -796,6 +796,17 @@ const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
 const contacts=new Map()
 let panX=0,panY=0,pendingTap=null
+// The view that a visitor left, easing back to the opening view in the hero.
+let settling=null
+function settle(delta){
+ if(!settling)return
+ settling.left=Math.max(0,settling.left-delta/.7)
+ const {view,left}=settling,k=left**3
+ resetView()
+ yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k;zoom+=(view.zoom-zoom)*k;panX=view.panX*k;panY=view.panY*k
+ if(left)zoomTarget=view.zoomTarget
+ else settling=null
+}
 function resetView(){
  yaw=-.96;pitch=.29;zoom=1;zoomTarget=null;panX=panY=0
 }
@@ -879,7 +890,8 @@ function measure(){
  inset={top:parseFloat(css.paddingTop)||0,right:parseFloat(css.paddingRight)||0,bottom:parseFloat(css.paddingBottom)||0,left:parseFloat(css.paddingLeft)||0}
  renderer.setSize(w,h,false)
 }
-function attach(node,isInteractive){
+function attach(node,isInteractive,isAnimated){
+ const view={yaw,pitch,zoom,panX,panY,zoomTarget}
  host=node;interactive=isInteractive;w=h=0
  // Without pointer events, gestures over the homepage hero scroll the page.
  canvas.style.pointerEvents=interactive?'auto':'none'
@@ -887,6 +899,7 @@ function attach(node,isInteractive){
  canvas.style.cursor=interactive?'grab':''
  canvas.title=''
  cancelTap();contacts.clear();drag=false;resetView()
+ settling=isAnimated&&!isInteractive?{view,left:1}:null
  host.append(canvas)
 }
 function dispose(){
@@ -905,6 +918,7 @@ function dispose(){
 let old=-1
 function render(t,agentTime,delta,motionOn){
  if(!host?.clientHeight)return
+ settle(delta)
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
  const offsetX=(inset.left-inset.right)/2,offsetY=(inset.top-inset.bottom)/2
  const unit=Math.max((7.05+Math.max(0,pitch-.37)*2.8)/Math.max(1,h-inset.top-inset.bottom),8.25/Math.max(1,w-inset.left-inset.right))/zoom

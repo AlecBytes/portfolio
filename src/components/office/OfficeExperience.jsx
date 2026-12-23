@@ -11,7 +11,7 @@ const ZOOM_STEP = 1.2
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, togglePaused, selection, select } = useOffice()
+    const { engine, status, isPaused, isBackdropFailed, togglePaused, selection, select } = useOffice()
 
     // A story belongs to the expanded office, so it closes with it.
     useEffect(() => () => select(null), [select])
@@ -65,7 +65,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             </ul>
 
             <div className="office-toolbar">
-                {status !== "failed" &&
+                {(status !== "failed" || !isBackdropFailed) &&
                     <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
                         {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
                         {isPaused ? "Resume" : "Pause"}<span className="sr-only"> animation</span>

@@ -103,7 +103,7 @@ export async function createEngine({ onSelect, onLost, onRestored }) {
             host = nextHost
             isInteractive = interactive
             isVisible = true
-            room.attach(host, interactive)
+            room.attach(host, interactive, !isPaused)
             draw()
             intersectionObserver.observe(host)
             resizeObserver.observe(host)
