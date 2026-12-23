@@ -1,12 +1,10 @@
 "use client"
 import { useLayoutEffect, useRef } from "react"
-import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { X } from "lucide-react"
 import { holdMusic } from "@/components/Sound"
 import OfficeExperience from "./OfficeExperience"
 import { useOffice } from "./OfficeProvider"
-import bg from "../../../public/background/home-background.png"
 
 // Shown above the mounted homepage when a visitor expands the hero. The browser's modal
 // dialog traps focus and makes the page behind it inert.
@@ -45,7 +43,7 @@ const OfficeOverlay = () => {
         <dialog
             ref={dialogRef}
             aria-labelledby="office-title"
-            className="office-overlay"
+            className="office-overlay office-backdrop"
             onKeyDown={(event) => {
                 if (event.key !== "Escape") return
                 event.preventDefault()
@@ -58,7 +56,6 @@ const OfficeOverlay = () => {
             }}
             onClose={(event) => event.target === event.currentTarget && !event.currentTarget.open && close()}
         >
-            <Image src={bg} alt="" sizes="100vw" className="absolute inset-0 w-full h-full object-cover object-center opacity-50" />
             <OfficeExperience heading="h2">
                 <button type="button" aria-label="Close the office" onClick={close} className="office-close office-corner custom-bg">
                     <X aria-hidden="true" />

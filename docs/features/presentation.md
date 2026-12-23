@@ -2,9 +2,26 @@
 
 ## Home and navigation
 
-Preserve the homepage appearance and layout unless Alec requests a change. On wide screens the introduction takes about 45% of the hero and the [home office](home-office.md) 55%. Follow the [home components](../../src/components/home) and `home-*` classes in [globals.css](../../src/app/globals.css). The header reads `navLinks` and `socialLinks` from [data.js](../../src/app/data.js). The header can stack groups, but the page links must fit on one row at 320px. Keep chatbot access in Projects. Subpages have a separate HomeBtn.
+Preserve the homepage appearance and layout unless Alec requests a change. On wide screens the introduction takes about 45% of the hero and the [home office](home-office.md) 55%. Follow the [home components](../../src/components/home) and `home-*` classes in [globals.css](../../src/app/globals.css). See [the backdrop](#homepage-backdrop) for the graph and grid. The header reads `navLinks` and `socialLinks` from [data.js](../../src/app/data.js). The header can stack groups, but the page links must fit on one row at 320px. Keep chatbot access in Projects. Subpages have a separate HomeBtn.
 
-Keep the wizard, fireflies, dark background, yellow accent and glass cards. Use [Tailwind](../../tailwind.config.js) tokens `background`, `foreground`, `muted` and `accent`. Apply `custom-bg` for glass and add `project-card` behind longer text. The custom `xs` breakpoint starts at 480px. Check narrower screens, including descriptions and controls.
+Keep the wizard, fireflies, dark background, yellow accent and glass cards on the other pages. Home and `/office` replace the palette through `graph-theme` in globals.css: lavender `accent`, green `primary` and a near-black purple `background`. Never change the shared values to restyle Home. Use [Tailwind](../../tailwind.config.js) tokens `background`, `foreground`, `muted`, `accent` and `primary`. `primary` is for solid buttons and matches `accent` outside Home. Apply `custom-bg` for glass and add `project-card` behind longer text. The custom `xs` breakpoint starts at 480px. Check narrower screens, including descriptions and controls.
+
+## Homepage backdrop
+
+A purple floor grid and a floating graph run behind the header and both hero columns. A green pulse follows a shortest path. [ADR 0005](../decisions/0005-home-backdrop.md) explains the design.
+
+| Change | File in [backdrop](../../src/components/home/backdrop) |
+| --- | --- |
+| Vertices, edges, horizon, colors or the pathfinding | `graph.js` |
+| First frame, also shown without JavaScript | `BackdropStill.jsx` |
+| Animation and drawing | `renderer.js` |
+| Start, pause, visibility, pointer and clicks | `HeroBackdrop.jsx` |
+
+- Keep the name, message and office as the focus. If the scene feels busy, reduce glow, movement and vertices first. Keep vertices away from copy and controls at every width.
+- Reserve green for the route, the floor signal and the primary action. Use lavender for other emphasis and monospace only for small technical lines.
+- Change the still and the renderer together so the canvas replaces the still without a jump.
+- The hero's one Pause button stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and under the expanded office. With reduced motion the still shows a complete route.
+- A click or tap on empty hero space starts a route. Links, buttons, copy, selected text and the room never do. The canvas itself ignores the pointer and is hidden from assistive technology.
 
 ## Motion and access
 

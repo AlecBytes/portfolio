@@ -5,7 +5,7 @@ import OfficeStage from "@/components/office/OfficeStage"
 import { useOffice } from "@/components/office/OfficeProvider"
 
 const HeroOffice = () => {
-    const { status, isPaused, togglePaused, expandRef } = useOffice()
+    const { status, isPaused, isBackdropFailed, togglePaused, expandRef } = useOffice()
 
     return (
         <div className="home-hero-office">
@@ -17,10 +17,11 @@ const HeroOffice = () => {
             />
 
             <div className="flex justify-center gap-3">
-                {status !== "failed" &&
+                {/* One button stops the office and the backdrop, so it stays while either can move. */}
+                {(status !== "failed" || !isBackdropFailed) &&
                     <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
                         {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                        {isPaused ? "Resume" : "Pause"}<span className="sr-only"> office animation</span>
+                        {isPaused ? "Resume" : "Pause"}<span className="sr-only"> background and office animation</span>
                     </button>
                 }
                 {/* Without JavaScript this opens the standalone page. */}

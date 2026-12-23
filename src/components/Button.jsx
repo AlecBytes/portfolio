@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 const variants = {
-  solid: "bg-accent text-black hover:bg-accent/90",
+  solid: "bg-primary text-black hover:bg-primary/90",
   outline: "border border-accent bg-background/60 text-accent hover:bg-accent hover:text-black",
 };
 

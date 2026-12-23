@@ -5,8 +5,11 @@ import OfficeProvider from "@/components/office/OfficeProvider";
 export default function HomeLayout({ children, overlay }) {
   return (
     <OfficeProvider>
-      {children}
-      {overlay}
+      {/* Selects the purple-and-green palette in globals.css. */}
+      <div className="graph-theme">
+        {children}
+        {overlay}
+      </div>
     </OfficeProvider>
   );
 }

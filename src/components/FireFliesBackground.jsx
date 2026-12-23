@@ -1,6 +1,10 @@
 "use client"
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
+
+// These pages have their own backdrop.
+const PAGES_WITHOUT_FIREFLIES = ["/", "/office"];
 
 const createFirefly = () => ({
     id: Math.random(),
@@ -13,9 +17,10 @@ const FireFliesBackground = () => {
     const [fireflies, setFireflies] = useState([]);
 
     const reduceMotion = useReducedMotion();
+    const isHidden = PAGES_WITHOUT_FIREFLIES.includes(usePathname());
 
     useEffect(() => {
-        if (reduceMotion) return;
+        if (reduceMotion || isHidden) return;
 
         const addFireflyPeriodically = () => {
             const newFirefly = createFirefly();
@@ -30,8 +35,9 @@ const FireFliesBackground = () => {
         const interval = setInterval(addFireflyPeriodically, 1000);
 
         return () => clearInterval(interval)
-    }, [reduceMotion]);
+    }, [reduceMotion, isHidden]);
 
+    if (isHidden) return null;
 
     return (
         <div className='fixed top-0 left-0 w-full h-full -z-10 overflow-hidden'>

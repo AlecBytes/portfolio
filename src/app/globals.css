@@ -9,12 +9,22 @@
     --muted: 115 115 115;
     --accent: 254 254 91; 
     /* #FEFE5B */
+    --primary: var(--accent);
+  }
+
+  /* Home and /office. :root also covers the sound button outside their layout. */
+  :root:has(.graph-theme) {
+    --background: 16 11 25;
+    --foreground: 237 233 245;
+    --accent: 187 134 252;
+    --primary: 80 250 123;
   }
 }
 
 /* Homepage layout. See src/components/home. */
 @layer components {
 .home-page{
+  @apply relative isolate;
   min-height: 100svh;
 }
 
@@ -36,22 +46,53 @@
 }
 
 .home-hero{
-  @apply grid gap-6 pt-8;
+  @apply relative;
+  overflow-x: clip;
+}
+
+/* Sized by width on one column, so the graph keeps its place above the room however long the
+   copy gets. On two columns it runs behind the header too. */
+.home-backdrop{
+  @apply absolute inset-x-0 bottom-0 -z-10 overflow-hidden pointer-events-none;
+  height: 155vw;
+  /* Its own layer from the start, so text keeps its smoothing when the canvas appears. */
+  will-change: transform;
+  background: radial-gradient(60% 22% at 50% 74%, rgb(121 68 170 / 0.28), transparent);
+  mask-image: linear-gradient(transparent, black 25%, black 92%, transparent);
+}
+
+.home-backdrop svg{
+  @apply absolute inset-0 w-full h-full;
+}
+
+.home-backdrop-wide{
+  @apply hidden;
+}
+
+.home-hero-grid{
+  @apply grid gap-12 pt-8 pb-6;
 }
 
 .home-hero-copy{
   @apply relative isolate flex flex-col gap-4 lg:gap-5;
 }
 
-/* Soft shade that keeps the text readable over the brighter parts of the forest. */
+/* Soft shade that keeps the graph and grid quiet behind the text. */
 .home-hero-copy::before{
   content: "";
-  @apply absolute -inset-x-4 -inset-y-12 md:-inset-x-24 md:-inset-y-28 -z-10 pointer-events-none;
-  background: radial-gradient(closest-side, rgb(var(--background) / 0.65) 45%, transparent);
+  @apply absolute -inset-x-4 -top-12 -bottom-4 md:-inset-x-24 md:-inset-y-28 -z-10 pointer-events-none;
+  background: radial-gradient(closest-side, rgb(var(--background) / 0.88) 72%, transparent);
 }
 
 .home-hero-office{
-  @apply min-w-0 flex flex-col gap-3;
+  @apply relative isolate min-w-0 flex flex-col gap-3;
+}
+
+/* Separates the room's dark outline from the backdrop. */
+.home-hero-office::before{
+  content: "";
+  @apply absolute -inset-[8%] -z-10 pointer-events-none;
+  background: radial-gradient(closest-side, rgb(121 68 170 / 0.5), transparent);
 }
 
 /* The whole room fits this shape, which matches office-poster.webp. */
@@ -66,11 +107,26 @@
 }
 
 @media (min-width: 768px){
+  .home-backdrop{
+    top: -4.25rem;
+    height: auto;
+    background: radial-gradient(60% 24% at 62% 56%, rgb(121 68 170 / 0.3), transparent);
+    mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  }
+
+  .home-backdrop svg.home-backdrop-wide{
+    @apply block;
+  }
+
+  .home-backdrop svg.home-backdrop-tall{
+    @apply hidden;
+  }
+
   .home-title{
     font-size: clamp(2.5rem, calc(6.6vw - 0.75rem), 5.25rem);
   }
 
-  .home-hero{
+  .home-hero-grid{
     @apply items-center gap-8 py-6;
     grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: min(84svh, 58rem);
@@ -83,11 +139,26 @@
 
 /* Short landscape screens: tighter copy, and an office no taller than the screen. */
 @media (min-width: 560px) and (max-height: 500px){
+  .home-backdrop{
+    top: -1.5rem;
+    height: auto;
+    background: radial-gradient(60% 24% at 62% 56%, rgb(121 68 170 / 0.3), transparent);
+    mask-image: linear-gradient(transparent, black 12%, black 88%, transparent);
+  }
+
+  .home-backdrop svg.home-backdrop-wide{
+    @apply block;
+  }
+
+  .home-backdrop svg.home-backdrop-tall{
+    @apply hidden;
+  }
+
   .home-title{
     font-size: clamp(2rem, 5.2vw, 3rem);
   }
 
-  .home-hero{
+  .home-hero-grid{
     @apply items-center gap-6 pt-3 pb-4;
     grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: 0;
@@ -172,6 +243,10 @@
 
 .office-overlay{
   @apply fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none overflow-hidden border-0 bg-background text-foreground;
+}
+
+.office-backdrop{
+  background: radial-gradient(70% 60% at 50% 48%, rgb(121 68 170 / 0.45), transparent) rgb(var(--background));
 }
 
 .office-dialog{

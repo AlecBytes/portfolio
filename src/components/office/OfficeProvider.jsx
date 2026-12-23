@@ -54,14 +54,17 @@ const OfficeProvider = ({children}) => {
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
+    const [isBackdropFailed, setIsBackdropFailed] = useState(false)
     const expandRef = useRef(null)
 
     const activeStage = stages.filter(({interactive}) => interactive).at(-1) ?? stages.at(-1) ?? null
     const pausePreference = motionChoice ?? reduceMotion
     const isPaused = pausePreference ?? false
+    const canAnimate = pausePreference === false
+    const isExpanded = activeStage?.interactive ?? false
 
     // A paused hero looks the same as its poster, so the 3D download waits until it is needed.
-    const isNeeded = activeStage !== null && (activeStage.interactive || pausePreference === false)
+    const isNeeded = activeStage !== null && (isExpanded || canAnimate)
     if (isNeeded && !isStarted) setIsStarted(true)
 
     useEffect(() => {
@@ -133,6 +136,10 @@ const OfficeProvider = ({children}) => {
         engine,
         status,
         isPaused,
+        canAnimate,
+        isExpanded,
+        isBackdropFailed,
+        setIsBackdropFailed,
         liveNode: engine && status === "ready" ? activeStage?.node : null,
         selection,
         expandRef,
@@ -140,7 +147,7 @@ const OfficeProvider = ({children}) => {
         select: setSelection,
         registerStage,
         focusExpand,
-    }), [engine, status, isPaused, activeStage, selection, registerStage, focusExpand])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, activeStage, selection, registerStage, focusExpand])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

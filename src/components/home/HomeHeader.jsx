@@ -11,7 +11,7 @@ const socialIcons = {
 // One row from md up. Below that, the page links wrap to a full-width second row.
 const HomeHeader = () => {
     return (
-        <header className="home-container flex flex-wrap items-center gap-x-2 pt-3.5 xs:pt-[22px]">
+        <header className="relative z-10 home-container flex flex-wrap items-center gap-x-2 pt-3.5 xs:pt-[22px]">
             <Link href="/" className="flex items-center min-h-11 font-semibold text-lg xs:text-xl">
                 AlecBytes<span className="text-accent">.com</span>
             </Link>
