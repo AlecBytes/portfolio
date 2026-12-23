@@ -1,6 +1,14 @@
 "use client"
 import React, { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
+
+// These pages, and any below them, show the graph instead.
+const GRAPH_PAGES = ["/about", "/projects", "/resume", "/contact", "/office"];
+
+const hasGraph = (pathname) => (
+    pathname === "/" || GRAPH_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`))
+);
 
 const createFirefly = () => ({
     id: Math.random(),
@@ -13,9 +21,10 @@ const FireFliesBackground = () => {
     const [fireflies, setFireflies] = useState([]);
 
     const reduceMotion = useReducedMotion();
+    const isHidden = hasGraph(usePathname());
 
     useEffect(() => {
-        if (reduceMotion) return;
+        if (reduceMotion || isHidden) return;
 
         const addFireflyPeriodically = () => {
             const newFirefly = createFirefly();
@@ -30,8 +39,9 @@ const FireFliesBackground = () => {
         const interval = setInterval(addFireflyPeriodically, 1000);
 
         return () => clearInterval(interval)
-    }, [reduceMotion]);
+    }, [reduceMotion, isHidden]);
 
+    if (isHidden) return null;
 
     return (
         <div className='fixed top-0 left-0 w-full h-full -z-10 overflow-hidden'>

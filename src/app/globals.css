@@ -9,17 +9,55 @@
     --muted: 115 115 115;
     --accent: 254 254 91; 
     /* #FEFE5B */
+    --primary: var(--accent);
+  }
+
+  /* Home and /office. :root also covers the sound button outside their layout. */
+  :root:has(.graph-theme) {
+    --background: 16 11 25;
+    --foreground: 237 233 245;
+    --accent: 187 134 252;
+    --primary: 80 250 123;
   }
 }
 
 /* Homepage layout. See src/components/home. */
 @layer components {
 .home-page{
+  @apply relative isolate;
   min-height: 100svh;
 }
 
 .home-page a:focus-visible{
   @apply outline outline-2 outline-offset-4 outline-accent rounded;
+}
+
+.home-page .office-button:focus-visible{
+  @apply rounded-full;
+}
+
+/* Left of the sound button and the same size. Both shrink on tablets to fit the header. */
+.home-pause{
+  @apply fixed z-50 top-4 w-10 h-10 p-2.5;
+  right: 3.375rem;
+}
+
+.home-page .home-pause:focus-visible{
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+
+@media (min-width: 480px){
+  .home-pause{
+    @apply w-11 h-11 p-3;
+    top: 1.375rem;
+    right: 4.25rem;
+  }
+}
+
+@media (min-width: 1024px){
+  .home-pause{
+    @apply w-14 h-14 p-4 top-4 right-20;
+  }
 }
 
 .home-container{
@@ -31,58 +69,257 @@
   line-height: 1.05;
 }
 
+/* Fills the space above the footer, so the graph does too on tall screens. */
+main:has(> .home-hero){
+  @apply flex flex-col;
+}
+
 .home-hero{
-  @apply grid gap-6 pt-8;
+  @apply relative flex flex-1 flex-col justify-center;
+  overflow-x: clip;
+}
+
+/* Runs behind the header too, and fades out above the footer. */
+.home-backdrop{
+  @apply absolute inset-x-0 bottom-0 -z-10 pointer-events-none;
+  top: -7.5rem;
+}
+
+/* --backdrop-edge is how visible the scene is outside its soft top and bottom edges. */
+.home-backdrop-scene{
+  @apply absolute inset-0 overflow-hidden;
+  /* Its own layer from the start, so text keeps its smoothing when the canvas appears. */
+  will-change: transform;
+  --backdrop-edge: 0;
+  --fade: calc((var(--backdrop-end, 100%) - var(--backdrop-start, 0%)) * 0.12);
+  mask-image: linear-gradient(
+    rgb(0 0 0 / var(--backdrop-edge)) var(--backdrop-start, 0%),
+    black calc(var(--backdrop-start, 0%) + var(--fade)),
+    black calc(var(--backdrop-end, 100%) - var(--fade)),
+    rgb(0 0 0 / var(--backdrop-edge)) var(--backdrop-end, 100%)
+  );
+}
+
+/* A violet glow behind the room: in the hero, then centered when the office is expanded. */
+.home-backdrop-scene::before,
+.home-backdrop-scene::after{
+  content: "";
+  @apply absolute inset-0;
+}
+
+.home-backdrop-scene::before{
+  background: radial-gradient(70% 30% at 50% 72%, rgb(121 68 170 / 0.3), transparent);
+}
+
+.home-backdrop-scene::after{
+  @apply opacity-0;
+  background: radial-gradient(70% 60% at 50% 48%, rgb(121 68 170 / 0.4), transparent);
+}
+
+:root:has(.office-overlay) .home-backdrop-scene,
+.home-backdrop-full .home-backdrop-scene{
+  @apply fixed;
+  --backdrop-edge: 1;
+}
+
+:root:has(.office-overlay) .home-backdrop-scene::before,
+.home-backdrop-full .home-backdrop-scene::before{
+  @apply opacity-0;
+}
+
+:root:has(.office-overlay) .home-backdrop-scene::after,
+.home-backdrop-full .home-backdrop-scene::after{
+  @apply opacity-100;
+}
+
+/* The tallest the window gets, so the graph holds still when a phone hides its address bar. */
+.home-page .home-backdrop-full .home-backdrop-scene{
+  bottom: auto;
+  height: 100lvh;
+}
+
+.home-backdrop-scene[data-closing]{
+  @apply fixed;
+}
+
+/* The page floats away around the office, then back when it closes. Its layout, scroll
+   position and focus stay as they were. */
+.sound-control,
+.home-pause,
+.home-page > header,
+.home-page > footer,
+.home-hero-copy,
+.home-hero-controls,
+.home-hero-office::before,
+.home-backdrop-scene::before,
+.home-backdrop-scene::after{
+  transition: opacity 450ms ease;
+}
+
+:root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header, .home-page > footer, .home-hero-copy, .home-hero-controls){
+  opacity: 0;
+}
+
+:root:has(.office-overlay) .home-hero-office::before{
+  opacity: 0;
+}
+
+/* The overlay shows the room now, so its place in the hero is empty. */
+:root:has(.office-overlay) .home-hero-stage{
+  visibility: hidden;
+}
+
+/* The still and the live scene, one above the other. */
+.home-backdrop-layer{
+  @apply absolute inset-0 transition-opacity duration-500;
+}
+
+.home-backdrop-layer canvas{
+  @apply block w-full h-full;
+}
+
+/* A square centered on the camera's view. The width matches WIDTH_IN_UNITS in graph.js. */
+.home-backdrop svg{
+  @apply absolute left-1/2 top-1/2 max-w-none overflow-visible -translate-x-1/2 -translate-y-1/2;
+  height: max(100%, 47.62vw);
+}
+
+.home-backdrop-wide{
+  @apply hidden;
+}
+
+.home-hero-grid{
+  @apply grid gap-12 pt-8 pb-6;
 }
 
 .home-hero-copy{
   @apply relative isolate flex flex-col gap-4 lg:gap-5;
 }
 
-/* Soft shade that keeps the text readable over the brighter parts of the forest. */
+/* The graph runs behind the text. A light shade and a dark halo around the letters keep it
+   readable. */
+.home-page > header a,
+.home-hero-copy > p,
+.home-page:has(.home-backdrop-full) > footer :is(p, a),
+.home-hero-copy > h1,
+.on-graph,
+.page-card :is(h2, h3, sub),
+.office-title,
+.office-hint{
+  text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
+}
+
+.home-hero-copy > .font-mono{
+  @apply self-start;
+}
+
+/* Small text also gets a soft patch of its own. */
+.home-page > header nav a,
+.home-page:has(.home-backdrop-full) > header > a,
+.home-page:has(.home-backdrop-full) > footer :is(p, a),
+.home-hero-copy > .font-mono,
+.on-graph,
+.office-title,
+.office-hint{
+  @apply rounded;
+  background: rgb(var(--background) / 0.6);
+  box-shadow: 0 0 0.5rem 0.25rem rgb(var(--background) / 0.6);
+}
+
 .home-hero-copy::before{
   content: "";
-  @apply absolute -inset-x-4 -inset-y-12 md:-inset-x-24 md:-inset-y-28 -z-10 pointer-events-none;
-  background: radial-gradient(closest-side, rgb(var(--background) / 0.65) 45%, transparent);
+  @apply absolute -inset-x-4 -inset-y-3 -z-10 rounded-3xl pointer-events-none;
+  background: rgb(var(--background) / 0.45);
+  filter: blur(1rem);
 }
 
-/* The canvas and its decoration fill this box, so it sets the size of the wizard. */
+.home-hero-office{
+  @apply relative isolate min-w-0 flex flex-col gap-3;
+}
+
+/* Separates the room's dark outline from the backdrop. */
+.home-hero-office::before{
+  content: "";
+  @apply absolute -inset-[8%] -z-10 pointer-events-none;
+  background: radial-gradient(closest-side, rgb(121 68 170 / 0.5), transparent);
+}
+
+/* The whole room fits this shape, which matches office-poster.webp. */
 .home-hero-stage{
-  @apply relative isolate min-w-0 overflow-hidden;
-  height: clamp(18rem, 52svh, 28rem);
+  @apply relative w-full;
+  aspect-ratio: 117 / 100;
+  max-height: 60svh;
 }
 
-.home-hero-glow{
+.page-title{
+  @apply flex pt-8 pb-4 md:pt-14;
+}
+
+.contact-page{
+  @apply grid gap-8 pt-8 pb-10 md:pt-14 lg:grid-cols-2 lg:gap-12 lg:items-center lg:min-h-[72svh];
+}
+
+.graduation-glow{
   background: radial-gradient(closest-side, rgb(var(--accent) / 0.14), transparent);
 }
 
 @media (min-width: 768px){
-  .home-title{
-    font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+  .home-backdrop{
+    top: -4.25rem;
   }
 
-  .home-hero{
+  .home-backdrop-scene::before{
+    background: radial-gradient(60% 60% at 62% 50%, rgb(121 68 170 / 0.26), transparent);
+  }
+
+  .home-backdrop svg.home-backdrop-wide{
+    @apply block;
+  }
+
+  .home-backdrop svg.home-backdrop-tall{
+    @apply hidden;
+  }
+
+  .home-title{
+    font-size: clamp(2.5rem, calc(6.6vw - 0.75rem), 5.25rem);
+  }
+
+  .home-hero-grid{
     @apply items-center gap-8 py-6;
-    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: min(84svh, 58rem);
   }
 
   .home-hero-stage{
-    @apply self-stretch;
-    height: auto;
-    min-height: min(26rem, 84svh);
+    max-height: calc(84svh - 4.5rem);
   }
 }
 
-/* Short landscape screens: tighter copy, and a wizard no taller than the screen. */
+/* Short landscape screens: tighter copy, and an office no taller than the screen. */
 @media (min-width: 560px) and (max-height: 500px){
-  .home-title{
-    font-size: clamp(2.25rem, 5.5vw, 3rem);
+  .home-backdrop{
+    top: -1.5rem;
   }
 
-  .home-hero{
+  .home-backdrop-scene::before{
+    background: radial-gradient(60% 60% at 62% 50%, rgb(121 68 170 / 0.26), transparent);
+  }
+
+  .home-backdrop svg.home-backdrop-wide{
+    @apply block;
+  }
+
+  .home-backdrop svg.home-backdrop-tall{
+    @apply hidden;
+  }
+
+  .home-title{
+    font-size: clamp(2rem, 5.2vw, 3rem);
+  }
+
+  .home-hero-grid{
     @apply items-center gap-6 pt-3 pb-4;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: 0;
   }
 
@@ -90,10 +327,153 @@
     @apply gap-2;
   }
 
-  .home-hero-stage{
+  .home-hero-office{
     @apply self-start;
-    height: min(84svh, 22rem);
-    min-height: 0;
+  }
+
+  .home-hero-stage{
+    max-height: calc(100svh - 9.5rem);
+  }
+}
+
+/* The expanded office, shared by the overlay and /office. See src/components/office. */
+.office{
+  @apply absolute inset-0;
+  --office-edge: max(1rem, env(safe-area-inset-bottom));
+}
+
+.office a:focus-visible,
+.office button:focus-visible{
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+
+/* The canvas fills the box. The padding keeps the room clear of the controls. */
+.office-stage{
+  @apply absolute inset-0 px-2 pt-20 pb-28 md:pb-20;
+}
+
+.office-stage:focus-visible{
+  @apply outline outline-2 -outline-offset-4 outline-accent;
+}
+
+.office-title{
+  @apply absolute top-8 inset-x-16 w-fit mx-auto text-center font-semibold text-base xs:text-lg leading-6 pointer-events-none;
+}
+
+.office-toolbar{
+  @apply absolute inset-x-4 flex flex-col items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
+  bottom: var(--office-edge);
+}
+
+.office-hint{
+  @apply order-first md:order-none md:col-start-2 text-center text-sm text-foreground/80;
+}
+
+.office-button{
+  @apply inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium pointer-events-auto transition-colors hover:text-accent;
+}
+
+.office-button svg,
+.office-close svg{
+  @apply w-[1.125rem] h-[1.125rem] shrink-0;
+}
+
+.office-close{
+  @apply flex items-center justify-center shrink-0 w-11 h-11 rounded-full transition-colors hover:text-accent;
+}
+
+/* Same corner as the site's sound button, which sits behind the overlay. */
+.office-corner{
+  @apply absolute top-4 right-4;
+}
+
+/* Off screen until a control inside has keyboard focus. */
+.office-objects{
+  @apply absolute left-4 top-20 z-10 flex flex-col max-h-[70dvh] overflow-y-auto rounded-xl p-2 text-sm;
+}
+
+.office-objects:not(:focus-within){
+  @apply sr-only;
+}
+
+.office-objects button{
+  @apply w-full min-h-9 px-3 text-left rounded hover:text-accent disabled:opacity-50;
+}
+
+.office-overlay{
+  @apply fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none overflow-hidden border-0 bg-transparent text-foreground;
+}
+
+.office-overlay::backdrop{
+  background: transparent;
+}
+
+.office-dialog{
+  @apply m-auto p-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-xl border border-accent/30 bg-background text-foreground;
+  width: min(92vw, 30rem);
+}
+
+.office-dialog::backdrop{
+  background: rgb(0 0 0 / 0.65);
+}
+
+@media (min-width: 560px) and (max-height: 500px){
+  .office-stage{
+    @apply py-2;
+  }
+
+  .office-title{
+    @apply top-4 left-20 right-auto w-24 mx-0 text-left text-base leading-5;
+  }
+
+  .office-overlay .office-title{
+    @apply left-4;
+  }
+
+  .office-toolbar{
+    @apply items-start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference){
+  /* The controls arrive once the room is nearly in place. */
+  .office-overlay :is(.office-title, .office-toolbar, .office-close){
+    animation: office-fade 300ms 350ms ease-out both;
+  }
+
+  /* A page arrives after a move. The header and graph stay. */
+  main[data-moved] .home-hero :is(.home-hero-copy, .home-hero-controls),
+  main[data-moved] > :not(.home-hero, .home-backdrop){
+    animation: page-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  main[data-moved] .home-hero-stage{
+    animation: office-fade 600ms ease-out backwards;
+  }
+
+  .sound-control,
+  .home-pause,
+  .home-page > header,
+  .home-page > footer,
+  .home-hero-copy,
+  .home-hero-controls{
+    transition: opacity 450ms ease, transform 700ms cubic-bezier(0.22, 1, 0.36, 1);
+  }
+
+  .home-backdrop-scene{
+    transition: --backdrop-edge 700ms ease;
+  }
+
+  :root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header){
+    transform: translateY(-4rem);
+  }
+
+  :root:has(.office-overlay) .home-hero-copy{
+    transform: translateX(-6rem);
+  }
+
+  :root:has(.office-overlay) :is(.home-hero-controls, .home-page > footer){
+    transform: translateY(5rem);
   }
 }
 }
@@ -107,9 +487,67 @@
   @apply bg-background/20 border border-accent/30 border-solid backdrop-blur-[6px] shadow-glass-inset hover:shadow-glass-sm;
 }
 
+.sound-volume{
+  @apply invisible opacity-0 transition-[opacity,visibility] duration-200;
+}
+
+.sound-control:is(:hover, :active, :has(:focus-visible)) .sound-volume{
+  @apply visible opacity-100;
+}
+
+/* A tap leaves focus on the button, so the slider stays until a tap elsewhere. */
+@media (hover: none){
+  .sound-control:focus-within .sound-volume{
+    @apply visible opacity-100;
+  }
+}
+
+/* On phones the slider covers the pause button exactly. */
+@media (max-width: 479px){
+  :root:has(.home-pause) .sound-volume{
+    padding-right: 0.25rem;
+  }
+}
+
+/* The slider opens past the pause button. It closes a little late, so the pointer can cross. */
+@media (min-width: 480px){
+  :root:has(.home-pause) .sound-volume{
+    right: calc(100% + 3.25rem);
+  }
+
+  :root:has(.home-pause) .sound-control:not(:hover, :active, :has(:focus-visible)) .sound-volume{
+    transition-delay: 350ms;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 1023px){
+  :root:has(.home-pause) .sound-control{
+    top: 1.375rem;
+  }
+
+  :root:has(.home-pause) .sound-control > button{
+    @apply w-11 h-11 p-3;
+  }
+
+  :root:has(.home-pause) .sound-volume > div{
+    @apply h-11;
+  }
+}
+
+@media (min-width: 1024px){
+  :root:has(.home-pause) .sound-volume{
+    right: calc(100% + 4rem);
+  }
+}
+
 /* Darker custom-bg for longer text over a busy background */
 .project-card{
   @apply bg-background/80;
+}
+
+/* The cards on every page except Home. A lower number shows more of the graph. Recheck the text contrast. */
+.page-card{
+  @apply bg-background/65;
 }
 
 }
@@ -119,6 +557,25 @@
   .animate-spin-slow-reverse,
   .bg-firefly-radial {
     animation: none !important;
+  }
+}
+
+@property --backdrop-edge{
+  syntax: "<number>";
+  inherits: false;
+  initial-value: 0;
+}
+
+@keyframes page-arrive{
+  from{
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
+}
+
+@keyframes office-fade{
+  from{
+    opacity: 0;
   }
 }
 

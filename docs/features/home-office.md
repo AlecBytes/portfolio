@@ -1,0 +1,49 @@
+# Home office
+
+The office appears in the homepage hero, in an overlay above Home and at `/office`. This repository is the source for the portfolio version. See [ADR 0004](../decisions/0004-home-office.md) for the routing and renderer design.
+
+## Find the right file
+
+| Change | File in [src/components/office](../../src/components/office) |
+| --- | --- |
+| Furniture, characters, camera and gestures | `scene/room.js` |
+| Monitor code, coding agent or rain | `scene/algorithms.js`, `scene/agent.js`, `scene/weather.js` |
+| Frame loop, visibility and cleanup | `scene/engine.js` |
+| Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
+| Object names, descriptions and links | `content.js`. Ids match the targets in `room.js`. |
+| Expanded controls, dialogs and the violin story | `OfficeExperience.jsx`, `OfficeDialog.jsx`, `ViolinStory.jsx` |
+
+The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Runtime assets are in [public/office](../../public/office).
+
+## Behavior to keep
+
+- Expanding is one continuous move. The room grows from its place in the hero, the rest of the page floats away and the 3D graph keeps running behind it. Closing reverses it from any camera angle. See [ADR 0006](../decisions/0006-home-graph-3d.md).
+- With reduced motion the page only fades, and the graph stays a still.
+- The hero offers only Expand. The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both. Its canvas ignores the pointer so gestures scroll the page. Rotation, zoom, objects and audio belong to the expanded view.
+- Loading starts after the page is idle. With reduced motion the hero keeps its still and downloads nothing until a visitor chooses Resume or Expand.
+- Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around.
+- Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
+- Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
+- The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the overlay is open or the recording plays. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.
+
+## Refresh the poster
+
+`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
+
+1. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
+2. Create the WebGL context with `preserveDrawingBuffer` so the canvas can be read. A browser automation script can patch `getContext` before the page loads.
+3. Export the canvas as PNG, crop off the padding, resize to 1170×1000 and save as WebP.
+
+Then refresh the README screenshots and [social preview](../../public/og-image.jpg).
+
+## Bring over an experiment
+
+The [separate Site](https://homeoffice.alecbytes.com) stays independent, and `/homeoffice` still proxies it. Nothing syncs automatically, and the portfolio never loads assets from it.
+
+1. Choose one change and compare it with the files above. Never copy the whole export.
+2. Check every new asset. **Keep the real family photo, its popup and illustration mode out**, including copies inside inline data, posters and screenshots. Only the illustrated wall portrait may ship.
+3. Confirm redistribution rights before committing audio. The Site's background music was left out because its terms are unconfirmed.
+4. Adapt document-level code. Use the canvas and host passed in, load textures through the shared loader with `/office/` URLs, and release anything new in `dispose`.
+5. Run the [office checks](../testing.md).
+
+Keep [three-LICENSE.txt](../../public/office/three-LICENSE.txt) and [bach-violin-license.txt](../../public/office/bach-violin-license.txt) with the assets.

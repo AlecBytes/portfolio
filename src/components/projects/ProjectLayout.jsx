@@ -11,7 +11,7 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
             transition={{duration: 0.5}}
             viewport={{once: true}}
             className={clsx(
-                'custom-bg project-card rounded-xl p-6 flex flex-col gap-4',
+                'custom-bg page-card rounded-xl p-6 flex flex-col gap-4',
                 isFlagship && 'md:col-span-2 lg:p-8'
             )}
         >
@@ -28,7 +28,7 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
                     <Image
                         {...image}
                         alt={image.alt}
-                        sizes="(min-width: 1024px) 450px, 100vw"
+                        sizes="(min-width: 1440px) 620px, (min-width: 1024px) 45vw, 90vw"
                         className='w-full h-auto rounded-lg border border-accent/30'
                     />
                 )}

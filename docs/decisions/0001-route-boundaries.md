@@ -8,7 +8,7 @@ Each page needs its own canonical URL and social preview. Interactive features u
 
 ## Decision
 
-Keep page modules as Server Components. Build their metadata with [pageMetadata](../../src/app/metadata.js). Place browser behavior in client components and centralize client-only model imports in the [model wrapper](../../src/components/models/index.jsx). The [About route](../../src/app/%28sub%20pages%29/about/page.js) shows the composition.
+Keep page modules as Server Components. Build their metadata with [pageMetadata](../../src/app/metadata.js). Place browser behavior in client components and centralize client-only model imports in the [model wrapper](../../src/components/models/index.jsx). The [About route](../../src/app/%28home%29/%28site%29/%28pages%29/about/page.js) shows the composition.
 
 ## Rationale and evidence
 

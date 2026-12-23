@@ -1,0 +1,55 @@
+import { projectsData, socialLinks } from "@/app/data"
+
+const projectLink = (projectId, linkLabel) =>
+    projectsData.find(({ id }) => id === projectId).links.find(({ label }) => label === linkLabel).href
+
+// The ids match the targets in scene/room.js.
+export const VIOLIN = 11
+export const COOPER = 8
+
+export const objectDetails = {
+    0: {
+        title: "Portfolio",
+        description: "Software projects and experience",
+        link: { label: "View projects", href: "/projects" },
+    },
+    1: {
+        title: "ROMnomicon",
+        description: "Curate a retro game library and sync it to SD cards.",
+        link: { label: "Try the demo", href: projectLink("romnomicon", "Live demo") },
+    },
+    2: {
+        title: "Aligner Tray Tracker",
+        description: "Track aligner wear time and tray changes.",
+        link: { label: "Try the demo", href: projectLink("aligner-tracker", "Live demo") },
+    },
+    3: {
+        title: "MinPoke",
+        description: "Explore Pokémon game data on a retro handheld.",
+        link: { label: "View repository", href: projectLink("minpoke", "Source") },
+    },
+    4: {
+        title: "GitHub",
+        description: "Browse my repositories and contributions.",
+        link: { label: "Visit GitHub", href: socialLinks.find(({ label }) => label === "GitHub").href },
+    },
+    5: {
+        title: "Red-footed tortoise",
+        description: "One of my three red-footed tortoises has claimed the warmest spot in the office.",
+    },
+}
+
+// Actions play out in the 3D scene. The rest open a dialog.
+export const roomObjects = [
+    { id: 0, label: "Portfolio" },
+    { id: 1, label: "ROMnomicon" },
+    { id: 2, label: "Aligner Tray Tracker" },
+    { id: 3, label: "MinPoke" },
+    { id: 4, label: "GitHub" },
+    { id: 5, label: "Red-footed tortoise" },
+    { id: COOPER, label: "Cooper" },
+    { id: VIOLIN, label: "My musical background" },
+    { id: 6, label: "Pet the Chi-Poo", isAction: true },
+    { id: 9, label: "Take a stretch break", isAction: true },
+    { id: 10, label: "Practice a putt", isAction: true },
+]

@@ -1,25 +1,24 @@
 import React from "react";
-import ItemLayout from "./itemLayout";
+import ItemLayout from "../ItemLayout";
 import SkillIcons from "../SkillIcons";
+import Button from "../Button";
 import ProjectLinks from "../projects/ProjectLinks";
 import { projectsData, resumeSkillCategories } from "@/app/data";
 
 const ResumeDetails = () => {
     return (
-        <section className="py-10 w-full">
+        <section aria-label="Resume details" className="home-container pt-2 pb-10">
             <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
                 {/* Experience Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        EXPERIENCE:
-                    </h2>
-                </ItemLayout>
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Experience
+                </h2>
 
-                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start">
+                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start !justify-start">
                     <div className="space-y-6">
                         <div>
                             <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl text-accent">Johnson & Johnson Insurance</h3>
-                            <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/60">St. Petersburg, FL (Remote)</p>
+                            <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/80">St. Petersburg, FL (Remote)</p>
                         </div>
                         <div>
                             <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Programmer I</h4>
@@ -43,11 +42,11 @@ const ResumeDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start">
+                <ItemLayout className="col-span-full xl:col-span-6 flex-col items-start !justify-start">
                     <div className="space-y-6">
                         <div>
                             <h3 className="font-semibold text-lg xl:text-xl 2xl:text-2xl text-accent">Enumerate (formerly TOPS Software)</h3>
-                            <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/60">Clearwater, FL (Remote)</p>
+                            <p className="text-sm xl:text-xl 2xl:text-xl text-foreground/80">Clearwater, FL (Remote)</p>
                         </div>
                         <div>
                             <h4 className="font-semibold xl:text-xl 2xl:text-2xl">Data Conversion Team Lead</h4>
@@ -73,12 +72,12 @@ const ResumeDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start row-span-1"}>
+                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start !justify-start row-span-1"}>
                     <div className="space-y-6">
                         <div>
                             <h3 className="font-semibold text-lg 2xl:text-xl">Project Manager: Customer Onboarding</h3>
                             <p className="">TOPS Software | November 2017 - December 2019</p>
-                            <p className="text-sm text-foreground/60 2xl:text-xl">Clearwater, FL (On-Site)</p>
+                            <p className="text-sm text-foreground/80 2xl:text-xl">Clearwater, FL (On-Site)</p>
                             <ul className="list-disc ml-4 mt-2 space-y-1 2xl:text-xl">
                                 <li>Coordinated 3-10 customer onboarding projects/month, migrating clients to a new SaaS platform.</li>
                                 <li>Streamlined communication between product, engineering, and client stakeholders.</li>
@@ -87,12 +86,12 @@ const ResumeDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start row-span-1"}>
+                <ItemLayout className={"col-span-full lg:col-span-6 flex-col items-start !justify-start row-span-1"}>
                     <div className="space-y-6">
                         <div>
                             <h3 className="font-semibold text-lg 2xl:text-xl">Customer Support Specialist</h3>
                             <p className="">TOPS Software | October 2013 - October 2017</p>
-                            <p className="text-sm text-foreground/60 2xl:text-xl">Clearwater, FL (On-Site)</p>
+                            <p className="text-sm text-foreground/80 2xl:text-xl">Clearwater, FL (On-Site)</p>
                             <ul className="list-disc ml-4 mt-2 space-y-1 2xl:text-xl">
                                 <li>Resolved 5-20 customer support tickets daily as a top-tier service provider.</li>
                                 <li>Conducted advanced troubleshooting and partnered with engineering to document and fix bugs.</li>
@@ -103,13 +102,11 @@ const ResumeDetails = () => {
                 </ItemLayout>
 
                 {/* Skills Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        SKILLS:
-                    </h2>
-                </ItemLayout>
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Skills
+                </h2>
 
-                <ItemLayout className="col-span-full flex-col items-start row-span-1">
+                <ItemLayout className="col-span-full flex-col items-start !justify-start row-span-1">
                     <div className="grid w-full grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                         {resumeSkillCategories.map(({title, skills}) => (
                             <div key={title} className="min-w-0">
@@ -125,13 +122,11 @@ const ResumeDetails = () => {
                 </ItemLayout>
 
                 {/* Education Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        EDUCATION:
-                    </h2>
-                </ItemLayout>
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Education
+                </h2>
 
-                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
+                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start !justify-start"}>
                     <div className="font-light text-base 2xl:text-xl">
                         <h3 className="font-semibold text-accent 2xl:text-xl">University of Florida</h3>
                         <p className="2xl:text-xl">Bachelor of Science in <span className="font-semibold">Computer Science</span>, <em>Cum Laude</em></p>
@@ -155,14 +150,12 @@ const ResumeDetails = () => {
                 </ItemLayout>
 
                 {/* Projects Section */}
-                <ItemLayout className={"col-span-full row-span-1 text-accent"}>
-                    <h2 className="font-semibold w-full text-center text-2xl sm:text-5xl">
-                        PROJECTS:
-                    </h2>
-                </ItemLayout>
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Projects
+                </h2>
 
                 {projectsData.map(({id, name, tagline, stack, date, highlights, links, note}) => (
-                    <ItemLayout key={id} className={"col-span-full xl:col-span-6 flex-col items-start"}>
+                    <ItemLayout key={id} className={"col-span-full xl:col-span-6 flex-col items-start !justify-start"}>
                         <div>
                             <h3 className="font-semibold text-lg">{name}: {tagline}</h3>
                             <p>{stack.join(", ")} | {date}</p>
@@ -174,6 +167,10 @@ const ResumeDetails = () => {
                     </ItemLayout>
                 ))}
             </div>
+
+            <p className="mt-10 text-center">
+                <Button href="/contact">Contact Me</Button>
+            </p>
         </section>
     )
 }

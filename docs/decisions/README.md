@@ -5,8 +5,12 @@ Read the relevant record before changing a boundary or replacing a design. These
 | Record | Status | Revisit when changing |
 | --- | --- | --- |
 | [0001 · Server routes and client components](0001-route-boundaries.md) | Accepted, retrospective | Metadata, route composition or browser-only code |
-| [0002 · Graduation wizard and poster](0002-wizard-poster.md) | Accepted, retrospective | Homepage identity, 3D loading or fallback |
+| [0002 · Graduation wizard and poster](0002-wizard-poster.md) | Accepted, retrospective. Homepage placement superseded by 0004 | Wizard loading or fallback |
 | [0003 · Separate demo deployments](0003-demo-rewrites.md) | Accepted, retrospective | Hosting, proxy entries or asset paths |
+| [0004 · Home office and /office](0004-home-office.md) | Accepted | Homepage hero, overlay routing or the office renderer |
+| [0005 · Homepage palette and backdrop](0005-home-backdrop.md) | Palette accepted. Backdrop superseded by 0006 | Home colors, the graph and grid, or the `(home)` theme |
+| [0006 · 3D graph with depth-first search](0006-home-graph-3d.md) | Accepted | The homepage graph, its search, text shading or the move between Home and the expanded office |
+| [0007 · Shared header and graph](0007-shared-site-shell.md) | Accepted | Moving a page into the shared header, the graph's owner or the overlay slot |
 
 ## Adding a record
 

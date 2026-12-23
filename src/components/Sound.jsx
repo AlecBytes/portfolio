@@ -1,9 +1,11 @@
 "use client"
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { motion } from 'framer-motion'
-import { Volume2, VolumeX } from "lucide-react"
+import { Volume, Volume2, VolumeX } from "lucide-react"
 
 const STORAGE_KEY = "musicConsent"
+const VOLUME_KEY = "musicVolume"
+const DEFAULT_VOLUME = 50
 const INTERACTION_EVENTS = ["click", "keydown", "touchend"]
 
 // The visitor's saved choice. Music stays off until they turn it on. The in-memory
@@ -50,16 +52,81 @@ const setPreference = (value) => {
     subscribers.forEach((callback) => callback())
 }
 
+// Percent. Kept in memory too, like the choice above.
+let volume = null
+
+const getVolume = () => {
+    if(volume === null){
+        volume = DEFAULT_VOLUME
+        try {
+            const saved = localStorage.getItem(VOLUME_KEY)
+            if(saved !== null && saved >= 0 && saved <= 100) volume = Number(saved)
+        } catch {
+            // Storage is blocked: use the default.
+        }
+    }
+    return volume
+}
+
+const setVolume = (value) => {
+    volume = value
+    try {
+        localStorage.setItem(VOLUME_KEY, String(value))
+    } catch {
+        // Storage is blocked: the volume lasts until the page reloads.
+    }
+    subscribers.forEach((callback) => callback())
+}
+
+// iPhones and iPads ignore volume set by a page, so a slider there would do nothing.
+let isVolumeAdjustable = null
+
+const canSetVolume = () => {
+    if(isVolumeAdjustable === null){
+        const probe = new Audio()
+        probe.volume = 0.5
+        isVolumeAdjustable = probe.volume === 0.5
+    }
+    return isVolumeAdjustable
+}
+
+// Pauses background music while other audio needs the visitor's attention. Music they
+// turned on resumes once every hold is released.
+let holds = 0
+
+export const holdMusic = () => {
+    let isHolding = true
+    holds += 1
+    subscribers.forEach((callback) => callback())
+
+    return () => {
+        if(!isHolding) return
+        isHolding = false
+        holds -= 1
+        subscribers.forEach((callback) => callback())
+    }
+}
+
+const isMusicHeld = () => holds > 0
+
 const Sound = () => {
     const audioRef = useRef(null)
     const buttonRef = useRef(null)
     const [isPlaying, setIsPlaying] = useState(false)
     const musicEnabled = useSyncExternalStore(subscribe, getPreference, () => false)
+    const isHeld = useSyncExternalStore(subscribe, isMusicHeld, () => false)
+    const volume = useSyncExternalStore(subscribe, getVolume, () => DEFAULT_VOLUME)
+    const hasSlider = useSyncExternalStore(subscribe, canSetVolume, () => false)
+
+    // Runs before the effect below, so music never starts at full volume.
+    useEffect(() => {
+        audioRef.current.volume = volume / 100
+    }, [volume])
 
     // Resume music for visitors who opted in. Browsers may block playback until the
     // visitor interacts with the page, so keep trying on interaction until it starts.
     useEffect(() => {
-        if(!musicEnabled) return
+        if(!musicEnabled || isHeld) return
 
         const audio = audioRef.current
 
@@ -83,7 +150,7 @@ const Sound = () => {
             removeListeners()
             audio.pause()
         }
-    }, [musicEnabled])
+    }, [musicEnabled, isHeld])
 
     const toggle = () => {
         if(isPlaying){
@@ -95,8 +162,17 @@ const Sound = () => {
         }
     }
 
+    // Raising the volume while music is off also turns it on.
+    const changeVolume = (event) => {
+        const value = Number(event.target.value)
+        setVolume(value)
+        if(value > 0 && !musicEnabled) setPreference(true)
+    }
+
+    const PlayingIcon = volume === 0 ? Volume : Volume2
+
     return (
-        <div className='fixed top-4 right-2.5 xs:right-4 z-50 group'>
+        <div className='sound-control fixed top-4 right-2.5 xs:right-4 z-50 group'>
 
             <audio
                 ref={audioRef}
@@ -105,7 +181,7 @@ const Sound = () => {
                 onPlay={() => setIsPlaying(true)}
                 onPause={() => setIsPlaying(false)}
             >
-                <source src={"/audio/birds39-forest-20772.mp3"} type="audio/mpeg" />
+                <source src={"/audio/invasion-freebeats.mp3"} type="audio/mpeg" />
                 your browser does not support the audio element
             </audio>
             
@@ -124,13 +200,32 @@ const Sound = () => {
         >
         {
             isPlaying ?
-            <Volume2 className='w-full h-full text-foreground group-hover:text-accent' strokeWidth={1.5} />
+            <PlayingIcon className='w-full h-full text-foreground group-hover:text-accent' strokeWidth={1.5} />
             :
             <VolumeX className='w-full h-full text-foreground group-hover:text-accent' strokeWidth={1.5} />
 
         }
                     
         </motion.button>
+
+            {/* Opens beside the button on hover, tap or keyboard focus, over whatever is there. */}
+            {hasSlider && (
+                <div className='sound-volume absolute top-0 right-full pr-2'>
+                    <div className='flex items-center h-10 xs:h-14 px-3 rounded-full border border-accent/30 bg-background'>
+                        <input
+                            type="range"
+                            min={0}
+                            max={100}
+                            step={5}
+                            value={volume}
+                            onChange={changeVolume}
+                            aria-label="Music volume"
+                            aria-valuetext={`${volume}%`}
+                            className='w-16 h-10 accent-accent cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
+                        />
+                    </div>
+                </div>
+            )}
         </div>
     )
 }

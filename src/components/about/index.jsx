@@ -1,13 +1,14 @@
 import React from "react";
-import ItemLayout from "./itemLayout";
+import ItemLayout from "../ItemLayout";
 import SkillIcons from "../SkillIcons";
+import GraduationWizard from "./GraduationWizard";
 import Image from "next/image";
 import diplomaPic from "../../../public/diploma.webp"
 import gradPic2 from "../../../public/grad-photo-handShake.webp"
 
 const AboutDetails = () => {
     return (
-        <section className="py-10 w-full">
+        <section aria-label="Career and education" className="home-container pt-6 pb-10">
             <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
 
                 <ItemLayout className={"col-span-full lg:col-span-8 row-span-3 flex-col items-start"}>
@@ -126,6 +127,14 @@ const AboutDetails = () => {
                     </a>
                 </ItemLayout> */}
 
+                <ItemLayout className={"col-span-full"}>
+                    <SkillIcons />
+                </ItemLayout>
+
+                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Education
+                </h2>
+
                 <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
                     <Image
                         src={diplomaPic}
@@ -169,8 +178,8 @@ const AboutDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full"}>
-                    <SkillIcons />
+                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4"}>
+                    <GraduationWizard />
                 </ItemLayout>
 
             </div>
