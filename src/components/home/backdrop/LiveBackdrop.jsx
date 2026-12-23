@@ -1,17 +1,9 @@
 "use client"
-import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react"
+import { useEffect, useLayoutEffect, useRef } from "react"
 import clsx from "clsx"
-import { hasWebGL } from "@/components/hasWebGL"
 import { useOffice } from "@/components/office/OfficeProvider"
 import { TRANSITION_MS } from "@/components/office/transition"
-import { whenIdle } from "@/components/whenIdle"
-import { WIDE_QUERY, tall, wide } from "./graph"
-
-const subscribeToLayout = (callback) => {
-    const query = window.matchMedia(WIDE_QUERY)
-    query.addEventListener("change", callback)
-    return () => query.removeEventListener("change", callback)
-}
+import { useBackdrop } from "./BackdropProvider"
 
 // The room's outline in office-poster.webp, as fractions of the picture.
 const ROOM = [[0.04, 0.26], [0.48, 0.05], [0.96, 0.17], [0.96, 0.73], [0.52, 0.94], [0.04, 0.83]]
@@ -37,109 +29,93 @@ const isEmptySpace = (event) => {
     return !stage || !isOnRoom(stage, event)
 }
 
-// The live 3D graph. children is the still, which shows until the scene has drawn.
-const LiveBackdrop = ({children}) => {
-    const { canAnimate, isExpanded, reduceMotion, selection, setIsBackdropFailed } = useOffice()
+// Moves the graph between its place on the page and the whole window. The scene fills the
+// window until the move ends, so the graph is never cut off. Returns a function that stops it.
+const playMove = (scene, renderer, pageBox, isOpening) => {
+    if (!isOpening) scene.dataset.closing = ""
+
+    const screen = scene.getBoundingClientRect()
+    const page = pageBox ?? scene.parentElement.getBoundingClientRect()
+    // Where the page's soft edges are inside the window.
+    scene.style.setProperty("--backdrop-start", `${page.top - screen.top}px`)
+    scene.style.setProperty("--backdrop-end", `${page.bottom - screen.top}px`)
+    if (isOpening) renderer.reframe(page, screen, screen)
+    else renderer.reframe(screen, page, screen)
+
+    const stop = () => {
+        clearTimeout(timer)
+        window.removeEventListener("scroll", finish)
+        delete scene.dataset.closing
+    }
+    const finish = () => {
+        stop()
+        scene.style.removeProperty("--backdrop-start")
+        scene.style.removeProperty("--backdrop-end")
+        renderer.settle()
+    }
+    const timer = setTimeout(finish, TRANSITION_MS)
+    // A fixed scene cannot follow the page, so scrolling ends the move early.
+    if (!isOpening) window.addEventListener("scroll", finish)
+
+    return stop
+}
+
+// One page's place for the live graph. children is the still, which shows until the scene has
+// drawn. isFull keeps the graph fixed to the window instead of inside the hero.
+const LiveBackdrop = ({isFull, children}) => {
+    const { canAnimate, isExpanded, reduceMotion, selection } = useOffice()
+    const { live, lastPlace } = useBackdrop()
+    const renderer = live?.renderer
     const isCovered = selection !== null
-    const isWide = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(WIDE_QUERY).matches, () => null)
     const hostRef = useRef(null)
     const sceneRef = useRef(null)
     const wasExpanded = useRef(isExpanded)
-    const [isStarted, setIsStarted] = useState(false)
-    const [renderer, setRenderer] = useState(null)
+    const stopMove = useRef(null)
 
-    // With reduced motion the still is enough until a visitor chooses Resume.
-    if (canAnimate && !isStarted) setIsStarted(true)
+    // Takes the canvas over from the previous page before the browser paints.
+    useLayoutEffect(() => {
+        if (!live) return
 
-    useEffect(() => {
-        if (!isStarted || isWide === null) return
+        const scene = sceneRef.current
+        const last = lastPlace.current
+        let frame = 0
+        hostRef.current.append(live.canvas)
 
-        // Each scene gets a new canvas because a released WebGL context cannot be reused.
-        const canvas = document.createElement("canvas")
-        const host = hostRef.current
-        let isCancelled = false
-        let created = null
-        const resizeObserver = new ResizeObserver(() => created?.resize())
-
-        const stop = () => {
-            resizeObserver.disconnect()
-            created?.dispose()
-            created = null
-            canvas.remove()
-            setRenderer(null)
-        }
-        const fail = (reason) => {
-            console.warn("The homepage backdrop is showing its still image.", reason)
-            stop()
-            setIsBackdropFailed(true)
-        }
-
-        const load = async () => {
-            try {
-                if (!hasWebGL(["webgl2"])) throw new Error("WebGL 2 is unavailable")
-                const { createRenderer } = await import("./renderer")
-                if (isCancelled) return
-
-                host.append(canvas)
-                created = createRenderer(canvas, isWide ? wide : tall, {
-                    background: getComputedStyle(document.body).backgroundColor,
-                    onLost: () => fail("The WebGL context was lost"),
-                })
-                created.resize()
-                resizeObserver.observe(host)
-                setRenderer(created)
-            } catch (error) {
-                if (!isCancelled) fail(error)
-            }
+        if (!last || last.isFull === isFull || reduceMotion) {
+            live.renderer.settle()
+        } else if (isFull && last.box.bottom <= 0) {
+            // The graph had been scrolled away, so there is nothing to move from.
+            live.renderer.settle()
+            scene.animate([{ opacity: 0 }, { opacity: 1 }], TRANSITION_MS)
+        } else {
+            // Still before the first paint, but after Next.js has reset the scroll position.
+            frame = requestAnimationFrame(() => {
+                stopMove.current?.()
+                stopMove.current = playMove(scene, live.renderer, isFull ? last.box : null, isFull)
+                scene.animate([
+                    { "--backdrop-edge": isFull ? 0 : 1 },
+                    { "--backdrop-edge": isFull ? 1 : 0 },
+                ], { duration: TRANSITION_MS, easing: "ease" })
+            })
         }
 
-        const cancelIdle = whenIdle(load)
         return () => {
-            isCancelled = true
-            cancelIdle()
-            stop()
+            cancelAnimationFrame(frame)
+            stopMove.current?.()
+            lastPlace.current = { isFull, box: scene.getBoundingClientRect() }
         }
-    }, [isStarted, isWide, setIsBackdropFailed])
+    }, [live, lastPlace, isFull, reduceMotion])
 
-    // The scene fills the window while the office is expanded. It keeps filling it until the office
-    // has closed, then takes its place in the hero again, so the graph is never cut off or moved.
+    // The graph also fills the window while the office is expanded above Home.
     useLayoutEffect(() => {
         if (wasExpanded.current === isExpanded) return
         wasExpanded.current = isExpanded
+        if (isFull) return
 
-        const scene = sceneRef.current
-        delete scene.dataset.closing
-        if (!renderer || reduceMotion) {
-            renderer?.settle()
-            return
-        }
-        if (!isExpanded) scene.dataset.closing = ""
-
-        const screen = scene.getBoundingClientRect()
-        const page = scene.parentElement.getBoundingClientRect()
-        // Where the page's soft edges are inside the window.
-        scene.style.setProperty("--backdrop-start", `${page.top - screen.top}px`)
-        scene.style.setProperty("--backdrop-end", `${page.bottom - screen.top}px`)
-        if (isExpanded) renderer.reframe(page, screen, screen)
-        else renderer.reframe(screen, page, screen)
-
-        const stop = () => {
-            clearTimeout(timer)
-            window.removeEventListener("scroll", finish)
-            delete scene.dataset.closing
-        }
-        const finish = () => {
-            stop()
-            scene.style.removeProperty("--backdrop-start")
-            scene.style.removeProperty("--backdrop-end")
-            renderer.settle()
-        }
-        const timer = setTimeout(finish, TRANSITION_MS)
-        // A fixed scene cannot follow the page, so scrolling ends the move early.
-        if (!isExpanded) window.addEventListener("scroll", finish)
-
-        return stop
-    }, [renderer, isExpanded, reduceMotion])
+        stopMove.current?.()
+        if (!renderer || reduceMotion) renderer?.settle()
+        else stopMove.current = playMove(sceneRef.current, renderer, null, isExpanded)
+    }, [renderer, isExpanded, isFull, reduceMotion])
 
     useEffect(() => {
         if (!renderer || !canAnimate || isCovered) return
@@ -194,7 +170,7 @@ const LiveBackdrop = ({children}) => {
     }, [renderer, canAnimate, isExpanded])
 
     return (
-        <div aria-hidden="true" className="home-backdrop">
+        <div aria-hidden="true" className={clsx("home-backdrop", isFull && "home-backdrop-full")}>
             <div ref={sceneRef} className="home-backdrop-scene">
                 <div className={clsx("home-backdrop-layer", renderer && "opacity-0")}>{children}</div>
                 <div ref={hostRef} className={clsx("home-backdrop-layer", !renderer && "opacity-0")} />

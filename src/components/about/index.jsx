@@ -8,7 +8,7 @@ import gradPic2 from "../../../public/grad-photo-handShake.webp"
 
 const AboutDetails = () => {
     return (
-        <section className="py-10 w-full">
+        <section aria-label="Career and education" className="home-container pt-6 pb-10">
             <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
 
                 <ItemLayout className={"col-span-full lg:col-span-8 row-span-3 flex-col items-start"}>
@@ -131,7 +131,7 @@ const AboutDetails = () => {
                     <SkillIcons />
                 </ItemLayout>
 
-                <h2 className="col-span-full mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                <h2 className="about-heading col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
                     Education
                 </h2>
 

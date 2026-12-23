@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 
 // These pages have their own backdrop.
-const PAGES_WITHOUT_FIREFLIES = ["/", "/office"];
+const PAGES_WITHOUT_FIREFLIES = ["/", "/about", "/office"];
 
 const createFirefly = () => ({
     id: Math.random(),

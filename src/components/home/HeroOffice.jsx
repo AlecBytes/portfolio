@@ -1,11 +1,11 @@
 "use client"
 import Link from "next/link"
-import { Maximize2, Pause, Play } from "lucide-react"
+import { Maximize2 } from "lucide-react"
 import OfficeStage from "@/components/office/OfficeStage"
 import { useOffice } from "@/components/office/OfficeProvider"
 
 const HeroOffice = () => {
-    const { status, isPaused, isBackdropFailed, togglePaused, expandRef } = useOffice()
+    const { expandRef } = useOffice()
 
     return (
         <div className="home-hero-office">
@@ -17,13 +17,6 @@ const HeroOffice = () => {
             />
 
             <div className="home-hero-controls flex justify-center gap-3">
-                {/* One button stops the office and the backdrop, so it stays while either can move. */}
-                {(status !== "failed" || !isBackdropFailed) &&
-                    <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
-                        {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                        {isPaused ? "Resume" : "Pause"}<span className="sr-only"> background and office animation</span>
-                    </button>
-                }
                 {/* Without JavaScript this opens the standalone page. */}
                 <Link ref={expandRef} href="/office" scroll={false} className="office-button custom-bg project-card">
                     <Maximize2 aria-hidden="true" />

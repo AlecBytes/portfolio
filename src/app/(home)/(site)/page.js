@@ -1,5 +1,5 @@
 import HomeContent from "@/components/home";
-import { pageMetadata } from "../metadata";
+import { pageMetadata } from "../../metadata";
 
 export const metadata = pageMetadata({
   description:

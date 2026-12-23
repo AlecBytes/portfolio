@@ -211,7 +211,7 @@ const Sound = () => {
             {/* Opens beside the button on hover, tap or keyboard focus, over whatever is there. */}
             {hasSlider && (
                 <div className='sound-volume absolute top-0 right-full pr-2'>
-                    <div className='flex items-center h-10 xs:h-14 px-4 rounded-full border border-accent/30 bg-background'>
+                    <div className='flex items-center h-10 xs:h-14 px-3 rounded-full border border-accent/30 bg-background'>
                         <input
                             type="range"
                             min={0}
@@ -221,7 +221,7 @@ const Sound = () => {
                             onChange={changeVolume}
                             aria-label="Music volume"
                             aria-valuetext={`${volume}%`}
-                            className='w-20 h-10 accent-accent cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
+                            className='w-16 h-10 accent-accent cursor-pointer rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-accent'
                         />
                     </div>
                 </div>

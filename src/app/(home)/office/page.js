@@ -13,7 +13,7 @@ export const metadata = pageMetadata({
 export default function Office() {
   return (
     <main className="office-page relative isolate h-dvh overflow-hidden">
-      <Backdrop />
+      <Backdrop isFull />
       <HomeBtn />
       <OfficeExperience />
     </main>

@@ -19,7 +19,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 
 - Expanding is one continuous move. The room grows from its place in the hero, the rest of the page floats away and the 3D graph keeps running behind it. Closing reverses it from any camera angle. See [ADR 0006](../decisions/0006-home-graph-3d.md).
 - With reduced motion the page only fades, and the graph stays a still.
-- The hero offers only Pause/Resume and Expand. Pause also stops the [homepage backdrop](presentation.md#homepage-backdrop), so the button stays if only one of the two fails. Opening a story stops both. Its canvas ignores the pointer so gestures scroll the page. Rotation, zoom, objects and audio belong to the expanded view.
+- The hero offers only Expand. The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both. Its canvas ignores the pointer so gestures scroll the page. Rotation, zoom, objects and audio belong to the expanded view.
 - Loading starts after the page is idle. With reduced motion the hero keeps its still and downloads nothing until a visitor chooses Resume or Expand.
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.

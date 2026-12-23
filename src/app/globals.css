@@ -36,6 +36,30 @@
   @apply rounded-full;
 }
 
+/* Left of the sound button and the same size. Both shrink on tablets to fit the header. */
+.home-pause{
+  @apply fixed z-50 top-4 w-10 h-10 p-2.5;
+  right: 3.375rem;
+}
+
+.home-page .home-pause:focus-visible{
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+
+@media (min-width: 480px){
+  .home-pause{
+    @apply w-11 h-11 p-3;
+    top: 1.375rem;
+    right: 4.25rem;
+  }
+}
+
+@media (min-width: 1024px){
+  .home-pause{
+    @apply w-14 h-14 p-4 top-4 right-20;
+  }
+}
+
 .home-container{
   @apply w-full max-w-[1440px] mx-auto px-4 xs:px-6 md:px-8 lg:px-12;
 }
@@ -88,19 +112,25 @@
 }
 
 :root:has(.office-overlay) .home-backdrop-scene,
-.office-page .home-backdrop-scene{
+.home-backdrop-full .home-backdrop-scene{
   @apply fixed;
   --backdrop-edge: 1;
 }
 
 :root:has(.office-overlay) .home-backdrop-scene::before,
-.office-page .home-backdrop-scene::before{
+.home-backdrop-full .home-backdrop-scene::before{
   @apply opacity-0;
 }
 
 :root:has(.office-overlay) .home-backdrop-scene::after,
-.office-page .home-backdrop-scene::after{
+.home-backdrop-full .home-backdrop-scene::after{
   @apply opacity-100;
+}
+
+/* The tallest the window gets, so the graph holds still when a phone hides its address bar. */
+.home-page .home-backdrop-full .home-backdrop-scene{
+  bottom: auto;
+  height: 100lvh;
 }
 
 .home-backdrop-scene[data-closing]{
@@ -110,6 +140,7 @@
 /* The page floats away around the office, then back when it closes. Its layout, scroll
    position and focus stay as they were. */
 .sound-control,
+.home-pause,
 .home-page > header,
 .home-page > footer,
 .home-page main > section:not(.home-hero),
@@ -121,7 +152,7 @@
   transition: opacity 450ms ease;
 }
 
-:root:has(.office-overlay) :is(.sound-control, .home-page > header, .home-page > footer, .home-page main > section:not(.home-hero), .home-hero-copy, .home-hero-controls){
+:root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header, .home-page > footer, .home-page main > section:not(.home-hero), .home-hero-copy, .home-hero-controls){
   opacity: 0;
 }
 
@@ -165,7 +196,10 @@
    readable. */
 .home-page > header a,
 .home-hero-copy > p,
+.home-page:has(.about-hero) > footer :is(p, a),
 .home-hero-copy > h1,
+.about-heading,
+.about-card sub,
 .office-title,
 .office-hint{
   text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
@@ -177,7 +211,10 @@
 
 /* Small text also gets a soft patch of its own. */
 .home-page > header nav a,
+.home-page:has(.about-hero) > header > a,
+.home-page:has(.about-hero) > footer :is(p, a),
 .home-hero-copy > .font-mono,
+.about-heading,
 .office-title,
 .office-hint{
   @apply rounded;
@@ -208,6 +245,10 @@
   @apply relative w-full;
   aspect-ratio: 117 / 100;
   max-height: 60svh;
+}
+
+.about-hero{
+  @apply flex pt-8 pb-4 md:pt-14;
 }
 
 .graduation-glow{
@@ -392,7 +433,18 @@
     animation: office-fade 300ms 350ms ease-out both;
   }
 
+  /* A page arrives after a move between Home and About. The header and graph stay. */
+  main[data-moved] :is(.home-hero-copy, .home-hero-controls),
+  main[data-moved] > section:not(.home-hero, .about-hero){
+    animation: page-arrive 600ms cubic-bezier(0.22, 1, 0.36, 1) backwards;
+  }
+
+  main[data-moved] .home-hero-stage{
+    animation: office-fade 600ms ease-out backwards;
+  }
+
   .sound-control,
+  .home-pause,
   .home-page > header,
   .home-page > footer,
   .home-page main > section:not(.home-hero),
@@ -405,7 +457,7 @@
     transition: --backdrop-edge 700ms ease;
   }
 
-  :root:has(.office-overlay) :is(.sound-control, .home-page > header){
+  :root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header){
     transform: translateY(-4rem);
   }
 
@@ -443,9 +495,52 @@
   }
 }
 
+/* On phones the slider covers the pause button exactly. */
+@media (max-width: 479px){
+  :root:has(.home-pause) .sound-volume{
+    padding-right: 0.25rem;
+  }
+}
+
+/* The slider opens past the pause button. It closes a little late, so the pointer can cross. */
+@media (min-width: 480px){
+  :root:has(.home-pause) .sound-volume{
+    right: calc(100% + 3.25rem);
+  }
+
+  :root:has(.home-pause) .sound-control:not(:hover, :active, :has(:focus-visible)) .sound-volume{
+    transition-delay: 350ms;
+  }
+}
+
+@media (min-width: 480px) and (max-width: 1023px){
+  :root:has(.home-pause) .sound-control{
+    top: 1.375rem;
+  }
+
+  :root:has(.home-pause) .sound-control > button{
+    @apply w-11 h-11 p-3;
+  }
+
+  :root:has(.home-pause) .sound-volume > div{
+    @apply h-11;
+  }
+}
+
+@media (min-width: 1024px){
+  :root:has(.home-pause) .sound-volume{
+    right: calc(100% + 4rem);
+  }
+}
+
 /* Darker custom-bg for longer text over a busy background */
 .project-card{
   @apply bg-background/80;
+}
+
+/* The cards on About. A lower number shows more of the graph. Recheck the text contrast. */
+.about-card{
+  @apply bg-background/65;
 }
 
 }
@@ -462,6 +557,13 @@
   syntax: "<number>";
   inherits: false;
   initial-value: 0;
+}
+
+@keyframes page-arrive{
+  from{
+    opacity: 0;
+    transform: translateY(1.5rem);
+  }
 }
 
 @keyframes office-fade{

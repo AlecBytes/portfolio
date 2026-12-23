@@ -2,9 +2,11 @@
 
 ## Home and navigation
 
-Preserve the homepage appearance and layout unless Alec requests a change. On wide screens the introduction takes about 45% of the hero and the [home office](home-office.md) 55%. Follow the [home components](../../src/components/home) and `home-*` classes in [globals.css](../../src/app/globals.css). See [the backdrop](#homepage-backdrop) for the 3D graph. The header reads `navLinks` and `socialLinks` from [data.js](../../src/app/data.js). The header can stack groups, but the page links must fit on one row at 320px. Keep chatbot access in Projects. Subpages have a separate HomeBtn.
+Preserve the homepage appearance and layout unless Alec requests a change. On wide screens the introduction takes about 45% of the hero and the [home office](home-office.md) 55%. Follow the [home components](../../src/components/home) and `home-*` classes in [globals.css](../../src/app/globals.css). See [the backdrop](#homepage-backdrop) for the 3D graph. The header reads `navLinks` and `socialLinks` from [data.js](../../src/app/data.js). The header can stack groups, but the page links must fit on one row at 320px. Keep chatbot access in Projects.
 
-Keep the wizard, fireflies, dark background, yellow accent and glass cards on the other pages. Home and `/office` replace the palette through `graph-theme` in globals.css: lavender `accent`, green `primary` and a near-black purple `background`. Never change the shared values to restyle Home. Use [Tailwind](../../tailwind.config.js) tokens `background`, `foreground`, `muted`, `accent` and `primary`. `primary` is for solid buttons and matches `accent` outside Home. Apply `custom-bg` for glass and add `project-card` behind longer text. The custom `xs` breakpoint starts at 480px. Check narrower screens, including descriptions and controls.
+Home and About share the header, footer and graph through [SiteShell](../../src/components/home/SiteShell.jsx), and stay in place while visitors move between them. The other subpages have a separate HomeBtn. See [ADR 0007](../decisions/0007-shared-site-shell.md).
+
+Keep the wizard, fireflies, dark background, yellow accent and glass cards on the other pages. Home, About and `/office` replace the palette through `graph-theme` in globals.css: lavender `accent`, green `primary` and a near-black purple `background`. Never change the shared values to restyle Home. Use [Tailwind](../../tailwind.config.js) tokens `background`, `foreground`, `muted`, `accent` and `primary`. `primary` is for solid buttons and matches `accent` on the forest pages. Apply `custom-bg` for glass and add `project-card` behind longer text. About uses the lighter `about-card`. The custom `xs` breakpoint starts at 480px. Check narrower screens, including descriptions and controls.
 
 ## Homepage backdrop
 
@@ -15,12 +17,13 @@ A 3D graph runs behind the header, the text and the office. A green pulse perfor
 | Vertices, edges, camera, colors or the search | `graph.js` |
 | First frame, also shown without JavaScript | `BackdropStill.jsx` |
 | 3D scene and animation | `renderer.js` |
-| Loading, pause, visibility, pointer, clicks and filling the window | `LiveBackdrop.jsx` |
+| Loading and the one canvas that Home, About and `/office` share | `BackdropProvider.jsx` |
+| Pause, visibility, pointer, clicks, page changes and filling the window | `LiveBackdrop.jsx` |
 
 - Keep the name, message and office as the focus. If the scene feels busy, reduce glow, movement and vertices first. The graph may pass behind copy, so keep the shade, letter halo and small-text patches in globals.css.
 - Reserve green for the search and the primary action. Use lavender for other emphasis and monospace only for small technical lines.
 - Change the still and the renderer together so the scene fades in without a jump.
-- The hero's one Pause button stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and while a story is open. It keeps running behind the expanded office and on `/office`. With reduced motion the still shows a search in progress.
+- The one Pause button, beside the sound button on Home and About, stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and while a story is open. It keeps running behind the expanded office, on `/office` and on About. On About the graph is fixed to the window. Text outside a card there needs the halo and patch. With reduced motion the still shows a search in progress.
 - A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text and the room never do. Neither does the expanded office, which keeps its own gestures. The canvas itself ignores the pointer and is hidden from assistive technology.
 
 ## Motion and access
@@ -28,6 +31,6 @@ A 3D graph runs behind the header, the text and the office. A green pulse perfor
 - [GraduationWizard](../../src/components/about/GraduationWizard.jsx) on About gives the stage one accessible image label. The still and rings are decorative within it. Preserve scrolling over the canvas. Recapture [the poster](../../public/models/AlecGrad-poster.webp) if the model changes. Check [loading and failure behavior](../decisions/0002-wizard-poster.md).
 - [MotionProvider](../../src/components/MotionProvider.jsx) respects the visitor's motion preference for Framer Motion transforms. RenderModel switches to demand rendering. Give CSS animations their own reduced-motion coverage in globals.css.
 - Retain keyboard navigation, visible focus, useful image alternatives and accessible names that distinguish repeated project links. Check that fixed controls leave content reachable.
-- [Sound](../../src/components/Sound.jsx) starts off for new visitors. It remembers opt-in under `musicConsent`, falls back to memory when storage is blocked and retries blocked playback on interaction. Turning music off propagates to other tabs. Turning it on does not start other open tabs. The button's pressed state follows actual playback. Other audio pauses it through `holdMusic`. The volume slider opens beside the button on hover, tap or keyboard focus. It starts at 50%, is saved under `musicVolume` and turns music on if raised while off. It is hidden on iPhones and iPads, which ignore volume set by a page.
+- [Sound](../../src/components/Sound.jsx) starts off for new visitors. It remembers opt-in under `musicConsent`, falls back to memory when storage is blocked and retries blocked playback on interaction. Turning music off propagates to other tabs. Turning it on does not start other open tabs. The button's pressed state follows actual playback. Other audio pauses it through `holdMusic`. The volume slider opens beside the button on hover, tap or keyboard focus. On Home and About it opens past the pause button, or over it on phones. It starts at 50%, is saved under `musicVolume` and turns music on if raised while off. It is hidden on iPhones and iPads, which ignore volume set by a page.
 
 For visible page changes, refresh the corresponding [README screenshots](../../public/readme) at 1920×1080 in WebP and preserve third-party credits. Review the social preview when Home changes.
