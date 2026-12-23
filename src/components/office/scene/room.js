@@ -1,11 +1,13 @@
 import {drawPython} from './algorithms.js'
-import {drawAgent} from './agent.js?v=40'
-import {landscape,weather} from './weather.js'
-import * as T from './node_modules/three/build/three.module.min.js'
-export function create(root,select){
+import {drawAgent} from './agent.js'
+import {weather} from './weather.js'
+import * as T from 'three-office'
+// Builds the room once. The engine moves its canvas between hosts and calls render().
+// select receives the id of a clicked object. assets is the LoadingManager for textures.
+export function createRoom({select,assets}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
-const canvas=renderer.domElement
+const canvas=renderer.domElement,loader=new T.TextureLoader(assets)
 function add(p,o,x,y,z){p.add(o);o.position.set(x,y,z);return o}
 const group=(p,x=0,y=0,z=0)=>add(p,new T.Group(),x,y,z),cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,1),mats={}
 function material(c){if(c.isMaterial)return c;return mats[c]??=(c[0]=='!'?new T.MeshBasicMaterial({color:c.slice(1)}):new T.MeshStandardMaterial({color:c,flatShading:true,roughness:.74}))}
@@ -26,11 +28,9 @@ for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08
 for(let x of [-.76,.58,1.92])box(side,wood,x,2.21,.07,.09,2.38,.17)
 for(let y of [1.08,2.45,3.34])box(side,wood,.58,y,.07,2.83,.1,.23)
 // Separate landscape and rain layers keep the tree line sharp at high zoom.
-const lake=new T.Texture(landscape)
+const lake=loader.load('/office/pond.webp')
 lake.colorSpace=T.SRGBColorSpace
 lake.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-if(landscape.naturalWidth)lake.needsUpdate=true
-else landscape.addEventListener('load',()=>{lake.needsUpdate=true},{once:true})
 obj(side,new T.PlaneGeometry(2.73,2.3),new T.MeshBasicMaterial({map:lake,color:0xd8dbff}),.58,2.21,-.02)
 const [v,view]=texture(768,640)
 view.transparent=true;view.depthWrite=false
@@ -130,7 +130,7 @@ cooper.rotation.set(-.09,-.44,0,'YXZ')
 box(cooper,brown,0,0,0,.6,.67,.05)
 box(cooper,gold,0,0,.026,.566,.636,.009)
 box(cooper,cream,0,0,.032,.546,.616,.006)
-const dogPhoto=new T.TextureLoader().load('./cooper.webp')
+const dogPhoto=loader.load('/office/cooper.webp')
 dogPhoto.colorSpace=T.SRGBColorSpace
 dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
 obj(cooper,new T.PlaneGeometry(.5,.57),new T.MeshBasicMaterial({map:dogPhoto}),0,0,.037)
@@ -529,10 +529,9 @@ const photo=group(side,-1.52,2.93,.12)
 box(photo,brown,0,0,0,1.32,1.06,.115)
 box(photo,gold,0,0,.059,1.24,.98,.025)
 box(photo,cream,0,0,.076,1.19,.93,.012)
-const print=new T.TextureLoader().load('./family-portrait.png',()=>{printMesh.visible=true})
+const print=loader.load('/office/family-portrait.webp')
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-const printMesh=obj(photo,new T.PlaneGeometry(1.075,.81),new T.MeshBasicMaterial({map:print}),0,0,.087)
-printMesh.visible=false
+obj(photo,new T.PlaneGeometry(1.075,.81),new T.MeshBasicMaterial({map:print}),0,0,.087)
 light(2.34,3.33,-1.56,0xffbd84,.68,1.6)
 // Soft contact shadows and woven rug
 const [shade,shadeMat]=texture(128,128),falloff=shade.createRadialGradient(64,64,0,64,64,64)
@@ -689,8 +688,8 @@ function animateDog(t){
  tongue.scale.y=.039*Math.min(1,excited*4)+.004*Math.sin(t*8)
  eyes.forEach(o=>o.scale.y=1-.95*Math.pow(Math.max(0,Math.cos(1.72*t)),160))
  ears.forEach((o,i)=>o.rotation.z=(i?1:-1)*(.037*Math.sin(t*2)+excited*.21*Math.sin(t*12-.5)))
- if(excited>0)root.title='Good dog!'
- else if(root.title==='Good dog!')root.title=''
+ if(excited>0)canvas.title='Good dog!'
+ else if(canvas.title==='Good dog!')canvas.title=''
  turtleShade.position.x=pet.position.x;turtleShade.position.z=pet.position.z
 }
 
@@ -792,6 +791,8 @@ function stretch(u,g){
 }
 let zoomTarget=null
 let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
+let host=null,interactive=false,inset={top:0,right:0,bottom:0,left:0}
+const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,2.5)
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
 const contacts=new Map()
 let panX=0,panY=0,pendingTap=null
@@ -811,14 +812,13 @@ function cancelTap(){
 }
 function pair(){
  const [a,b]=contacts.values(),r=canvas.getBoundingClientRect()
- return {x:(a.clientX+b.clientX-r.left*2-r.width)/2,
-         y:(a.clientY+b.clientY-r.top*2-r.height)/2,
+ return {x:(a.clientX+b.clientX-r.left*2-r.width-inset.left+inset.right)/2,
+         y:(a.clientY+b.clientY-r.top*2-r.height-inset.top+inset.bottom)/2,
          distance:Math.max(8,Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY))}
 }
 function beginOrbit(e){
  start=[e.clientX,e.clientY,yaw,pitch]
 }
-canvas.style.touchAction='none'
 canvas.onpointerdown=e=>{
  canvas.setPointerCapture(e.pointerId)
  contacts.set(e.pointerId,e)
@@ -829,13 +829,13 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);root.style.cursor=index==null?'grab':'pointer';root.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
  contacts.set(e.pointerId,e)
  if(before){
-  const after=pair(),next=T.MathUtils.clamp(zoom*after.distance/before.distance,.75,2.5)
+  const after=pair(),next=clampZoom(zoom*after.distance/before.distance)
   // Keep the point under the fingers fixed as their midpoint moves.
   const scale=next/zoom
   panX=(panX-before.x)*scale+after.x
@@ -846,7 +846,7 @@ canvas.onpointermove=e=>{
  if(contacts.size!==1)return
  const dx=e.clientX-start[0],dy=e.clientY-start[1]
  if(Math.abs(dx)+Math.abs(dy)>5){drag=true;cancelTap()}
- if(drag){yaw=T.MathUtils.clamp(start[2]+dx*.006,-1.42,.02);pitch=T.MathUtils.clamp(start[3]+dy*.005,.13,1.13)}
+ if(drag){yaw=clampYaw(start[2]+dx*.006);pitch=clampPitch(start[3]+dy*.005)}
 }
 function release(e){
  if(!contacts.delete(e.pointerId))return
@@ -863,25 +863,55 @@ function release(e){
  if(index===11){activate(index);return}
  pendingTap={x,y,timer:setTimeout(()=>{
   pendingTap=null
-  if(!root.hidden&&!contacts.size)activate(index)
+  if(interactive&&!contacts.size)activate(index)
  },300)}
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release
 canvas.onwheel=e=>{e.preventDefault()
  if(zoom<=1 && e.deltaY<0)zoomTarget=hit(e)
- zoom=T.MathUtils.clamp(zoom*Math.exp(-e.deltaY*.001),.75,2.5)}
+ zoom=clampZoom(zoom*Math.exp(-e.deltaY*.001))}
 canvas.ondblclick=resetView
-root.append(canvas)
+Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block'})
+// The host's padding keeps the room clear of controls while the canvas fills the whole box.
+function measure(){
+ w=host.clientWidth;h=host.clientHeight
+ const css=getComputedStyle(host)
+ inset={top:parseFloat(css.paddingTop)||0,right:parseFloat(css.paddingRight)||0,bottom:parseFloat(css.paddingBottom)||0,left:parseFloat(css.paddingLeft)||0}
+ renderer.setSize(w,h,false)
+}
+function attach(node,isInteractive){
+ host=node;interactive=isInteractive;w=h=0
+ // Without pointer events, gestures over the homepage hero scroll the page.
+ canvas.style.pointerEvents=interactive?'auto':'none'
+ canvas.style.touchAction=interactive?'none':'auto'
+ canvas.style.cursor=interactive?'grab':''
+ canvas.title=''
+ cancelTap();contacts.clear();drag=false;resetView()
+ host.append(canvas)
+}
+function dispose(){
+ cancelTap()
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick'])canvas['on'+type]=null
+ const resources=new Set()
+ scene.traverse(o=>{
+  if(o.isLight)resources.add(o)
+  if(!o.isMesh)return
+  resources.add(o.geometry)
+  for(const m of [o.material].flat()){resources.add(m);if(m.map)resources.add(m.map)}
+ })
+ for(const resource of resources)resource.dispose()
+ renderer.dispose();renderer.forceContextLoss();canvas.remove()
+}
 let old=-1
-return (t,agentTime=t,delta=0,motionOn=false)=>{
- if(!root.clientHeight)return
- if(w!==root.clientWidth||h!==root.clientHeight){w=root.clientWidth;h=root.clientHeight;renderer.setSize(w,h,false)}
- let height=Math.max(7.05+Math.max(0,pitch-.37)*2.8,8.25*h/w)/zoom
- const unit=height/h
+function render(t,agentTime,delta,motionOn){
+ if(!host?.clientHeight)return
+ if(w!==host.clientWidth||h!==host.clientHeight)measure()
+ const offsetX=(inset.left-inset.right)/2,offsetY=(inset.top-inset.bottom)/2
+ const unit=Math.max((7.05+Math.max(0,pitch-.37)*2.8)/Math.max(1,h-inset.top-inset.bottom),8.25/Math.max(1,w-inset.left-inset.right))/zoom
  const limitX=Math.min(w*.38,3.6/unit),limitY=Math.min(h*.38,3/unit)
  panX=T.MathUtils.clamp(panX,-limitX,limitX)
  panY=T.MathUtils.clamp(panY,-limitY,limitY)
- Object.assign(cam,{left:(-w/2-panX)*unit,right:(w/2-panX)*unit,top:(h/2+panY)*unit,bottom:(-h/2+panY)*unit});cam.updateProjectionMatrix()
+ Object.assign(cam,{left:(-w/2-panX-offsetX)*unit,right:(w/2-panX-offsetX)*unit,top:(h/2+panY+offsetY)*unit,bottom:(-h/2+panY+offsetY)*unit});cam.updateProjectionMatrix()
  cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch));const focus=T.MathUtils.smoothstep(zoom,1,2.5)
  const center=new T.Vector3()
  if(zoomTarget===6)center.set(-2.07,.55-1.78,1.26)
@@ -918,5 +948,11 @@ return (t,agentTime=t,delta=0,motionOn=false)=>{
  rotors.forEach((rotor,i)=>rotor.rotation.z=i*.39-t*(4.6+i*.23))
  animateDog(t)
  renderer.render(scene,cam)
+}
+return {
+ canvas,attach,render,activate,resetView,dispose,
+ compile:()=>renderer.compileAsync(scene,cam),
+ orbit(x,y){yaw=clampYaw(yaw+x);pitch=clampPitch(pitch+y)},
+ zoomBy(factor){zoom=clampZoom(zoom*factor)}
 }
 }

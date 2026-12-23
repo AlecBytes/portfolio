@@ -1,7 +1,7 @@
 import Image from "next/image";
-import bg from "../../public/background/home-background.png"
+import bg from "../../../public/background/home-background.png"
 import HomeContent from "@/components/home";
-import { pageMetadata } from "./metadata";
+import { pageMetadata } from "../metadata";
 
 export const metadata = pageMetadata({
   description:

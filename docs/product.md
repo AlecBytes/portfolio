@@ -1,11 +1,12 @@
 # What the portfolio does
 
-Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. The graduation wizard, fireflies, dark backgrounds, yellow accents and glass panels give the site its identity. Visitors should be able to read the content and follow links even if the home wizard never loads.
+Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. The interactive home office, graduation wizard, fireflies, dark backgrounds, yellow accents and glass panels give the site its identity. Visitors should be able to read the content and follow links even if no 3D scene loads.
 
 | Local route | Visitor task |
 | --- | --- |
-| `/` | Read the introduction, navigate the site, find social profiles and explore the featured ROMnomicon project. |
-| `/about` | Read the career narrative, browse skill icons and review education. |
+| `/` | Read the introduction, watch or expand the [home office](features/home-office.md), navigate the site, find social profiles and explore the featured ROMnomicon project. |
+| `/office` | Explore the 3D home office, its project links and personal stories. Opens above Home from the hero, or as its own page from a direct link. |
+| `/about` | Read the career narrative, browse skill icons and review education with the graduation wizard. |
 | `/resume` | Review education, experience, skills and project highlights. The downloadable PDF is older than the page. |
 | `/projects` | Browse featured and earlier work, then follow available details, demo, download or source links. |
 | `/projects/romnomicon` | Compare the Windows public beta with a web demo that simulates files, devices and cards. |

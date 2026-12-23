@@ -14,9 +14,10 @@ If you find this project useful, consider **starring** ⭐ the repo! Your suppor
 
 ### **🌍 Pages & Sections**  
 
-- **Home** → Introduction, 3D wizard, and featured project
+- **Home** → Introduction, animated 3D home office, and featured project
+- **Home Office** → Explore the office full screen, with project links and personal stories
 - **Resume** → Experience, skills, projects, and education
-- **About** → Professional summary, skill icons, and education
+- **About** → Professional summary, skill icons, and education with a 3D graduation wizard
 - **Projects** → Project cards with tech stacks, demos, and source links
 - **ROMnomicon** → Project details for my retro game library and SD card manager
 - **Aligner Tracker** → Project details for my local-first orthodontic aligner tracking app
@@ -57,6 +58,8 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 - **["Wizard Hat"](https://skfb.ly/ozxOQ)**  
 - **["Wizard Staff"](https://skfb.ly/6QYZw)**  
 
+The home office is drawn in code with Three.js ([license](public/office/three-LICENSE.txt)).  
+
 ## 🏗 **Development Resources**  
 
 ### **🛠 Tech Stack**  
@@ -77,6 +80,7 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 ### **🎵 Audio**  
 
 - **Music by** [Shiden Beats Music](https://pixabay.com/users/shidenbeatsmusic-25676252/?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=20772) from [Pixabay](https://pixabay.com/music//?utm_source=link-attribution&utm_medium=referral&utm_campaign=music&utm_content=20772)  
+- **Violin recording** in the home office: [Bach, Violin Sonata No. 1, Adagio](https://commons.wikimedia.org/wiki/File:J._S._Bach_%E2%80%93_Violin_Sonata_No.1_in_G_minor,_BWV_1001,_I._Adagio.ogg) from Wikimedia Commons, [CC0](public/office/bach-violin-license.txt)  
 
 ---
 
@@ -85,6 +89,10 @@ Used [meshy.ai](https://www.meshy.ai) to generate a **3D model and texture** bas
 ### Home
 
 ![Home page](public/readme/home.webp)
+
+### Home Office
+
+![Home Office page](public/readme/office.webp)
 
 ### Projects
 

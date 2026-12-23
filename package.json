@@ -22,7 +22,8 @@
     "react-dom": "^19.3.1",
     "react-hook-form": "^7.51.0",
     "sonner": "^1.4.3",
-    "three": "^0.162.0"
+    "three": "^0.162.0",
+    "three-office": "npm:three@0.180.0"
   },
   "devDependencies": {
     "autoprefixer": "^10.0.1",

@@ -5,8 +5,9 @@ Read the relevant record before changing a boundary or replacing a design. These
 | Record | Status | Revisit when changing |
 | --- | --- | --- |
 | [0001 · Server routes and client components](0001-route-boundaries.md) | Accepted, retrospective | Metadata, route composition or browser-only code |
-| [0002 · Graduation wizard and poster](0002-wizard-poster.md) | Accepted, retrospective | Homepage identity, 3D loading or fallback |
+| [0002 · Graduation wizard and poster](0002-wizard-poster.md) | Accepted, retrospective. Homepage placement superseded by 0004 | Wizard loading or fallback |
 | [0003 · Separate demo deployments](0003-demo-rewrites.md) | Accepted, retrospective | Hosting, proxy entries or asset paths |
+| [0004 · Home office and /office](0004-home-office.md) | Accepted | Homepage hero, overlay routing or the office renderer |
 
 ## Adding a record
 

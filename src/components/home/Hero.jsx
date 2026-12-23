@@ -1,5 +1,5 @@
 import Button from "@/components/Button";
-import HeroWizard from "./HeroWizard";
+import HeroOffice from "./HeroOffice";
 
 const Hero = () => {
     return (
@@ -26,7 +26,7 @@ const Hero = () => {
                 </p>
             </div>
 
-            <HeroWizard />
+            <HeroOffice />
         </section>
     )
 }

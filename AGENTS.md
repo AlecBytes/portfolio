@@ -12,6 +12,7 @@ Choose only the relevant guides from the [documentation index](docs/README.md). 
 | Add pages, metadata or model loading | [Architecture](docs/architecture.md) |
 | Edit projects, career facts, skills or PDFs | [Content and projects](docs/features/content-and-projects.md) |
 | Change layout, navigation, sound or motion | [Presentation](docs/features/presentation.md) |
+| Change the 3D home office or `/office` | [Home office](docs/features/home-office.md) |
 | Touch proxies, email or analytics | [Integrations](docs/integrations.md) |
 | Set up, coordinate or ship work | [Development](docs/development.md) |
 | Choose checks | [Testing](docs/testing.md) |
@@ -22,7 +23,7 @@ Update affected guides alongside behavior. Review [decision records](docs/decisi
 
 - Next.js 16 App Router, React 19, Tailwind 3, JavaScript only, npm. No backend, database or API routes. Use @/ imports from src and match surrounding formatting without unrelated edits.
 - Keep routes thin Server Components exporting metadata via `pageMetadata`. Put content in feature components. Use `"use client"` only for hooks, browser APIs, Framer Motion or R3F. Import models via `@/components/models` inside RenderModel.
-- Preserve the wizard, fireflies, dark background, yellow accent and glass cards. Use theme tokens and `custom-bg`. Do not change homepage appearance or layout unless asked. Recapture the poster if the wizard changes.
+- Preserve the wizard, fireflies, dark background, yellow accent and glass cards. Use theme tokens and `custom-bg`. Do not change homepage appearance or layout unless asked. Recapture the matching poster if the wizard or office changes. Never add the real family photo or illustration mode to the office.
 - Support mobile descriptions and controls, keyboard access and reduced motion including CSS. Keep navLinks on one row at 320px and chatbot access in Projects.
 - Never invent or inflate career facts, metrics, certifications, features, links or images. Ask Alec or flag gaps. Avoid data engineering and technical leadership claims. Name specific Azure products. Update About and Résumé together, report PDF drift and never fabricate replacements. Skills are additive unless asked otherwise.
 - Label unfinished work as in development and separate working features from plans. Verify external links before publishing. Report dead links without guessing replacements. Preserve credits and refresh affected README screenshots at 1920×1080 WebP for visible changes.

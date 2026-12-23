@@ -50,16 +50,36 @@ const setPreference = (value) => {
     subscribers.forEach((callback) => callback())
 }
 
+// Pauses background music while other audio needs the visitor's attention. Music they
+// turned on resumes once every hold is released.
+let holds = 0
+
+export const holdMusic = () => {
+    let isHolding = true
+    holds += 1
+    subscribers.forEach((callback) => callback())
+
+    return () => {
+        if(!isHolding) return
+        isHolding = false
+        holds -= 1
+        subscribers.forEach((callback) => callback())
+    }
+}
+
+const isMusicHeld = () => holds > 0
+
 const Sound = () => {
     const audioRef = useRef(null)
     const buttonRef = useRef(null)
     const [isPlaying, setIsPlaying] = useState(false)
     const musicEnabled = useSyncExternalStore(subscribe, getPreference, () => false)
+    const isHeld = useSyncExternalStore(subscribe, isMusicHeld, () => false)
 
     // Resume music for visitors who opted in. Browsers may block playback until the
     // visitor interacts with the page, so keep trying on interaction until it starts.
     useEffect(() => {
-        if(!musicEnabled) return
+        if(!musicEnabled || isHeld) return
 
         const audio = audioRef.current
 
@@ -83,7 +103,7 @@ const Sound = () => {
             removeListeners()
             audio.pause()
         }
-    }, [musicEnabled])
+    }, [musicEnabled, isHeld])
 
     const toggle = () => {
         if(isPlaying){

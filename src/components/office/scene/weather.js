@@ -1,6 +1,4 @@
-// The same moonlit shoreline is visible through both sets of panes.
-export const landscape = new Image()
-landscape.src = './pond.png'
+// Rain and ripples, drawn over the pond behind both sets of panes.
 export function weather(ctx,t){
  ctx.save()
  ctx.scale(768,640)

@@ -10,6 +10,7 @@ Start in [projectsData](../../src/app/data.js). Give each project a stable uniqu
 | [ROMnomicon](../../src/app/%28sub%20pages%29/projects/romnomicon/page.js) | Looks up `Download Beta` and `Live demo` by label. |
 | [Aligner Tracker](../../src/components/projects/AlignerTrackerDetails.jsx) | Looks up `aligner-tracker` and reads `Live demo` and `Source`. |
 | [MinPoke](../../src/components/projects/MinPokeDetails.jsx) | Looks up `minpoke` and reads `Source`. |
+| [Home office](../../src/components/office/content.js) | Reads `Live demo` for `romnomicon` and `aligner-tracker`, `Source` for `minpoke` and the GitHub social link. Its descriptions are independent copies. |
 
 Search consumers before renaming an id or label. Several lookups immediately read `.href` and will fail if the link disappears. Update independent case study prose, screenshots, route metadata and project status together. Label unfinished work as in development and distinguish working features, simulations and plans.
 

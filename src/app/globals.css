@@ -22,6 +22,10 @@
   @apply outline outline-2 outline-offset-4 outline-accent rounded;
 }
 
+.home-page .office-button:focus-visible{
+  @apply rounded-full;
+}
+
 .home-container{
   @apply w-full max-w-[1440px] mx-auto px-4 xs:px-6 md:px-8 lg:px-12;
 }
@@ -46,43 +50,46 @@
   background: radial-gradient(closest-side, rgb(var(--background) / 0.65) 45%, transparent);
 }
 
-/* The canvas and its decoration fill this box, so it sets the size of the wizard. */
-.home-hero-stage{
-  @apply relative isolate min-w-0 overflow-hidden;
-  height: clamp(18rem, 52svh, 28rem);
+.home-hero-office{
+  @apply min-w-0 flex flex-col gap-3;
 }
 
-.home-hero-glow{
+/* The whole room fits this shape, which matches office-poster.webp. */
+.home-hero-stage{
+  @apply relative w-full;
+  aspect-ratio: 117 / 100;
+  max-height: 60svh;
+}
+
+.graduation-glow{
   background: radial-gradient(closest-side, rgb(var(--accent) / 0.14), transparent);
 }
 
 @media (min-width: 768px){
   .home-title{
-    font-size: clamp(2.75rem, 6.6vw, 6.25rem);
+    font-size: clamp(2.5rem, calc(6.6vw - 0.75rem), 5.25rem);
   }
 
   .home-hero{
     @apply items-center gap-8 py-6;
-    grid-template-columns: minmax(0, 11fr) minmax(0, 9fr);
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: min(84svh, 58rem);
   }
 
   .home-hero-stage{
-    @apply self-stretch;
-    height: auto;
-    min-height: min(26rem, 84svh);
+    max-height: calc(84svh - 4.5rem);
   }
 }
 
-/* Short landscape screens: tighter copy, and a wizard no taller than the screen. */
+/* Short landscape screens: tighter copy, and an office no taller than the screen. */
 @media (min-width: 560px) and (max-height: 500px){
   .home-title{
-    font-size: clamp(2.25rem, 5.5vw, 3rem);
+    font-size: clamp(2rem, 5.2vw, 3rem);
   }
 
   .home-hero{
     @apply items-center gap-6 pt-3 pb-4;
-    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    grid-template-columns: minmax(0, 9fr) minmax(0, 11fr);
     min-height: 0;
   }
 
@@ -90,10 +97,113 @@
     @apply gap-2;
   }
 
-  .home-hero-stage{
+  .home-hero-office{
     @apply self-start;
-    height: min(84svh, 22rem);
-    min-height: 0;
+  }
+
+  .home-hero-stage{
+    max-height: calc(100svh - 9.5rem);
+  }
+}
+
+/* The expanded office, shared by the overlay and /office. See src/components/office. */
+.office{
+  @apply absolute inset-0;
+  --office-edge: max(1rem, env(safe-area-inset-bottom));
+}
+
+.office a:focus-visible,
+.office button:focus-visible{
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+
+/* The canvas fills the box. The padding keeps the room clear of the controls. */
+.office-stage{
+  @apply absolute inset-0 px-2 pt-20 pb-28 md:pb-20;
+}
+
+.office-stage:focus-visible{
+  @apply outline outline-2 -outline-offset-4 outline-accent;
+}
+
+.office-title{
+  @apply absolute top-8 inset-x-16 text-center font-semibold text-base xs:text-lg leading-6 pointer-events-none;
+}
+
+.office-toolbar{
+  @apply absolute inset-x-4 flex flex-col items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
+  bottom: var(--office-edge);
+}
+
+.office-hint{
+  @apply order-first md:order-none md:col-start-2 text-center text-sm text-foreground/80;
+}
+
+.office-button{
+  @apply inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium pointer-events-auto transition-colors hover:text-accent;
+}
+
+.office-button svg,
+.office-close svg{
+  @apply w-[1.125rem] h-[1.125rem] shrink-0;
+}
+
+.office-close{
+  @apply flex items-center justify-center shrink-0 w-11 h-11 rounded-full transition-colors hover:text-accent;
+}
+
+/* Same corner as the site's sound button, which sits behind the overlay. */
+.office-corner{
+  @apply absolute top-4 right-4;
+}
+
+/* Off screen until a control inside has keyboard focus. */
+.office-objects{
+  @apply absolute left-4 top-20 z-10 flex flex-col max-h-[70dvh] overflow-y-auto rounded-xl p-2 text-sm;
+}
+
+.office-objects:not(:focus-within){
+  @apply sr-only;
+}
+
+.office-objects button{
+  @apply w-full min-h-9 px-3 text-left rounded hover:text-accent disabled:opacity-50;
+}
+
+.office-overlay{
+  @apply fixed inset-0 m-0 p-0 w-full h-dvh max-w-none max-h-none overflow-hidden border-0 bg-background text-foreground;
+}
+
+.office-dialog{
+  @apply m-auto p-0 max-h-[88dvh] overflow-y-auto overscroll-contain rounded-xl border border-accent/30 bg-background text-foreground;
+  width: min(92vw, 30rem);
+}
+
+.office-dialog::backdrop{
+  background: rgb(0 0 0 / 0.65);
+}
+
+@media (min-width: 560px) and (max-height: 500px){
+  .office-stage{
+    @apply py-2;
+  }
+
+  .office-title{
+    @apply top-4 left-20 right-auto w-24 text-left text-base leading-5;
+  }
+
+  .office-overlay .office-title{
+    @apply left-4;
+  }
+
+  .office-toolbar{
+    @apply items-start;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference){
+  .office-overlay{
+    animation: office-fade 200ms ease-out;
   }
 }
 }
@@ -119,6 +229,12 @@
   .animate-spin-slow-reverse,
   .bg-firefly-radial {
     animation: none !important;
+  }
+}
+
+@keyframes office-fade{
+  from{
+    opacity: 0;
   }
 }
 

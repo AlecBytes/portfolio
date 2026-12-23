@@ -1,0 +1,133 @@
+import { LoadingManager } from "three-office"
+import { createRoom } from "./room"
+
+// office-poster.webp shows the room at this moment, so the live scene replaces it without a jump.
+const SCENE_START = 18
+const AGENT_START = 25
+
+// About 30 frames per second.
+const FRAME_MS = 30
+
+// Owns the only office renderer. React attaches its canvas to one host at a time: the
+// homepage hero, the overlay or the standalone page.
+export async function createEngine({ onSelect, onLost, onRestored }) {
+    const assets = new LoadingManager()
+    const texturesLoaded = new Promise((resolve, reject) => {
+        assets.onLoad = resolve
+        assets.onError = (url) => reject(new Error(`Could not load ${url}`))
+    })
+    const room = createRoom({ select: onSelect, assets })
+
+    // Settle both before disposing. Three.js throws if a renderer goes away mid-compile.
+    const results = await Promise.allSettled([texturesLoaded, room.compile()])
+    const failure = results.find(({ status }) => status === "rejected")
+    if (failure) {
+        room.dispose()
+        throw failure.reason
+    }
+
+    let sceneTime = SCENE_START
+    let agentTime = AGENT_START
+    let host = null
+    let isInteractive = false
+    let isPaused = true
+    let isDialogOpen = false
+    let isVisible = false
+    let isLost = false
+    let frame = 0
+    let last = 0
+
+    const draw = (delta = 0) => {
+        if (host && !isLost) room.render(sceneTime, agentTime, delta, !isPaused)
+    }
+
+    const tick = (now) => {
+        frame = requestAnimationFrame(tick)
+        if (now - last < FRAME_MS) return
+
+        const delta = last ? Math.min(0.1, (now - last) / 1000) : 0
+        last = now
+        if (!isPaused) {
+            sceneTime += Math.min(0.06, delta)
+            agentTime += delta
+        }
+        draw(delta)
+    }
+
+    // An expanded room keeps drawing while paused so visitors can still look around.
+    const updateLoop = () => {
+        const shouldRun = host && isVisible && !isLost && !document.hidden && !isDialogOpen && (isInteractive || !isPaused)
+        if (shouldRun && !frame) {
+            last = 0
+            frame = requestAnimationFrame(tick)
+        } else if (!shouldRun && frame) {
+            cancelAnimationFrame(frame)
+            frame = 0
+        }
+    }
+
+    const handleLost = () => {
+        isLost = true
+        updateLoop()
+        onLost()
+    }
+    const handleRestored = () => {
+        isLost = false
+        draw()
+        updateLoop()
+        onRestored()
+    }
+
+    const intersectionObserver = new IntersectionObserver((entries) => {
+        isVisible = entries.at(-1).isIntersecting
+        updateLoop()
+    })
+    const resizeObserver = new ResizeObserver(() => {
+        if (!frame) draw()
+    })
+    document.addEventListener("visibilitychange", updateLoop)
+    room.canvas.addEventListener("webglcontextlost", handleLost)
+    room.canvas.addEventListener("webglcontextrestored", handleRestored)
+
+    const detach = () => {
+        intersectionObserver.disconnect()
+        resizeObserver.disconnect()
+        host = null
+        room.canvas.remove()
+        updateLoop()
+    }
+
+    return {
+        attach(nextHost, { interactive }) {
+            detach()
+            host = nextHost
+            isInteractive = interactive
+            isVisible = true
+            room.attach(host, interactive)
+            draw()
+            intersectionObserver.observe(host)
+            resizeObserver.observe(host)
+            updateLoop()
+        },
+        detach,
+        setPaused(value) {
+            isPaused = value
+            updateLoop()
+        },
+        setDialogOpen(value) {
+            isDialogOpen = value
+            updateLoop()
+        },
+        activate: room.activate,
+        orbit: room.orbit,
+        zoomBy: room.zoomBy,
+        resetView: room.resetView,
+        dispose() {
+            detach()
+            document.removeEventListener("visibilitychange", updateLoop)
+            room.canvas.removeEventListener("webglcontextlost", handleLost)
+            room.canvas.removeEventListener("webglcontextrestored", handleRestored)
+            room.dispose()
+        },
+    }
+}

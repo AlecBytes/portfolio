@@ -1,29 +1,13 @@
 "use client"
-import { Component, useState } from "react"
+import { useRef, useState } from "react"
 import Image from "next/image"
 import dynamic from "next/dynamic"
+import { useInView } from "framer-motion"
 import clsx from "clsx"
+import ModelBoundary from "@/components/ModelBoundary"
 import poster from "../../../public/models/AlecGrad-poster.webp"
 
-// Keeps three.js out of the homepage's first load.
-const HeroCanvas = dynamic(() => import("./HeroCanvas"), { ssr: false })
-
-// A failed model, environment map, or script download leaves the still image in place.
-class ModelBoundary extends Component {
-    state = { hasError: false }
-
-    static getDerivedStateFromError() {
-        return { hasError: true }
-    }
-
-    componentDidCatch() {
-        this.props.onError()
-    }
-
-    render() {
-        return this.state.hasError ? null : this.props.children
-    }
-}
+const GraduationCanvas = dynamic(() => import("./GraduationCanvas"), { ssr: false })
 
 // Decorative rings, centered on the wizard. Drawn around 0,0 so the sparks orbit the center.
 const OrbitRings = () => (
@@ -40,34 +24,42 @@ const OrbitRings = () => (
     </svg>
 )
 
-const HeroWizard = () => {
+const GraduationWizard = () => {
+    const stageRef = useRef(null)
     const [isLoaded, setIsLoaded] = useState(false)
+
+    // The model sits at the end of the page. It loads as visitors approach and rests offscreen.
+    const isVisible = useInView(stageRef, {margin: "300px 0px"})
+    const hasBeenVisible = useInView(stageRef, {margin: "300px 0px", once: true})
 
     return (
         <div
+            ref={stageRef}
             role="img"
             aria-label="3D model of Alec Patterson in a graduation cap and gown"
-            className="home-hero-stage"
+            className="relative isolate overflow-hidden w-full h-[clamp(18rem,52svh,28rem)] lg:h-auto lg:min-h-[24rem] lg:self-stretch"
         >
-            <div className="home-hero-glow absolute inset-0 -z-20" />
+            <div className="graduation-glow absolute inset-0 -z-20" />
             <OrbitRings />
 
             {/* A still of the model, shown until the live one is ready or if WebGL is unavailable. */}
             <Image
                 src={poster}
                 alt=""
-                loading="eager"
                 sizes="(min-width: 768px) 400px, 220px"
                 className={clsx("absolute inset-0 w-full h-full object-contain transition-opacity duration-500", isLoaded && "opacity-0")}
             />
 
             <div className={clsx("absolute inset-0 transition-opacity duration-500", !isLoaded && "opacity-0")}>
-                <ModelBoundary onError={() => setIsLoaded(false)}>
-                    <HeroCanvas onLoad={() => setIsLoaded(true)} />
-                </ModelBoundary>
+                {/* A failed model, environment map or script leaves the still image in place. */}
+                {hasBeenVisible &&
+                    <ModelBoundary onError={() => setIsLoaded(false)}>
+                        <GraduationCanvas isVisible={isVisible} onLoad={() => setIsLoaded(true)} />
+                    </ModelBoundary>
+                }
             </div>
         </div>
     )
 }
 
-export default HeroWizard
+export default GraduationWizard

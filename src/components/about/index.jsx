@@ -1,6 +1,7 @@
 import React from "react";
 import ItemLayout from "./itemLayout";
 import SkillIcons from "../SkillIcons";
+import GraduationWizard from "./GraduationWizard";
 import Image from "next/image";
 import diplomaPic from "../../../public/diploma.webp"
 import gradPic2 from "../../../public/grad-photo-handShake.webp"
@@ -126,6 +127,14 @@ const AboutDetails = () => {
                     </a>
                 </ItemLayout> */}
 
+                <ItemLayout className={"col-span-full"}>
+                    <SkillIcons />
+                </ItemLayout>
+
+                <h2 className="col-span-full mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                    Education
+                </h2>
+
                 <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
                     <Image
                         src={diplomaPic}
@@ -169,8 +178,8 @@ const AboutDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full"}>
-                    <SkillIcons />
+                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4"}>
+                    <GraduationWizard />
                 </ItemLayout>
 
             </div>

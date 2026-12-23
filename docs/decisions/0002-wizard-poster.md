@@ -1,6 +1,8 @@
 # 0002 · Keep the graduation wizard visible while 3D loads
 
-**Accepted · Retrospective · Original decision date unknown**
+**Accepted · Retrospective · Original decision date unknown · Homepage placement superseded by [ADR 0004](0004-home-office.md)**
+
+The wizard moved to the education section of About in December 2026 with the same poster and fallback. The text below describes the original homepage placement.
 
 ## Context
 
@@ -8,7 +10,7 @@ The graduation wizard anchors the homepage introduction. A live model depends on
 
 ## Decision
 
-[PR #13](https://github.com/AlecBytes/portfolio/pull/13) retained the animated wizard in the split hero. [HeroWizard](../../src/components/home/HeroWizard.jsx) eagerly renders a still and dynamically loads [HeroCanvas](../../src/components/home/HeroCanvas.jsx) in the browser. The canvas probes WebGL. The [wizard](../../src/components/models/Wizard.jsx) signals readiness for the fade. The error boundary restores the still on render failure.
+[PR #13](https://github.com/AlecBytes/portfolio/pull/13) retained the animated wizard in the split hero. HeroWizard, now [GraduationWizard](../../src/components/about/GraduationWizard.jsx), eagerly renders a still and dynamically loads HeroCanvas, now [GraduationCanvas](../../src/components/about/GraduationCanvas.jsx), in the browser. The canvas probes WebGL. The [wizard](../../src/components/models/Wizard.jsx) signals readiness for the fade. The error boundary restores the still on render failure.
 
 ## Rationale and evidence
 
