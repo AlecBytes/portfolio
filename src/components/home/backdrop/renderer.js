@@ -1,170 +1,261 @@
 import {
-    FLOOR_SIGNAL_START, GRID_COLOR, NODE_COLOR, ROUTE_COLOR, floorColumns, floorPoint, floorRows,
-    floorSignalPath, linkOpacity, nodeOpacity, nodeRadius, shortestPath,
+    AdditiveBlending, AmbientLight, BufferAttribute, BufferGeometry, Color, CylinderGeometry, DirectionalLight, Fog,
+    Group, IcosahedronGeometry, InstancedMesh, MeshBasicMaterial, MeshStandardMaterial, Object3D, PerspectiveCamera,
+    PointLight, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
+} from "three-office"
+import {
+    CAMERA_DISTANCE, COLORS, EDGE_RADIUS, FOG, WIDTH_IN_UNITS, depthFirstWalk, firstMove, walkState,
 } from "./graph"
 
 // About 30 frames per second, like the office.
 const FRAME_MS = 30
 
-const PULSE_SPEED = 0.22 // Backdrop heights per second.
+// Units per second along an edge. Going back is quicker.
+const VISIT_SPEED = 1
+const RETURN_SPEED = 2.8
 const REST_SECONDS = 2.5
-const FADE_SECONDS = 1
-const FLOOR_STEP_SECONDS = 0.7
-const MIN_ROUTE_VERTICES = 4
-const DRIFT = 7
-const PARALLAX = 14
+const CLEAR_SECONDS = 1.2
 
-// Draws the live backdrop. It starts on the same frame as BackdropStill.
-export const createRenderer = (canvas, scene) => {
-    const context = canvas.getContext("2d")
-    if (!context) throw new Error("Canvas 2D is unavailable")
+const DRIFT = 0.022
+const HOVER_PIXELS = 130
+const UP = new Vector3(0, 1, 0)
 
-    const { nodes, links, neighbors, floor } = scene
-    const rows = floorRows(floor)
-    const columns = floorColumns(floor)
-    const signalPath = floorSignalPath(floor)
-    const lengths = new Map(links.flatMap(({ a, b, length }) => [[`${a}-${b}`, length], [`${b}-${a}`, length]]))
+// Glow size as a multiple of the graph's vertex radius.
+const GLOW = { idle: 7, open: 20, done: 9 }
+const PULSE_GLOW = 38
+
+const glowMaterial = () => new ShaderMaterial({
+    transparent: true,
+    depthWrite: false,
+    blending: AdditiveBlending,
+    uniforms: { pixels: { value: 1 } },
+    vertexShader: `
+        attribute float size;
+        attribute vec3 tint;
+        uniform float pixels;
+        varying vec3 vTint;
+        void main() {
+            vec4 position4 = modelViewMatrix * vec4(position, 1.0);
+            gl_Position = projectionMatrix * position4;
+            gl_PointSize = size * pixels / -position4.z;
+            vTint = tint * clamp((${FOG.far.toFixed(2)} + position4.z) / ${(FOG.far - FOG.near).toFixed(2)}, 0.0, 1.0);
+        }`,
+    fragmentShader: `
+        varying vec3 vTint;
+        void main() {
+            float fade = max(0.0, 1.0 - 2.0 * length(gl_PointCoord - 0.5));
+            gl_FragColor = vec4(vTint, 0.55 * fade * fade);
+            #include <colorspace_fragment>
+        }`,
+})
+
+const toColors = (names) => Object.fromEntries(Object.entries(names).map(([state, value]) => [state, new Color(value)]))
+
+// Draws the live 3D graph. It starts on the same frame as BackdropStill.
+export const createRenderer = (canvas, graph, { background, onLost }) => {
+    const { nodes, edges, neighbors, radius: baseRadius } = graph
+    const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" })
+    const scene = new Scene()
+    const camera = new PerspectiveCamera(50, 1, 0.1, 10)
+    const world = new Group()
+    camera.position.z = CAMERA_DISTANCE
+    scene.fog = new Fog(new Color(background), FOG.near, FOG.far)
+    scene.add(world, new AmbientLight("#ffffff", 1.3))
+
+    const key = new DirectionalLight("#ffffff", 3.2)
+    key.position.set(-1, 2, 3)
+    scene.add(key)
+
+    const nodeColors = toColors(COLORS.node)
+    const edgeColors = toColors(COLORS.edge)
+
+    const spheres = new InstancedMesh(
+        new IcosahedronGeometry(1, 3), new MeshStandardMaterial({ roughness: 0.45 }), nodes.length + 1,
+    )
+    // The last cylinder is the part of the current edge behind the pulse.
+    const tubes = new InstancedMesh(new CylinderGeometry(1, 1, 1, 6, 1, true), new MeshBasicMaterial(), edges.length + 1)
+    // Instances move every frame, so their first bounds would hide them too early.
+    spheres.frustumCulled = false
+    tubes.frustumCulled = false
+
+    const glowGeometry = new BufferGeometry()
+    const glowPositions = new BufferAttribute(new Float32Array((nodes.length + 1) * 3), 3)
+    const glowTints = new BufferAttribute(new Float32Array((nodes.length + 1) * 3), 3)
+    const glowSizes = new BufferAttribute(new Float32Array(nodes.length + 1), 1)
+    glowGeometry.setAttribute("position", glowPositions)
+    glowGeometry.setAttribute("tint", glowTints)
+    glowGeometry.setAttribute("size", glowSizes)
+    const glow = new Points(glowGeometry, glowMaterial())
+    glow.frustumCulled = false
+
+    // The pulse lights the vertices it passes.
+    const lamp = new PointLight(COLORS.node.open, 0.5, 1.1, 1.6)
+    world.add(tubes, spheres, glow, lamp)
+
+    const points = nodes.map(({ x, y, z }) => new Vector3(x, y, z))
+    const screen = nodes.map(() => new Vector3())
+    const head = new Vector3()
+    const helper = new Object3D()
+    const direction = new Vector3()
+    const middle = new Vector3()
+    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0, over: null }
 
     let width = 0
     let height = 0
     let time = 0
     let frame = 0
     let last = 0
-    let signalStep = FLOOR_SIGNAL_START
-    let rest = REST_SECONDS
-    const pointer = { x: 0, y: 0, targetX: 0, targetY: 0 }
 
-    const createRoute = (path) => {
-        const steps = path.slice(1).map((id, index) => lengths.get(`${path[index]}-${id}`))
-        return { path, steps, total: steps.reduce((sum, step) => sum + step, 0), progress: 0, opacity: 1 }
+    let root = graph.root
+    let moves = depthFirstWalk(neighbors, root)
+    let moveIndex = firstMove(moves)
+    let travelled = 0
+    let rest = 0
+    let isClearing = false
+    let states = walkState(graph, root, moves.slice(0, moveIndex))
+
+    // What is on screen eases toward the state of the search.
+    const nodeLooks = nodes.map(({ radius }, id) => ({
+        color: nodeColors[states.nodeStates[id]].clone(), glow: GLOW[states.nodeStates[id]], radius,
+    }))
+    const edgeLooks = edges.map((_, id) => ({
+        color: edgeColors[states.edgeStates[id]].clone(), radius: EDGE_RADIUS[states.edgeStates[id]],
+    }))
+
+    const startSearch = (id) => {
+        root = id
+        moves = depthFirstWalk(neighbors, root)
+        moveIndex = 0
+        travelled = 0
+        rest = 0
+        isClearing = false
+        states = walkState(graph, root, [])
     }
 
-    let route = createRoute(shortestPath(neighbors, ...scene.route))
-    route.progress = route.total
-    let fading = null
+    const search = (delta) => {
+        const move = moves[moveIndex]
+        if (!move) {
+            rest += delta
+            if (rest > REST_SECONDS + CLEAR_SECONDS) {
+                startSearch(Math.floor(Math.random() * nodes.length))
+            } else if (rest > REST_SECONDS && !isClearing) {
+                isClearing = true
+                states = { nodeStates: nodes.map(() => "idle"), edgeStates: edges.map(() => "idle") }
+            }
+            return
+        }
 
-    const startRoute = (start) => {
-        const paths = nodes.map((_, id) => shortestPath(neighbors, start, id))
-        const longest = Math.max(...paths.map(({ length }) => length))
-        const choices = paths.filter(({ length }) => length >= Math.min(MIN_ROUTE_VERTICES, longest))
-        fading = route
-        route = createRoute(choices[Math.floor(Math.random() * choices.length)])
-        rest = REST_SECONDS
+        const { parent, child, edge, isReturn } = move
+        // The edge is already finished while the pulse goes back. The trail covers the rest.
+        if (isReturn) {
+            states.nodeStates[child] = "done"
+            states.edgeStates[edge] = "done"
+        }
+        travelled += delta * (isReturn ? RETURN_SPEED : VISIT_SPEED)
+        if (travelled < points[parent].distanceTo(points[child])) return
+
+        if (!isReturn) {
+            states.nodeStates[child] = "open"
+            states.edgeStates[edge] = "open"
+            // The trail has already drawn this edge, so it must not fade in again.
+            edgeLooks[edge].color.copy(edgeColors.open)
+            edgeLooks[edge].radius = EDGE_RADIUS.open
+        }
+        travelled = 0
+        moveIndex += 1
+        if (moveIndex === moves.length) states.nodeStates[root] = "done"
     }
 
     const update = (delta) => {
         time += delta
-        signalStep = (signalStep + delta / FLOOR_STEP_SECONDS) % signalPath.length
+        search(delta)
+
         const ease = 1 - Math.exp(-delta * 4)
         pointer.x += (pointer.targetX - pointer.x) * ease
         pointer.y += (pointer.targetY - pointer.y) * ease
-
-        if (fading) {
-            fading.opacity -= delta / FADE_SECONDS
-            if (fading.opacity <= 0) fading = null
-        }
-        if (route.progress < route.total) {
-            route.progress = Math.min(route.total, route.progress + delta * PULSE_SPEED)
-        } else {
-            rest -= delta
-            if (rest <= 0) startRoute(route.path.at(-1))
-        }
-    }
-
-    // Drift is zero at the start, where the still is.
-    const place = ({ x, y, depth }, index) => ({
-        x: x * width + depth * (Math.sin(time * (0.35 + index % 5 * 0.06)) * DRIFT - pointer.x * PARALLAX),
-        y: y * height + depth * (Math.sin(time * (0.3 + index % 7 * 0.05)) * DRIFT - pointer.y * PARALLAX),
-    })
-
-    const mix = (from, to, amount) => ({
-        x: from.x + (to.x - from.x) * amount,
-        y: from.y + (to.y - from.y) * amount,
-    })
-
-    const line = (from, to) => {
-        context.beginPath()
-        context.moveTo(from.x, from.y)
-        context.lineTo(to.x, to.y)
-        context.stroke()
-    }
-
-    const dot = ({ x, y }, radius, color, opacity) => {
-        context.globalAlpha = opacity
-        context.fillStyle = color
-        context.beginPath()
-        context.arc(x, y, radius, 0, Math.PI * 2)
-        context.fill()
-    }
-
-    const drawFloor = () => {
-        const shift = -pointer.x * PARALLAX * 0.4
-        const onScreen = ({ x, y }) => ({ x: x * width + shift, y: y * height })
-
-        context.lineWidth = 1
-        context.strokeStyle = GRID_COLOR
-        rows.forEach(({ y, opacity }) => {
-            context.globalAlpha = opacity
-            line({ x: 0, y: y * height }, { x: width, y: y * height })
+        nodeLooks.forEach((look, id) => {
+            const state = states.nodeStates[id]
+            const isNear = pointer.over && Math.hypot(screen[id].x - pointer.over.x, screen[id].y - pointer.over.y) < HOVER_PIXELS
+            look.color.lerp(nodeColors[state], ease)
+            look.glow += (GLOW[state] * (isNear ? 1.9 : 1) - look.glow) * ease
+            look.radius += (nodes[id].radius * (state === "open" ? 1.35 : 1) * (isNear ? 1.3 : 1) - look.radius) * ease
         })
-
-        const fade = context.createLinearGradient(0, floor.horizon * height, 0, height)
-        fade.addColorStop(0, `${GRID_COLOR}00`)
-        fade.addColorStop(1, `${GRID_COLOR}cc`)
-        context.globalAlpha = 1
-        context.strokeStyle = fade
-        columns.forEach(({ from, to }) => line(onScreen(from), onScreen(to)))
-
-        // The signal rests at the last crossing while it fades out.
-        const step = Math.floor(signalStep)
-        const crossing = (index) => onScreen(floorPoint(floor, ...signalPath[Math.min(index, signalPath.length - 1)]))
-        const signal = mix(crossing(step), crossing(step + 1), signalStep - step)
-        const opacity = Math.min(1, signalStep, signalPath.length - signalStep)
-        dot(signal, 7, ROUTE_COLOR, 0.18 * opacity)
-        dot(signal, 2.5, ROUTE_COLOR, opacity)
+        edgeLooks.forEach((look, id) => {
+            const state = states.edgeStates[id]
+            look.color.lerp(edgeColors[state], ease)
+            look.radius += (EDGE_RADIUS[state] - look.radius) * ease
+        })
     }
 
-    const drawRoute = ({ path, steps, total, progress, opacity }, points) => {
-        let remaining = progress
-        let head = points[path[0]]
-        const visited = [path[0]]
+    const placeSphere = (index, position, radius, color) => {
+        helper.position.copy(position)
+        helper.quaternion.identity()
+        helper.scale.setScalar(radius)
+        helper.updateMatrix()
+        spheres.setMatrixAt(index, helper.matrix)
+        spheres.setColorAt(index, color)
+    }
 
-        context.strokeStyle = ROUTE_COLOR
-        context.lineWidth = 1.75
-        context.globalAlpha = 0.85 * opacity
-        steps.forEach((length, index) => {
-            if (remaining <= 0) return
-            const from = points[path[index]]
-            head = mix(from, points[path[index + 1]], Math.min(1, remaining / length))
-            line(from, head)
-            if (remaining >= length - 1e-9) visited.push(path[index + 1])
-            remaining -= length
-        })
-        visited.forEach((id) => {
-            const radius = nodeRadius(nodes[id].depth)
-            dot(points[id], radius + 5, ROUTE_COLOR, 0.18 * opacity)
-            dot(points[id], radius, ROUTE_COLOR, opacity)
-        })
-        if (progress < total) {
-            dot(head, 11, ROUTE_COLOR, 0.16 * opacity)
-            dot(head, 3.5, ROUTE_COLOR, opacity)
-        }
+    const placeTube = (index, from, to, radius, color) => {
+        direction.subVectors(to, from)
+        const length = direction.length()
+        helper.position.copy(middle.addVectors(from, to).multiplyScalar(0.5))
+        if (length > 0) helper.quaternion.setFromUnitVectors(UP, direction.divideScalar(length))
+        helper.scale.set(radius, length, radius)
+        helper.updateMatrix()
+        tubes.setMatrixAt(index, helper.matrix)
+        tubes.setColorAt(index, color)
+    }
+
+    const placeGlow = (index, position, size, color) => {
+        glowPositions.setXYZ(index, position.x, position.y, position.z)
+        glowTints.setXYZ(index, color.r, color.g, color.b)
+        glowSizes.setX(index, size)
     }
 
     const draw = () => {
-        const points = nodes.map(place)
-        context.clearRect(0, 0, width, height)
-        drawFloor()
+        // Turning, leaning and drift all start at zero, where the still is.
+        world.rotation.y = Math.sin(time * 0.13) * 0.4 + pointer.x * 0.12
+        world.rotation.x = Math.sin(time * 0.09) * 0.1 + pointer.y * 0.08
+        world.updateMatrixWorld()
 
-        context.lineWidth = 1
-        context.strokeStyle = GRID_COLOR
-        links.forEach(({ a, b, depth }) => {
-            context.globalAlpha = linkOpacity(depth)
-            line(points[a], points[b])
+        nodes.forEach(({ x, y, z }, id) => {
+            points[id].set(
+                x + Math.sin(time * (0.4 + id % 5 * 0.07)) * DRIFT,
+                y + Math.sin(time * (0.35 + id % 7 * 0.06)) * DRIFT,
+                z + Math.sin(time * (0.3 + id % 3 * 0.09)) * DRIFT * 2,
+            )
+            const { color, glow: size, radius } = nodeLooks[id]
+            placeSphere(id, points[id], radius, color)
+            placeGlow(id, points[id], size * baseRadius, color)
+            screen[id].copy(points[id]).applyMatrix4(world.matrixWorld).project(camera)
+            screen[id].x = (screen[id].x + 1) / 2 * width
+            screen[id].y = (1 - screen[id].y) / 2 * height
         })
-        nodes.forEach(({ depth }, index) => dot(points[index], nodeRadius(depth), NODE_COLOR, nodeOpacity(depth)))
-        if (fading) drawRoute(fading, points)
-        drawRoute(route, points)
+        edges.forEach(({ a, b }, id) => placeTube(id, points[a], points[b], edgeLooks[id].radius, edgeLooks[id].color))
+
+        const move = moves[moveIndex]
+        const from = points[move?.parent ?? root]
+        head.copy(from)
+        if (move) {
+            const amount = Math.min(1, travelled / from.distanceTo(points[move.child]))
+            head.lerp(points[move.child], move.isReturn ? 1 - amount : amount)
+        }
+        const strength = move ? 1 : Math.max(0, 1 - rest)
+        placeTube(edges.length, from, head, EDGE_RADIUS.open * strength, edgeColors.open)
+        placeSphere(nodes.length, head, baseRadius * 1.7 * strength, nodeColors.open)
+        placeGlow(nodes.length, head, PULSE_GLOW * baseRadius * strength, nodeColors.open)
+        lamp.position.copy(head)
+        lamp.intensity = 0.5 * strength
+
+        spheres.instanceMatrix.needsUpdate = true
+        spheres.instanceColor.needsUpdate = true
+        tubes.instanceMatrix.needsUpdate = true
+        tubes.instanceColor.needsUpdate = true
+        glowPositions.needsUpdate = true
+        glowTints.needsUpdate = true
+        glowSizes.needsUpdate = true
+        renderer.render(scene, camera)
     }
 
     const tick = (now) => {
@@ -175,33 +266,53 @@ export const createRenderer = (canvas, scene) => {
         draw()
     }
 
+    const setRunning = (isRunning) => {
+        if (isRunning && !frame) {
+            last = 0
+            frame = requestAnimationFrame(tick)
+        } else if (!isRunning && frame) {
+            cancelAnimationFrame(frame)
+            frame = 0
+        }
+    }
+
+    canvas.addEventListener("webglcontextlost", onLost)
+
     return {
         resize() {
-            const ratio = Math.min(2, window.devicePixelRatio)
             width = canvas.clientWidth
             height = canvas.clientHeight
-            canvas.width = Math.round(width * ratio)
-            canvas.height = Math.round(height * ratio)
-            context.setTransform(ratio, 0, 0, ratio, 0, 0)
+            if (!width || !height) return
+            const unit = Math.max(height / 2, width / WIDTH_IN_UNITS)
+            camera.aspect = width / height
+            camera.fov = Math.atan(height / 2 / unit / CAMERA_DISTANCE) * 360 / Math.PI
+            camera.updateProjectionMatrix()
+            // Phones have dense screens and small GPUs, so they draw fewer pixels.
+            renderer.setPixelRatio(Math.min(width < 768 ? 1.5 : 2, window.devicePixelRatio))
+            renderer.setSize(width, height, false)
+            glow.material.uniforms.pixels.value = renderer.getPixelRatio() * unit * CAMERA_DISTANCE
             draw()
         },
-        setRunning(isRunning) {
-            if (isRunning && !frame) {
-                last = 0
-                frame = requestAnimationFrame(tick)
-            } else if (!isRunning && frame) {
-                cancelAnimationFrame(frame)
-                frame = 0
-            }
-        },
-        // From -1 to 1 across the backdrop. The scene leans away from the pointer.
-        lean(x, y) {
-            pointer.targetX = x
-            pointer.targetY = y
+        setRunning,
+        // From -1 to 1 across the backdrop, plus the position in pixels.
+        lean(x, y, over) {
+            Object.assign(pointer, { targetX: x, targetY: y, over })
         },
         startNear(x, y) {
-            const distances = nodes.map(place).map((point) => Math.hypot(point.x - x, point.y - y))
-            startRoute(distances.indexOf(Math.min(...distances)))
+            const distances = screen.map((point) => Math.hypot(point.x - x, point.y - y))
+            startSearch(distances.indexOf(Math.min(...distances)))
+        },
+        dispose() {
+            setRunning(false)
+            canvas.removeEventListener("webglcontextlost", onLost)
+            ;[spheres, tubes, glow].forEach((object) => {
+                object.geometry.dispose()
+                object.material.dispose()
+            })
+            spheres.dispose()
+            tubes.dispose()
+            renderer.dispose()
+            renderer.forceContextLoss()
         },
     }
 }

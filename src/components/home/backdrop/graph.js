@@ -1,139 +1,151 @@
-// The hero's floating graph and floor grid. Every position is a fraction of the backdrop's
-// width and height, so the still and the canvas agree at any size.
+// The hero's 3D graph. One unit is half the backdrop's height at z = 0. Positive z is
+// nearer. The still and the live scene share this geometry, camera and starting point.
 
 // Matches the breakpoints where .home-hero-grid has two columns.
 export const WIDE_QUERY = "(min-width: 768px), (min-width: 560px) and (max-height: 500px)"
 
-export const GRID_COLOR = "#7944AA"
-export const NODE_COLOR = "#BB86FC"
-export const ROUTE_COLOR = "#50FA7B"
+export const CAMERA_DISTANCE = 3.4
+// Very wide windows scale by width instead, so the graph still reaches both sides.
+export const WIDTH_IN_UNITS = 4.2
 
-// Vertices are [x, y, depth]. A depth of 1 is nearest to the visitor.
-const compose = ({ aspect, vertices, edges, ...rest }) => {
-    const nodes = vertices.map(([x, y, depth]) => ({ x, y, depth }))
-    const links = edges.map(([a, b]) => ({
-        a,
-        b,
-        depth: (nodes[a].depth + nodes[b].depth) / 2,
-        // Measured at rest and at a fixed aspect, so drift and resizing never change a route.
-        length: Math.hypot((nodes[a].x - nodes[b].x) * aspect, nodes[a].y - nodes[b].y),
-    }))
-    const neighbors = nodes.map(() => [])
-    links.forEach(({ a, b, length }) => {
-        neighbors[a].push([b, length])
-        neighbors[b].push([a, length])
+// Waiting, on the current path, and finished.
+export const COLORS = {
+    node: { idle: "#A878EE", open: "#50FA7B", done: "#3FA98A" },
+    edge: { idle: "#6B3F9C", open: "#50FA7B", done: "#2F7D6B" },
+}
+
+// Always gives the same numbers for the same seed, so every visit gets the same graph.
+const createRandom = (seed) => {
+    let state = seed
+    return () => {
+        state = (state + 0x6D2B79F5) | 0
+        let value = Math.imul(state ^ (state >>> 15), 1 | state)
+        value = (value + Math.imul(value ^ (value >>> 7), 61 | value)) ^ value
+        return ((value ^ (value >>> 14)) >>> 0) / 4294967296
+    }
+}
+
+const distance = (a, b) => Math.hypot(a.x - b.x, a.y - b.y, a.z - b.z)
+
+const CANDIDATES = 14
+
+const createGraph = ({ count, size, radius, seed, start }) => {
+    const random = createRandom(seed)
+    const nodes = []
+
+    // Keep the candidate farthest from its neighbors, for an even but irregular spread.
+    while (nodes.length < count) {
+        const candidates = Array.from({ length: CANDIDATES }, () => ({
+            x: (random() * 2 - 1) * size.x,
+            y: (random() * 2 - 1) * size.y,
+            z: (random() * 2 - 1) * size.z,
+        }))
+        const room = candidates.map((point) => Math.min(...nodes.map((node) => distance(node, point))))
+        nodes.push(candidates[room.indexOf(Math.max(...room))])
+    }
+    nodes.forEach((node) => {
+        node.radius = radius * (1 + random())
     })
-    return { nodes, links, neighbors, ...rest }
-}
 
-// Two columns: the graph crosses above the copy and passes behind the room.
-export const wide = compose({
-    aspect: 1.8,
-    vertices: [
-        [0.016, 0.3, 0.7], [0.09, 0.15, 0.4], [0.012, 0.5, 0.9], [0.19, 0.185, 0.6],
-        [0.3, 0.13, 0.35], [0.385, 0.205, 0.75], [0.46, 0.115, 0.5], [0.478, 0.33, 1],
-        [0.455, 0.49, 0.55], [0.56, 0.18, 0.7], [0.63, 0.125, 0.3], [0.715, 0.2, 0.6],
-        [0.79, 0.13, 0.8], [0.865, 0.245, 0.5], [0.905, 0.42, 0.9], [0.95, 0.16, 0.35],
-        [0.978, 0.33, 0.65], [0.54, 0.43, 0.4], [0.8, 0.4, 0.4],
-    ],
-    edges: [
-        [0, 1], [0, 2], [0, 3], [1, 3], [2, 3], [3, 4], [3, 5], [4, 5], [4, 6], [5, 6], [5, 7],
-        [6, 7], [6, 9], [7, 8], [7, 9], [7, 17], [8, 17], [9, 10], [9, 11], [10, 12], [11, 12],
-        [11, 13], [11, 18], [12, 13], [12, 15], [13, 14], [13, 15], [13, 16], [14, 16], [14, 18],
-        [15, 16], [17, 18],
-    ],
-    route: [3, 14],
-    floor: { horizon: 0.56, center: 0.66, columnWidth: 0.12, start: -4 },
-})
-
-// One column: the graph hangs between the copy and the room, then down both sides of it.
-export const tall = compose({
-    aspect: 0.65,
-    vertices: [
-        [0.05, 0.37, 0.8], [0.24, 0.31, 0.5], [0.47, 0.345, 0.9], [0.71, 0.3, 0.6],
-        [0.94, 0.35, 0.8], [0.14, 0.43, 0.5], [0.82, 0.385, 0.4], [0.965, 0.2, 0.5],
-        [0.035, 0.54, 0.6], [0.97, 0.55, 0.7], [0.97, 0.07, 0.3],
-    ],
-    edges: [
-        [0, 1], [0, 5], [0, 8], [1, 2], [1, 5], [2, 3], [2, 5], [2, 6], [3, 4], [3, 6], [3, 7],
-        [4, 6], [4, 7], [4, 9], [5, 8], [6, 9], [7, 10],
-    ],
-    route: [8, 4],
-    floor: { horizon: 0.74, center: 0.5, columnWidth: 0.26, start: -2 },
-})
-
-// Dijkstra's algorithm. Returns the vertices from start to end, or an empty list.
-export const shortestPath = (neighbors, start, end) => {
-    const distances = neighbors.map(() => Infinity)
-    const previous = neighbors.map(() => null)
-    const open = new Set(neighbors.keys())
-    distances[start] = 0
-
-    while (open.size) {
-        let current = null
-        open.forEach((id) => {
-            if (current === null || distances[id] < distances[current]) current = id
-        })
-        if (current === end || distances[current] === Infinity) break
-        open.delete(current)
-
-        neighbors[current].forEach(([id, length]) => {
-            const distance = distances[current] + length
-            if (distance < distances[id]) {
-                distances[id] = distance
-                previous[id] = current
-            }
-        })
+    const edges = []
+    const neighbors = nodes.map(() => [])
+    const connect = (a, b) => {
+        if (neighbors[a].some(({ id }) => id === b)) return
+        neighbors[a].push({ id: b, edge: edges.length })
+        neighbors[b].push({ id: a, edge: edges.length })
+        edges.push({ a, b })
     }
 
-    if (distances[end] === Infinity) return []
-    const path = [end]
-    while (path[0] !== start) path.unshift(previous[path[0]])
-    return path
-}
+    // Each vertex joins its two nearest.
+    nodes.forEach((node, index) => {
+        const nearest = [...nodes.keys()]
+            .filter((id) => id !== index)
+            .sort((a, b) => distance(node, nodes[a]) - distance(node, nodes[b]))
+        nearest.slice(0, 2).forEach((id) => connect(index, id))
+    })
 
-const ROWS = 22
-const ROW_DEPTH = 0.24
-const COLUMNS = 26
+    // Then the closest pair joins any part that is still separate, so a search reaches everything.
+    for (;;) {
+        const reached = new Set([0])
+        reached.forEach((id) => neighbors[id].forEach((next) => reached.add(next.id)))
+        if (reached.size === count) break
 
-// Where a grid column and row cross on the floor. Row 0 is the bottom edge.
-export const floorPoint = ({ horizon, center, columnWidth }, column, row) => {
-    const distance = 1 + row * ROW_DEPTH
-    return {
-        x: center + column * columnWidth / distance,
-        y: horizon + (1 - horizon) / distance,
+        let best = null
+        nodes.forEach((node, a) => nodes.forEach((other, b) => {
+            if (!reached.has(a) || reached.has(b)) return
+            const length = distance(node, other)
+            if (!best || length < best.length) best = { a, b, length }
+        }))
+        connect(best.a, best.b)
     }
+
+    // The first search starts at the vertex nearest the text.
+    const reach = nodes.map((node) => distance(node, start))
+    const root = reach.indexOf(Math.min(...reach))
+
+    return { nodes, edges, neighbors, radius, root }
 }
 
-// Rows fade before they get close enough together to shimmer.
-export const floorRows = (floor) => Array.from({ length: ROWS }, (_, row) => ({
-    y: floorPoint(floor, 0, row).y,
-    opacity: 0.85 * (1 - row / ROWS) ** 1.5,
-}))
+export const wide = createGraph({ count: 130, size: { x: 2.5, y: 1.1, z: 1 }, radius: 0.0075, seed: 31, start: { x: -1, y: 0.5, z: 0.4 } })
+export const tall = createGraph({ count: 56, size: { x: 0.6, y: 1.1, z: 0.7 }, radius: 0.0055, seed: 31, start: { x: 0, y: 0.1, z: 0.2 } })
 
-export const floorColumns = (floor) => Array.from({ length: COLUMNS * 2 + 1 }, (_, index) => ({
-    from: floorPoint(floor, index - COLUMNS, ROWS),
-    to: floorPoint(floor, index - COLUMNS, 0),
-}))
+// Depth-first search as the moves a visitor sees: along an edge to a new vertex, then back
+// along it once everything beyond has been visited.
+export const depthFirstWalk = (neighbors, root) => {
+    const visited = new Set([root])
+    const stack = [{ id: root, next: 0 }]
+    const moves = []
 
-// The [column, row] crossings the floor signal visits, from the front edge to the room.
-export const floorSignalPath = ({ start }) => {
-    const path = [[start, 0]]
-    let column = start
-    for (let row = 1; row <= 5; row += 1) {
-        path.push([column, row])
-        if (column < 0) {
-            column += 1
-            path.push([column, row])
+    while (stack.length) {
+        const current = stack.at(-1)
+        const link = neighbors[current.id][current.next]
+        current.next += 1
+
+        if (!link) {
+            stack.pop()
+            const parent = stack.at(-1)
+            if (parent) moves.push({ parent: parent.id, child: current.id, edge: current.edge, isReturn: true })
+        } else if (!visited.has(link.id)) {
+            visited.add(link.id)
+            moves.push({ parent: current.id, child: link.id, edge: link.edge, isReturn: false })
+            stack.push({ id: link.id, edge: link.edge, next: 0 })
         }
     }
-    return path
+    return moves
 }
 
-// The crossing that the first frame shows.
-export const FLOOR_SIGNAL_START = 3
+// What each vertex and edge looks like after some of the moves.
+export const walkState = ({ nodes, edges }, root, moves) => {
+    const nodeStates = nodes.map(() => "idle")
+    const edgeStates = edges.map(() => "idle")
+    nodeStates[root] = "open"
+    moves.forEach(({ child, edge, isReturn }) => {
+        nodeStates[child] = isReturn ? "done" : "open"
+        edgeStates[edge] = isReturn ? "done" : "open"
+    })
+    return { nodeStates, edgeStates }
+}
 
-// Radius in CSS pixels.
-export const nodeRadius = (depth) => 1.5 + depth * 2.5
-export const nodeOpacity = (depth) => 0.35 + depth * 0.5
-export const linkOpacity = (depth) => 0.4 + depth * 0.35
+// The first frame joins the search once the path is long enough to follow.
+const FIRST_PATH_LENGTH = 14
+
+export const firstMove = (moves) => {
+    let length = 1
+    const index = moves.findIndex(({ isReturn }) => {
+        length += isReturn ? -1 : 1
+        return length === FIRST_PATH_LENGTH
+    })
+    return index + 1
+}
+
+// Where a point lands with the camera at rest. y grows downward.
+export const project = ({ x, y, z }) => {
+    const scale = CAMERA_DISTANCE / (CAMERA_DISTANCE - z)
+    return { x: x * scale, y: -y * scale, scale }
+}
+
+// How much of a color survives the distance fog.
+export const FOG = { near: CAMERA_DISTANCE - 0.7, far: CAMERA_DISTANCE + 1.9 }
+export const clarity = (z) => Math.min(1, Math.max(0, (FOG.far - (CAMERA_DISTANCE - z)) / (FOG.far - FOG.near)))
+
+export const EDGE_RADIUS = { idle: 0.0014, open: 0.0028, done: 0.0018 }

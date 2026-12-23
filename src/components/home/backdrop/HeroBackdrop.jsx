@@ -1,9 +1,10 @@
 "use client"
 import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import clsx from "clsx"
+import { hasWebGL } from "@/components/hasWebGL"
 import { useOffice } from "@/components/office/OfficeProvider"
+import { whenIdle } from "@/components/whenIdle"
 import { WIDE_QUERY, tall, wide } from "./graph"
-import { createRenderer } from "./renderer"
 
 const subscribeToLayout = (callback) => {
     const query = window.matchMedia(WIDE_QUERY)
@@ -35,11 +36,11 @@ const isEmptySpace = (event) => {
     return !stage || !isOnRoom(stage, event)
 }
 
-// The live graph and grid. children is the still, which shows until the canvas has drawn.
+// The live 3D graph. children is the still, which shows until the scene has drawn.
 const HeroBackdrop = ({children}) => {
     const { canAnimate, isExpanded, setIsBackdropFailed } = useOffice()
     const isWide = useSyncExternalStore(subscribeToLayout, () => window.matchMedia(WIDE_QUERY).matches, () => null)
-    const canvasRef = useRef(null)
+    const hostRef = useRef(null)
     const [isStarted, setIsStarted] = useState(false)
     const [renderer, setRenderer] = useState(null)
 
@@ -49,32 +50,58 @@ const HeroBackdrop = ({children}) => {
     useEffect(() => {
         if (!isStarted || isWide === null) return
 
-        const canvas = canvasRef.current
+        // Each scene gets a new canvas because a released WebGL context cannot be reused.
+        const canvas = document.createElement("canvas")
+        const host = hostRef.current
+        let isCancelled = false
         let created = null
-        try {
-            created = createRenderer(canvas, isWide ? wide : tall)
-            created.resize()
-        } catch (error) {
-            console.warn("The homepage backdrop is showing its still image.", error)
-            setIsBackdropFailed(true)
-            return
-        }
-        setRenderer(created)
-        const resizeObserver = new ResizeObserver(() => created.resize())
-        resizeObserver.observe(canvas)
+        const resizeObserver = new ResizeObserver(() => created?.resize())
 
-        return () => {
+        const stop = () => {
             resizeObserver.disconnect()
-            created.setRunning(false)
+            created?.dispose()
+            created = null
+            canvas.remove()
             setRenderer(null)
+        }
+        const fail = (reason) => {
+            console.warn("The homepage backdrop is showing its still image.", reason)
+            stop()
+            setIsBackdropFailed(true)
+        }
+
+        const load = async () => {
+            try {
+                if (!hasWebGL(["webgl2"])) throw new Error("WebGL 2 is unavailable")
+                const { createRenderer } = await import("./renderer")
+                if (isCancelled) return
+
+                host.append(canvas)
+                created = createRenderer(canvas, isWide ? wide : tall, {
+                    background: getComputedStyle(document.body).backgroundColor,
+                    onLost: () => fail("The WebGL context was lost"),
+                })
+                created.resize()
+                resizeObserver.observe(host)
+                setRenderer(created)
+            } catch (error) {
+                if (!isCancelled) fail(error)
+            }
+        }
+
+        const cancelIdle = whenIdle(load)
+        return () => {
+            isCancelled = true
+            cancelIdle()
+            stop()
         }
     }, [isStarted, isWide, setIsBackdropFailed])
 
     useEffect(() => {
         if (!renderer || !canAnimate || isExpanded) return
 
-        const canvas = canvasRef.current
-        const hero = canvas.closest(".home-hero")
+        const host = hostRef.current
+        const hero = host.closest(".home-hero")
         let isVisible = false
 
         const updateLoop = () => renderer.setRunning(isVisible && !document.hidden)
@@ -84,17 +111,19 @@ const HeroBackdrop = ({children}) => {
         })
         const handleMove = (event) => {
             if (event.pointerType !== "mouse") return
-            const box = canvas.getBoundingClientRect()
-            renderer.lean((event.clientX - box.left) / box.width * 2 - 1, (event.clientY - box.top) / box.height * 2 - 1)
+            const box = host.getBoundingClientRect()
+            const x = event.clientX - box.left
+            const y = event.clientY - box.top
+            renderer.lean(x / box.width * 2 - 1, y / box.height * 2 - 1, { x, y })
         }
-        const handleLeave = () => renderer.lean(0, 0)
+        const handleLeave = () => renderer.lean(0, 0, null)
         const handleClick = (event) => {
             if (!isEmptySpace(event)) return
-            const box = canvas.getBoundingClientRect()
+            const box = host.getBoundingClientRect()
             renderer.startNear(event.clientX - box.left, event.clientY - box.top)
         }
 
-        intersectionObserver.observe(canvas)
+        intersectionObserver.observe(host)
         document.addEventListener("visibilitychange", updateLoop)
         hero.addEventListener("pointermove", handleMove, { passive: true })
         hero.addEventListener("pointerleave", handleLeave)
@@ -112,8 +141,8 @@ const HeroBackdrop = ({children}) => {
 
     return (
         <div aria-hidden="true" className="home-backdrop">
-            <div className={clsx(renderer && "invisible")}>{children}</div>
-            <canvas ref={canvasRef} className={clsx("absolute inset-0 w-full h-full", !renderer && "invisible")} />
+            <div className={clsx("home-backdrop-layer", renderer && "opacity-0")}>{children}</div>
+            <div ref={hostRef} className={clsx("home-backdrop-layer", !renderer && "opacity-0")} />
         </div>
     )
 }

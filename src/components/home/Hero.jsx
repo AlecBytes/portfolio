@@ -8,8 +8,8 @@ const Hero = () => {
     return (
         <section aria-labelledby="home-title" className="home-hero">
             <HeroBackdrop>
-                <BackdropStill id="backdrop-wide" scene={wide} className="home-backdrop-wide" />
-                <BackdropStill id="backdrop-tall" scene={tall} className="home-backdrop-tall" />
+                <BackdropStill graph={wide} className="home-backdrop-wide" />
+                <BackdropStill graph={tall} className="home-backdrop-tall" />
             </HeroBackdrop>
 
             <div className="home-hero-grid home-container">

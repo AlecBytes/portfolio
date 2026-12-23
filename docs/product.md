@@ -1,6 +1,6 @@
 # What the portfolio does
 
-Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. Home pairs the interactive home office with a purple-and-green graph and grid. The other pages keep the graduation wizard, fireflies, forest backgrounds, yellow accents and glass panels. Visitors should be able to read the content and follow links even if no 3D scene loads.
+Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. Home pairs the interactive home office with a purple-and-green 3D graph. The other pages keep the graduation wizard, fireflies, forest backgrounds, yellow accents and glass panels. Visitors should be able to read the content and follow links even if no 3D scene loads.
 
 | Local route | Visitor task |
 | --- | --- |

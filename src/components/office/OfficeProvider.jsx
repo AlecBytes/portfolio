@@ -1,6 +1,7 @@
 "use client"
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
+import { whenIdle } from "@/components/whenIdle"
 
 const OfficeContext = createContext(null)
 
@@ -20,29 +21,6 @@ const useReducedMotionPreference = () => useSyncExternalStore(
     () => window.matchMedia(REDUCED_MOTION).matches,
     () => null
 )
-
-// Runs after the page and its poster have loaded. Safari may lack requestIdleCallback.
-const whenIdle = (callback) => {
-    let cancelIdle = () => {}
-
-    const schedule = () => {
-        if (window.requestIdleCallback) {
-            const id = window.requestIdleCallback(callback, { timeout: 2000 })
-            cancelIdle = () => window.cancelIdleCallback(id)
-        } else {
-            const id = setTimeout(callback, 200)
-            cancelIdle = () => clearTimeout(id)
-        }
-    }
-
-    if (document.readyState === "complete") schedule()
-    else window.addEventListener("load", schedule, { once: true })
-
-    return () => {
-        window.removeEventListener("load", schedule)
-        cancelIdle()
-    }
-}
 
 // Shares one office between the homepage hero, the overlay and /office. The newest
 // interactive stage gets the canvas. When it goes away, the canvas returns to the hero.
