@@ -8,6 +8,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | --- | --- |
 | Furniture, characters, camera and gestures | `scene/room.js` |
 | Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
+| Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
 | Monitor code, coding agent or rain | `scene/algorithms.js`, `scene/agent.js`, `scene/weather.js` |
 | Frame loop, visibility and cleanup | `scene/engine.js` |
