@@ -8,6 +8,7 @@ import {buildTortoise} from './tortoise.js'
 import {buildController} from './controller.js'
 import {buildPopMouse} from './mouse.js'
 import {buildMasterMouse} from './masterMouse.js'
+import {buildLighting} from './lighting.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -22,11 +23,9 @@ function obj(p,g,c,x,y,z,w=1,h=1,d=1){let a=add(p,new T.Mesh(g,material(c)),x,y,
 const box=(p,c,x,y,z,w,h,d)=>obj(p,cube,c,x,y,z,w,h,d),ball=(p,c,x,y,z,w,h,d)=>obj(p,orb,c,x,y,z,w,h,d),cyl=(p,c,x,y,z,r,h,r2=r)=>obj(p,new T.CylinderGeometry(r,r2,h,16),c,x,y,z)
 function rod(p,c,a,b,r){let v=new T.Vector3(...a),u=new T.Vector3(...b),mid=v.clone().lerp(u,.5),o=cyl(p,c,...mid,r,v.distanceTo(u));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),u.sub(v).normalize());return o}
 function texture(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d'),new T.MeshBasicMaterial({map:tex})]}
+// Drawings and photos that the room lights, unlike screens and signs, which glow.
+const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
 const dark='#241f32',black='#151524',silver='#9792a7',wood='#97513c',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',skin='#dc9166',hair='#291d2a',red='#b12736'
-scene.add(new T.HemisphereLight(0xffe3ff,0x95618c,1.55))
-const sun=add(scene,new T.DirectionalLight(0xffdbb0,2.05),-3,7,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);Object.assign(sun.shadow.camera,{left:-5,right:5,top:5,bottom:-5});sun.shadow.normalBias=.012
-function light(x,y,z,c,n,d){return add(scene,new T.PointLight(c,n,d),x,y,z)}
-light(-1,2.5,-1.1,0xff9950,5,4);light(1.8,2,-.9,0xd46bff,2,3);light(2.5,2.4,.85,0x738bff,4,4)
 box(scene,brown,0,-.13,0,6.2,.24,4.7)
 for(let i=0;i<20;i++)box(scene,['#ae6245','#a45841','#ba7050'][i%3],0,0,i*.232-2.2,6.16,.046,.226)
 box(scene,wall,0,1.89,-2.31,6.2,3.8,.13)
@@ -116,7 +115,6 @@ for(let i=0;i<15;i++){
 }
 const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';sign.fillStyle='#bbffb8';sign.fillText('</>',46,105);sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
 box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49),ink,-.77,3,-2.04)
-light(-1,3,-1.94,0xd654ff,1,1.6)
 box(scene,wood,-1.41,3.51,-2,1.32,.07,.45)
 for(let i=0;i<2;i++)box(scene,[purple,'#78a57a'][i],-1.52,3.59+i*.11,-1.98,.67,.1,.3)
 // Three floating walnut shelves beside the sign.
@@ -143,7 +141,7 @@ const [badge,numberMat]=texture(128,128)
 badge.fillStyle='#fff6dc';badge.fillRect(0,0,128,128)
 badge.fillStyle='#100d19';badge.font='bold 105px sans-serif';badge.textAlign='center';badge.fillText('8',64,101)
 obj(billiard,new T.SphereGeometry(.151,32,12,0,2*pi,0,.58),cream,0,0,0).rotation.x=pi/2
-obj(billiard,new T.CircleGeometry(.08,36),numberMat,0,0,.152)
+obj(billiard,new T.CircleGeometry(.08,36),printed(numberMat.map),0,0,.152)
 ball(billiard,'!#dfcde6',-.072,.092,.095,.021,.012,.01)
 const cooper=target(8,shelves,0,2.446,.025)
 cooper.rotation.set(-.09,-.44,0,'YXZ')
@@ -153,9 +151,8 @@ box(cooper,cream,0,0,.032,.546,.616,.006)
 const dogPhoto=loader.load('/office/cooper.webp')
 dogPhoto.colorSpace=T.SRGBColorSpace
 dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
-obj(cooper,new T.PlaneGeometry(.5,.57),new T.MeshBasicMaterial({map:dogPhoto}),0,0,.037)
-light(-2.82,3.71,-1.48,0xffd4ad,.74,1.85)
-rod(scene,dark,[.42,3.21,-2.25],[.42,3.56,-1.56],.035);cyl(scene,dark,.42,3.43,-1.56,.09,.22,.28);cyl(scene,'!#ffe599',.42,3.315,-1.56,.25,.02);light(.42,3.15,-1.56,0xffad60,3,2)
+obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)),0,0,.037)
+rod(scene,dark,[.42,3.21,-2.25],[.42,3.56,-1.56],.035);cyl(scene,dark,.42,3.43,-1.56,.09,.22,.28);cyl(scene,'!#ffe599',.42,3.315,-1.56,.25,.02)
 // The computer stands under the desk between the drawers and the chair.
 const pc=target(4,scene,-1.62,.455,-.6)
 pc.scale.set(.72,.72,.5)
@@ -278,7 +275,7 @@ face.fillStyle='#101116';face.font='bold 22px sans-serif';face.fillText('6',90,8
 for(const [angle,length,width] of [[-1.02,73,10],[.9,102,7],[-1.82,110,2]]){
  face.save();face.rotate(angle);face.fillStyle='#f8f7ec';face.fillRect(-width/2,-length,width,length+14);face.restore()
 }
-obj(dial,new T.CircleGeometry(.099,48),faceMat,0,0,.019)
+obj(dial,new T.CircleGeometry(.099,48),printed(faceMat.map),0,0,.019)
 let game=target(1,scene,-.41,1.32,-1.22);game.rotation.x=-.22
 box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
 for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
@@ -317,7 +314,7 @@ buildController(pad,{obj,box,ball,cyl,group,texture})
  foam.beginPath();foam.moveTo(-13,-103);foam.quadraticCurveTo(-21,80,0,212)
  foam.quadraticCurveTo(19,75,13,-103);foam.fill()
  coffee.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
- obj(latte,new T.CircleGeometry(.147,48),coffee,0,.241,0).rotation.x=-pi/2
+ obj(latte,new T.CircleGeometry(.147,48),printed(coffee.map),0,.241,0).rotation.x=-pi/2
 }
 // Seated figure facing the keyboard
 const man=group(scene,-.61,0,.32)
@@ -570,8 +567,7 @@ box(photo,gold,0,0,.059,1.24,.98,.025)
 box(photo,cream,0,0,.076,1.19,.93,.012)
 const print=loader.load('/office/family-portrait.webp')
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-obj(photo,new T.PlaneGeometry(1.075,.81),new T.MeshBasicMaterial({map:print}),0,0,.087)
-light(2.34,3.33,-1.56,0xffbd84,.68,1.6)
+obj(photo,new T.PlaneGeometry(1.075,.81),printed(print),0,0,.087)
 // Soft contact shadows and woven rug
 const [shade,shadeMat]=texture(128,128),falloff=shade.createRadialGradient(64,64,0,64,64,64)
 falloff.addColorStop(0,'rgba(22,9,27,.72)');falloff.addColorStop(1,'rgba(26,9,22,0)')
@@ -580,7 +576,7 @@ function shadow(parent,x,y,z,w,d){let o=obj(parent,new T.PlaneGeometry(w,d),shad
 const [weave,rug]=texture(768,512)
 for(let [n,c] of [[0,'#392941'],[8,'#b98688'],[16,'#4a3148'],[34,'#855575'],[40,'#352639']]){weave.fillStyle=c;weave.fillRect(n,n,768-2*n,512-2*n)}
 for(let i=0;i<12;i++)for(let j=0;j<8;j++){let x=54+i*60,y=46+j*60;if(x>713||y>466)continue;weave.fillStyle=(i+j)%2?'#483149':'#412d44';weave.beginPath();weave.moveTo(x-16,y);weave.lineTo(x,y-11);weave.lineTo(x+16,y);weave.lineTo(x,y+11);weave.fill()}
-obj(scene,new T.PlaneGeometry(3.55,2.36),rug,-.63,.029,.7).rotation.x=-pi/2
+obj(scene,new T.PlaneGeometry(3.55,2.36),printed(rug.map,new T.Color(1.5,1.5,1.5)),-.63,.029,.7).rotation.x=-pi/2
 shadow(chair,-.01,.034,.24,2.12,1.61)
 shadow(scene,-.66,.037,-.33,4.6,1.13)
 for(let i of [-2.53,1.48])shadow(scene,i,.035,-.99,1.86,2.63)
@@ -590,7 +586,7 @@ let golfBall,ballShade,club,clubShade
 {
  const mat=group(scene,2.39,.024,.42)
  mat.rotation.y=pi // Cups at the desk, ball at the open edge.
- const turf='#338e53',edge='#125337',line='!#e4f1ce'
+ const turf='#338e53',edge='#125337',line='#e4f1ce'
  const lane=.35, rise=.19, run=.72, slope=Math.atan2(rise,run)
  const length=Math.hypot(run,rise)
  box(mat,edge,0,.013,.21,.7,.026,3.92)
@@ -984,10 +980,10 @@ function dispose(){
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick'])canvas['on'+type]=null
  const resources=new Set()
  scene.traverse(o=>{
-  if(o.isLight)resources.add(o)
+  if(o.isLight){resources.add(o);if(o.map)resources.add(o.map)}
   if(!o.isMesh)return
   resources.add(o.geometry)
-  for(const m of [o.material].flat()){resources.add(m);if(m.map)resources.add(m.map)}
+  for(const m of [o.material].flat()){resources.add(m);if(m.map)resources.add(m.map);if(m.envMap)resources.add(m.envMap)}
  })
  for(const resource of resources)resource.dispose()
  renderer.dispose();renderer.forceContextLoss();canvas.remove()
@@ -1048,6 +1044,7 @@ function render(t,agentTime,delta,motionOn,music){
  updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }
+buildLighting(scene,renderer,{texture})
 return {
  canvas,attach,render,activate,resetView,setMuted,dispose,
  compile:()=>renderer.compileAsync(scene,cam),
