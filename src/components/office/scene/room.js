@@ -5,6 +5,7 @@ import {buildLesPaul} from './guitar.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
+import {buildController} from './controller.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -284,8 +285,9 @@ let game=target(1,scene,-.41,1.32,-1.22);game.rotation.x=-.22
 box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
 for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
 for(let x of [.044,.094])ball(game,red,x,x-.15,.053,.021,.021,.016)
-let pad=target(3,scene,.16,1.29,-1.22);ball(pad,purple,0,0,0,.29,.13,.109)
-for(let j of [-1,1]){ball(pad,purple,.2*j,-.04,0,.105,.17,.097).rotation.z=j*.34;ball(pad,black,.14*j,.017,.094,.057,.057,.032)}
+// Turned slightly toward the opening view.
+const pad=target(3,scene,.16,1.1425,-1.14);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
+buildController(pad,{obj,box,ball,cyl,group,texture})
 // Latte on a walnut coaster at the near left corner.
 {
  const latte=group(scene,-2.67,1.125,-.55)
