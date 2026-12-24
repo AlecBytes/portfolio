@@ -6,6 +6,7 @@ import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildController} from './controller.js'
+import {buildPopMouse} from './mouse.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -196,13 +197,10 @@ for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
 const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 box(scene,black,-.62,1.16,-.57,1.12,.05,.41)
 for(let i=0;i<14;i++)for(let j=0;j<5;j++)box(scene,i*j&&i<13?cream:silver,-1.125+i*.077,1.204,-.72+j*.074,.069,.046,.065)
-function makeMouse(x){
- const base=group(scene,x,1.18,-.56)
- ball(base,black,0,0,0,.106,.07,.153)
- box(base,mint,0,.06,.02,.024,.01,.048)
- return base
-}
-const leftMouse=makeMouse(-1.48),rightMouse=makeMouse(.23)
+const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
+buildPopMouse(leftMouse,{obj,texture})
+ball(rightMouse,black,0,0,0,.106,.07,.153)
+box(rightMouse,mint,0,.06,.02,.024,.01,.048)
 
 // Magnetic charging stand and iPhone share the existing project hit target.
 {
