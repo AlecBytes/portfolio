@@ -42,7 +42,7 @@ function pond(t){
 }
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
 for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.14,.68,1,1.57);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
-// Under-desk hanger and wireless over-ear headphones on the PC side. They hang here while music
+// Under-desk hanger and wireless over-ear headphones on the right. They hang here while music
 // plays, and Alec wears them while it is muted.
 const headset=group(scene,.67,.637,-.445),headsetHook=headset.position.clone()
 headset.rotation.y=-.22
@@ -149,7 +149,9 @@ dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
 obj(cooper,new T.PlaneGeometry(.5,.57),new T.MeshBasicMaterial({map:dogPhoto}),0,0,.037)
 light(-2.82,3.71,-1.48,0xffd4ad,.74,1.85)
 rod(scene,dark,[.42,3.21,-2.25],[.42,3.56,-1.56],.035);cyl(scene,dark,.42,3.43,-1.56,.09,.22,.28);cyl(scene,'!#ffe599',.42,3.315,-1.56,.25,.02);light(.42,3.15,-1.56,0xffad60,3,2)
-let pc=target(4,scene,1.29,1.73,-1.45)
+// The computer stands under the desk between the drawers and the chair.
+const pc=target(4,scene,-1.62,.455,-.6)
+pc.scale.set(.72,.72,.5)
 box(pc,black,0,0,0,.84,1.15,.87)
 for(let h of [-.56,.56])box(pc,cream,0,h,0,.9,.075,.95)
 // The LED bezels stay fixed while the swept blades turn behind the glass.
@@ -174,14 +176,16 @@ const rotors=[-1,0,1].map(row=>{
 })
 for(let x of [-.32,-.23])box(pc,mint,x,.17,.45,.04,.37,.025)
 box(pc,new T.MeshStandardMaterial({transparent:true,opacity:.18,color:'#998acc'}),0,0,.49,.84,1.04,.015)
-const violin=target(11,pc,0,.92,0);violin.rotation.z=-.13
+// Hung by its neck on the wall beside the monitor.
+const violin=target(11,scene,2.12,2.56,-2.16)
 // A slightly larger invisible target makes the thin neck easy to tap.
 const violinHit=box(violin,new T.MeshBasicMaterial({visible:false}),0,.29,0,.45,1.28,.22)
 violinHit.castShadow=violinHit.receiveShadow=false
 box(violin,red,0,.29,0,.105,1.23,.09)
 for(let j of [-1,1]){let pts=[[0,-.28],[j*.21,-.19],[j*.21,0],[j*.105,.1],[j*.17,.28],[0,.38]];for(let i=1;i<pts.length;i++)rod(violin,red,[...pts[i-1],0],[...pts[i],0],.034)}
 for(let j of [-1,0,1])rod(violin,gold,[j*.028,-.19,.06],[j*.018,.86,.06],.007)
-box(violin,black,0,-.29,0,.48,.07,.29)
+box(violin,wood,0,.72,-.065,.2,.27,.04)
+for(const j of [-1,1])rod(violin,dark,[j*.079,.7,-.05],[j*.079,.725,.085],.018)
 box(scene,black,-.62,1.16,-.57,1.12,.05,.41)
 for(let i=0;i<14;i++)for(let j=0;j<5;j++)box(scene,i*j&&i<13?cream:silver,-1.125+i*.077,1.204,-.72+j*.074,.069,.046,.065)
 function makeMouse(x){
