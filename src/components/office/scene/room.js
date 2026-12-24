@@ -2,6 +2,7 @@ import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
 import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
+import {buildBaseball} from './baseball.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
@@ -121,20 +122,8 @@ for(let i=0;i<2;i++)box(scene,[purple,'#78a57a'][i],-1.52,3.59+i*.11,-1.98,.67,.
 // Three floating walnut shelves beside the sign.
 const shelves=group(scene,-2.6,0,-2.02)
 for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
-for(const y of [3.46,2.94])cyl(shelves,brown,0,y+.046,.03,.093,.034)
-const baseball=group(shelves,0,3.67,.03)
-baseball.rotation.set(-.21,-.77,.19,'YXZ')
-obj(baseball,new T.IcosahedronGeometry(.165,3),'#fff7db',0,0,0)
-for(const s of [-1,1]){
- const seam=[]
- for(let i=0;i<48;i++){
-  const a=i*pi/24,x=s*(.061+.027*Math.cos(2*a)),r=Math.sqrt(.165**2-x*x)
-  const v=new T.Vector3(x,r*Math.sin(a),r*Math.cos(a))
-  seam.push(v)
-  if(i%2===0)rod(baseball,red,[x-.016,v.y-.006*v.z/.165,v.z+.006*v.y/.165],[x+.016,v.y+.006*v.z/.165,v.z-.006*v.y/.165],.0048)
- }
- obj(baseball,new T.TubeGeometry(new T.CatmullRomCurve3(seam,true),64,.003,5,true),red,0,0,0)
-}
+buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
+cyl(shelves,brown,0,2.986,.03,.093,.034)
 const billiard=group(shelves,0,3.136,.03)
 billiard.rotation.set(-.28,-.78,0,'YXZ')
 obj(billiard,new T.IcosahedronGeometry(.15,3),new T.MeshStandardMaterial({color:0x100d19,roughness:.18}),0,0,0)
