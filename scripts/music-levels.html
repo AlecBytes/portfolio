@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en">
+<meta charset="utf-8">
+<title>Music levels</title>
+<!--
+    Measures how loud the bass, mids and highs of a track are over time, so the office speakers can
+    move with it. Open this file in a browser, choose the MP3 and save the JSON beside it in
+    public/audio under the same name. Nothing is uploaded.
+-->
+<body style="font: 16px system-ui; margin: 2rem">
+<label>Track: <input type="file" accept="audio/*"></label>
+<p role="status"></p>
+<script>
+const RATE = 30
+const SAMPLE_RATE = 44100
+// Hz. The bass band holds the kick and sub, the highs hold the hats.
+const BANDS = { bass: [30, 130], mid: [300, 2500], high: [5000, 14000] }
+// Seconds for a level to fall by about two thirds. Slow enough to read as a pulse at 30 frames a second.
+const FALL = { bass: 0.11, mid: 0.16, high: 0.08 }
+
+const filterBand = async (track, [low, high]) => {
+    const context = new OfflineAudioContext(1, track.length, SAMPLE_RATE)
+    const source = new AudioBufferSourceNode(context, { buffer: track })
+    const from = new BiquadFilterNode(context, { type: "highpass", frequency: low })
+    const to = new BiquadFilterNode(context, { type: "lowpass", frequency: high })
+    source.connect(from).connect(to).connect(context.destination)
+    source.start()
+    return (await context.startRendering()).getChannelData(0)
+}
+
+const measure = (samples, fall) => {
+    const step = SAMPLE_RATE / RATE
+    const levels = []
+    for (let i = 0; i * step < samples.length; i++) {
+        // Centred on the frame, and wide enough to hold a cycle of the lowest bass.
+        const start = Math.max(0, Math.round((i - 0.5) * step))
+        const end = Math.min(samples.length, Math.round((i + 0.5) * step))
+        let sum = 0
+        for (let k = start; k < end; k++) sum += samples[k] ** 2
+        levels.push(Math.sqrt(sum / Math.max(1, end - start)))
+    }
+    // The loudest moments may clip, so one stray peak does not flatten the rest.
+    const top = levels.toSorted((a, b) => a - b)[Math.floor(levels.length * 0.98)] || 1
+    const decay = Math.exp(-1 / RATE / fall)
+    let held = 0
+    // Raising quiet levels keeps soft passages visible.
+    return levels.map((level) => (held = Math.max(Math.min(1, level / top), held * decay)) ** 0.6)
+}
+
+// Pulses when a note or drum starts. Long bass notes hold their level, so the cones need this to
+// move in time. Each pulse is sized against its neighbours, so a quiet intro still has a beat.
+const findBeats = (bands) => {
+    const rises = bands[0].map(() => 0)
+    for (const levels of bands) {
+        let average = levels[0]
+        levels.forEach((level, i) => {
+            rises[i] = Math.max(rises[i], level - average)
+            average += (level - average) * 0.12
+        })
+    }
+    const reach = 3 * RATE
+    const decay = Math.exp(-1 / RATE / 0.13)
+    let held = 0
+    return rises.map((rise, i) => {
+        const loudest = Math.max(0.12, ...rises.slice(Math.max(0, i - reach), i + reach))
+        return (held = Math.max(rise / loudest, held * decay))
+    })
+}
+
+const encode = (levels) => btoa(String.fromCharCode(...levels.map((level) => Math.round(level * 255))))
+
+const analyze = async (file) => {
+    const decoder = new OfflineAudioContext(1, 1, SAMPLE_RATE)
+    const track = await decoder.decodeAudioData(file)
+    const result = { rate: RATE, seconds: Number(track.duration.toFixed(2)) }
+    const levels = {}
+    for (const [name, band] of Object.entries(BANDS)) {
+        levels[name] = measure(await filterBand(track, band), FALL[name])
+        result[name] = encode(levels[name])
+    }
+    result.beat = encode(findBeats([levels.bass, levels.mid]))
+    return result
+}
+
+document.querySelector("input").onchange = async ({ target }) => {
+    const [file] = target.files
+    if (!file) return
+    const status = document.querySelector("p")
+    status.textContent = "Measuring…"
+    try {
+        const json = JSON.stringify(await analyze(await file.arrayBuffer()))
+        const link = document.createElement("a")
+        link.href = URL.createObjectURL(new Blob([json], { type: "application/json" }))
+        link.download = file.name.replace(/\.\w+$/, ".json")
+        link.textContent = `Save ${link.download}`
+        status.replaceChildren(link)
+    } catch (error) {
+        status.textContent = `Could not read this track: ${error.message}`
+    }
+}
+</script>
+</body>
+</html>

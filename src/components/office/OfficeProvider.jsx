@@ -2,6 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
+import { getMusicLevels, useIsMuted } from "@/components/Sound"
 import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -63,6 +64,7 @@ const moveRoom = (stage, from) => {
 // interactive stage gets the canvas. When it goes away, the canvas returns to the hero.
 const OfficeProvider = ({children}) => {
     const reduceMotion = useReducedMotionPreference()
+    const isMuted = useIsMuted()
     const [motionChoice, setMotionChoice] = useState(null)
     const [stages, setStages] = useState([])
     const [engine, setEngine] = useState(null)
@@ -98,6 +100,7 @@ const OfficeProvider = ({children}) => {
 
                 const nextEngine = await createEngine({
                     onSelect: setSelection,
+                    getMusicLevels,
                     onLost: () => setStatus("failed"),
                     onRestored: () => setStatus("ready"),
                 })
@@ -129,6 +132,11 @@ const OfficeProvider = ({children}) => {
     useLayoutEffect(() => {
         engine?.setPaused(isPaused)
     }, [engine, isPaused])
+
+    // Alec wears his headphones while the site is silent. The speakers light up when it is not.
+    useLayoutEffect(() => {
+        engine?.setMuted(isMuted)
+    }, [engine, isMuted])
 
     useLayoutEffect(() => {
         engine?.setDialogOpen(selection !== null)

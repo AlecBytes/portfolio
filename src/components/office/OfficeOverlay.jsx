@@ -2,7 +2,7 @@
 import { useLayoutEffect, useRef } from "react"
 import { useRouter } from "next/navigation"
 import { X } from "lucide-react"
-import { holdMusic } from "@/components/Sound"
+import { SoundSlot } from "@/components/Sound"
 import OfficeExperience from "./OfficeExperience"
 import { useOffice } from "./OfficeProvider"
 
@@ -24,14 +24,11 @@ const OfficeOverlay = () => {
         const paddingRight = page.style.paddingRight
         page.style.paddingRight = `${window.innerWidth - page.clientWidth}px`
         page.style.overflow = "hidden"
-        // The sound button is out of reach behind the dialog, so its music waits too.
-        const releaseMusic = holdMusic()
 
         return () => {
             rememberRoom()
             page.style.overflow = overflow
             page.style.paddingRight = paddingRight
-            releaseMusic()
             dialog.close()
             focusExpand()
         }
@@ -62,6 +59,7 @@ const OfficeOverlay = () => {
             onClose={(event) => event.target === event.currentTarget && !event.currentTarget.open && close()}
         >
             <OfficeExperience heading="h2">
+                <SoundSlot className="office-sound" />
                 <button type="button" aria-label="Close the office" onClick={close} className="office-close office-corner custom-bg">
                     <X aria-hidden="true" />
                 </button>
