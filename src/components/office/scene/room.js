@@ -3,6 +3,7 @@ import {drawAgent} from './agent.js'
 import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
+import {buildBilliard} from './billiard.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
@@ -123,16 +124,7 @@ for(let i=0;i<2;i++)box(scene,[purple,'#78a57a'][i],-1.52,3.59+i*.11,-1.98,.67,.
 const shelves=group(scene,-2.6,0,-2.02)
 for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
 buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
-cyl(shelves,brown,0,2.986,.03,.093,.034)
-const billiard=group(shelves,0,3.136,.03)
-billiard.rotation.set(-.28,-.78,0,'YXZ')
-obj(billiard,new T.IcosahedronGeometry(.15,3),new T.MeshStandardMaterial({color:0x100d19,roughness:.18}),0,0,0)
-const [badge,numberMat]=texture(128,128)
-badge.fillStyle='#fff6dc';badge.fillRect(0,0,128,128)
-badge.fillStyle='#100d19';badge.font='bold 105px sans-serif';badge.textAlign='center';badge.fillText('8',64,101)
-obj(billiard,new T.SphereGeometry(.151,32,12,0,2*pi,0,.58),cream,0,0,0).rotation.x=pi/2
-obj(billiard,new T.CircleGeometry(.08,36),printed(numberMat.map),0,0,.152)
-ball(billiard,'!#dfcde6',-.072,.092,.095,.021,.012,.01)
+buildBilliard(shelves,2.9695,{group,obj,cyl,wood:brown,texture})
 const cooper=target(8,shelves,0,2.446,.025)
 cooper.rotation.set(-.09,-.44,0,'YXZ')
 box(cooper,brown,0,0,0,.6,.67,.05)
