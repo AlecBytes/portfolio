@@ -5,6 +5,7 @@ import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
 import {buildBilliard} from './billiard.js'
 import {buildBooks} from './books.js'
+import {buildComputer} from './computer.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
@@ -52,7 +53,7 @@ function pond(t){
  view.map.needsUpdate=true
 }
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
-for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.14,.68,1,1.57);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
+for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.1275,.68,1,1.595);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
 // Under-desk hanger and wireless over-ear headphones on the right. They hang here while music
 // plays, and Alec wears them while it is muted.
 const headset=group(scene,.67,.637,-.445),headsetHook=headset.position.clone()
@@ -141,32 +142,8 @@ const deskLamp=target(12,scene,.42,3.43,-1.56)
 rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
 const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
 // The computer stands under the desk between the drawers and the chair.
-const pc=target(4,scene,-1.62,.455,-.6)
-pc.scale.set(.72,.72,.5)
-box(pc,black,0,0,0,.84,1.15,.87)
-for(let h of [-.56,.56])box(pc,cream,0,h,0,.9,.075,.95)
-// The LED bezels stay fixed while the swept blades turn behind the glass.
-const bladeShape=new T.Shape()
-bladeShape.moveTo(.031,-.011)
-bladeShape.quadraticCurveTo(.074,-.036,.119,-.009)
-bladeShape.quadraticCurveTo(.12,.019,.106,.045)
-bladeShape.quadraticCurveTo(.067,.008,.031,.013)
-bladeShape.closePath()
-const bladeGeometry=new T.ExtrudeGeometry(bladeShape,{depth:.005,bevelEnabled:false,curveSegments:5})
-const rotors=[-1,0,1].map(row=>{
- const y=row*.34
- obj(pc,new T.TorusGeometry(.14,.016,8,36),violet,.16,y,.457)
- const rotor=group(pc,.16,y,.45)
- for(let k=0;k<7;k++){
-  const blade=obj(rotor,bladeGeometry,k===0?'!#d4bbff':'!#9670da',0,0,0)
-  blade.rotation.z=k*2*pi/7
- }
- cyl(rotor,dark,0,0,.006,.041,.018).rotation.x=pi/2
- cyl(rotor,silver,0,0,.017,.03,.006).rotation.x=pi/2
- return rotor
-})
-for(let x of [-.32,-.23])box(pc,mint,x,.17,.45,.04,.37,.025)
-box(pc,new T.MeshStandardMaterial({transparent:true,opacity:.18,color:'#998acc'}),0,0,.49,.84,1.04,.015)
+const pc=target(4,scene,-1.62,.023,-.36)
+const spinFans=buildComputer(pc,{obj,box,cyl,group,texture})
 // Hung by their necks on the wall beside the monitor.
 const violin=target(11,scene,2.345,2.67,-2.16)
 // A slightly larger invisible target makes the thin neck easy to tap.
@@ -1039,7 +1016,7 @@ function render(t,agentTime,delta,motionOn,music){
   pet.position.x+=(.42-pet.position.x)*aside
   pet.position.z+=(1.92-pet.position.z)*aside
  }
- rotors.forEach((rotor,i)=>rotor.rotation.z=i*.39-t*(4.6+i*.23))
+ spinFans(t)
  animateDog(t)
  drawSteam(t,yaw)
  updateSpeakers(music,!isMuted,delta,motionOn)
