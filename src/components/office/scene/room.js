@@ -3,6 +3,7 @@ import {drawAgent} from './agent.js'
 import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
 import {buildSpeakers} from './speakers.js'
+import {buildViolin} from './violin.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -179,16 +180,14 @@ const rotors=[-1,0,1].map(row=>{
 for(let x of [-.32,-.23])box(pc,mint,x,.17,.45,.04,.37,.025)
 box(pc,new T.MeshStandardMaterial({transparent:true,opacity:.18,color:'#998acc'}),0,0,.49,.84,1.04,.015)
 // Hung by their necks on the wall beside the monitor.
-const violin=target(11,scene,2.64,2.67,-2.16)
+const violin=target(11,scene,2.345,2.67,-2.16)
 // A slightly larger invisible target makes the thin neck easy to tap.
 const violinHit=box(violin,new T.MeshBasicMaterial({visible:false}),0,.29,0,.45,1.28,.22)
 violinHit.castShadow=violinHit.receiveShadow=false
-box(violin,red,0,.29,0,.105,1.23,.09)
-for(let j of [-1,1]){let pts=[[0,-.28],[j*.21,-.19],[j*.21,0],[j*.105,.1],[j*.17,.28],[0,.38]];for(let i=1;i<pts.length;i++)rod(violin,red,[...pts[i-1],0],[...pts[i],0],.034)}
-for(let j of [-1,0,1])rod(violin,gold,[j*.028,-.19,.06],[j*.018,.86,.06],.007)
+buildViolin(group(violin,0,.055,-.072),{obj,box,ball,cyl,rod,group,texture})
 box(violin,wood,0,.72,-.065,.2,.27,.04)
-for(const j of [-1,1])rod(violin,dark,[j*.079,.7,-.05],[j*.079,.725,.085],.018)
-const lesPaul=group(scene,2.06,2.27,-2.222)
+for(const j of [-1,1])rod(violin,dark,[j*.046,.655,-.05],[j*.046,.675,.085],.016)
+const lesPaul=group(scene,1.78,2.36,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
