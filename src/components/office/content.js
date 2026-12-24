@@ -52,4 +52,5 @@ export const roomObjects = [
     { id: 6, label: "Pet the Chi-Poo", isAction: true },
     { id: 9, label: "Take a stretch break", isAction: true },
     { id: 10, label: "Practice a putt", isAction: true },
+    { id: 12, label: "Turn the desk lamp on or off", isAction: true },
 ]

@@ -9,8 +9,8 @@ const night={
  shelf:1.3,picture:1.4,
  moon:220,
 }
-// Call this after everything else is in the scene.
-export function buildLighting(scene,renderer,{texture}){
+// Call this after everything else is in the scene. bulb is the glowing disk under the lamp's shade.
+export function buildLighting(scene,renderer,{texture,bulb}){
 const place=(light,x,y,z)=>{scene.add(light);light.position.set(x,y,z);return light}
 const point=(color,intensity,reach,x,y,z)=>place(new T.PointLight(color,intensity,reach),x,y,z)
 function spot(color,intensity,reach,angle,softness,from,to){
@@ -27,7 +27,15 @@ place(new T.DirectionalLight(0xdcb0ff,night.front),-7,2,3.5)
 // Only the desk lamp casts shadows. A second shadow slows every pixel on weak graphics hardware.
 const lamp=spot(0xffbc80,night.lamp,5,.86,.75,[.42,3.3,-1.56],[.05,1.1,-.95])
 lamp.castShadow=true;lamp.shadow.mapSize.set(1024,1024);lamp.shadow.normalBias=.02;lamp.shadow.camera.near=.12
-point(0xffa055,night.wallWash,4,-.3,2.75,-1.2)
+const lampBounce=point(0xffa055,night.wallWash,4,-.3,2.75,-1.2)
+let isLampOn=false
+// Only the brightness changes. Adding or removing a light would make every material compile again.
+function showLamp(){
+ lamp.intensity=isLampOn?night.lamp:0;lampBounce.intensity=isLampOn?night.wallWash:0
+ lamp.shadow.autoUpdate=isLampOn
+ bulb.material.color.set(isLampOn?'#ffe599':'#4b3d3a')
+}
+showLamp()
 spot(0x9fb4ff,night.screen,4,1.15,1,[-.67,2,-1.55],[-.62,1.55,.6])
 point(0xd654ff,night.sign,2.1,-.8,3,-1.8)
 point(0x9b5cff,night.computer,1.7,-1.45,.5,.05)
@@ -64,4 +72,6 @@ scene.traverse(({material})=>{
  if(material?.isMeshBasicMaterial)material.toneMapped=false
  if(material?.isMeshStandardMaterial&&material.roughness<=.35){material.envMap=reflection;material.envMapIntensity=1.6}
 })
+
+return {toggleLamp(){isLampOn=!isLampOn;showLamp()}}
 }

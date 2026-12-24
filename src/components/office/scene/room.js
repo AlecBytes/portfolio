@@ -152,7 +152,9 @@ const dogPhoto=loader.load('/office/cooper.webp')
 dogPhoto.colorSpace=T.SRGBColorSpace
 dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
 obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)),0,0,.037)
-rod(scene,dark,[.42,3.21,-2.25],[.42,3.56,-1.56],.035);cyl(scene,dark,.42,3.43,-1.56,.09,.22,.28);cyl(scene,'!#ffe599',.42,3.315,-1.56,.25,.02)
+const deskLamp=target(12,scene,.42,3.43,-1.56)
+rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
+const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
 // The computer stands under the desk between the drawers and the chair.
 const pc=target(4,scene,-1.62,.455,-.6)
 pc.scale.set(.72,.72,.5)
@@ -888,6 +890,7 @@ function activate(i){
   startBreak(i)
  }
  else if(i===6)affection=clock
+ else if(i===12)lighting.toggleLamp()
  else if(i!=null)select(i)
 }
 function cancelTap(){
@@ -913,7 +916,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -1044,7 +1047,7 @@ function render(t,agentTime,delta,motionOn,music){
  updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }
-buildLighting(scene,renderer,{texture})
+const lighting=buildLighting(scene,renderer,{texture,bulb})
 return {
  canvas,attach,render,activate,resetView,setMuted,dispose,
  compile:()=>renderer.compileAsync(scene,cam),
