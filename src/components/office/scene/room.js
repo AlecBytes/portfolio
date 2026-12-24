@@ -4,6 +4,8 @@ import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
 import {buildBilliard} from './billiard.js'
+import {buildBooks} from './books.js'
+import {buildComputer} from './computer.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
@@ -51,7 +53,7 @@ function pond(t){
  view.map.needsUpdate=true
 }
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
-for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.14,.68,1,1.57);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
+for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.1275,.68,1,1.595);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
 // Under-desk hanger and wireless over-ear headphones on the right. They hang here while music
 // plays, and Alec wears them while it is muted.
 const headset=group(scene,.67,.637,-.445),headsetHook=headset.position.clone()
@@ -119,8 +121,9 @@ for(let i=0;i<15;i++){
 }
 const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';sign.fillStyle='#bbffb8';sign.fillText('</>',46,105);sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
 box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49),ink,-.77,3,-2.04)
-box(scene,wood,-1.41,3.51,-2,1.32,.07,.45)
-for(let i=0;i<2;i++)box(scene,[purple,'#78a57a'][i],-1.52,3.59+i*.11,-1.98,.67,.1,.3)
+// The bookshelf stops short of hiding the sign below it.
+box(scene,wood,-1.41,3.355,-2.06,1.32,.05,.33)
+buildBooks(scene,-1.95,3.38,-2.075,{group,obj,box,texture})
 // Three floating walnut shelves beside the sign.
 const shelves=group(scene,-2.6,0,-2.02)
 for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
@@ -139,32 +142,8 @@ const deskLamp=target(12,scene,.42,3.43,-1.56)
 rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
 const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
 // The computer stands under the desk between the drawers and the chair.
-const pc=target(4,scene,-1.62,.455,-.6)
-pc.scale.set(.72,.72,.5)
-box(pc,black,0,0,0,.84,1.15,.87)
-for(let h of [-.56,.56])box(pc,cream,0,h,0,.9,.075,.95)
-// The LED bezels stay fixed while the swept blades turn behind the glass.
-const bladeShape=new T.Shape()
-bladeShape.moveTo(.031,-.011)
-bladeShape.quadraticCurveTo(.074,-.036,.119,-.009)
-bladeShape.quadraticCurveTo(.12,.019,.106,.045)
-bladeShape.quadraticCurveTo(.067,.008,.031,.013)
-bladeShape.closePath()
-const bladeGeometry=new T.ExtrudeGeometry(bladeShape,{depth:.005,bevelEnabled:false,curveSegments:5})
-const rotors=[-1,0,1].map(row=>{
- const y=row*.34
- obj(pc,new T.TorusGeometry(.14,.016,8,36),violet,.16,y,.457)
- const rotor=group(pc,.16,y,.45)
- for(let k=0;k<7;k++){
-  const blade=obj(rotor,bladeGeometry,k===0?'!#d4bbff':'!#9670da',0,0,0)
-  blade.rotation.z=k*2*pi/7
- }
- cyl(rotor,dark,0,0,.006,.041,.018).rotation.x=pi/2
- cyl(rotor,silver,0,0,.017,.03,.006).rotation.x=pi/2
- return rotor
-})
-for(let x of [-.32,-.23])box(pc,mint,x,.17,.45,.04,.37,.025)
-box(pc,new T.MeshStandardMaterial({transparent:true,opacity:.18,color:'#998acc'}),0,0,.49,.84,1.04,.015)
+const pc=target(4,scene,-1.62,.023,-.36)
+const spinFans=buildComputer(pc,{obj,box,cyl,group,texture})
 // Hung by their necks on the wall beside the monitor.
 const violin=target(11,scene,2.345,2.67,-2.16)
 // A slightly larger invisible target makes the thin neck easy to tap.
@@ -816,10 +795,12 @@ function stretch(u,g){
  for(const move of legs)move(roll,g)
  return {free,rise,sweep,g}
 }
+// The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
+const framed={0:new T.Vector3(-.67,2.01,-1.76),6:new T.Vector3(-2.07,.55,1.26)}
 let zoomTarget=null
 let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
 let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
-const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,2.5)
+const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,8)
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
 // Small objects are hard to tap, so a finger that misses gets the nearest one around it.
 function hitNear(e){
@@ -846,7 +827,8 @@ function settle(delta){
  // A visitor who turns the room meanwhile keeps that angle.
  if(isTurned)[yaw,pitch]=angle
  else{yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k}
- zoom+=(view.zoom-zoom)*k;panX=view.panX*k;panY=view.panY*k
+ // In proportion, so a close-up shrinks into the hero quickly instead of filling its box.
+ zoom=view.zoom**k;panX=view.panX*k;panY=view.panY*k
  if(left){zoomTarget=view.zoomTarget;settling={view,left,isTurned}}
 }
 function resetView(){
@@ -943,7 +925,7 @@ canvas.onclick=e=>{
 }
 function zoomWheel(e){
  e.preventDefault()
- if(zoom<=1 && e.deltaY<0)zoomTarget=hit(e)
+ if(zoom<=1 && e.deltaY<0)zoomTarget=framed[hit(e)]??ray.intersectObjects(scene.children,true)[0]?.point??null
  zoomBy(Math.exp(-e.deltaY*.001))
 }
 canvas.ondblclick=()=>{resetView();onInput()}
@@ -991,15 +973,14 @@ function render(t,agentTime,delta,motionOn,music){
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
  const offsetX=(inset.left-inset.right)/2,offsetY=(inset.top-inset.bottom)/2
  const unit=Math.max((7.05+Math.max(0,pitch-.37)*2.8)/Math.max(1,h-inset.top-inset.bottom),8.25/Math.max(1,w-inset.left-inset.right))/zoom
- const limitX=Math.min(w*.38,3.6/unit),limitY=Math.min(h*.38,3/unit)
+ // Close up, a pinch can still reach the shelves and the window.
+ const limitX=Math.min(Math.max(w*.38,2.7/unit),3.6/unit),limitY=Math.min(Math.max(h*.38,2.2/unit),3/unit)
  panX=T.MathUtils.clamp(panX,-limitX,limitX)
  panY=T.MathUtils.clamp(panY,-limitY,limitY)
  Object.assign(cam,{left:(-w/2-panX-offsetX)*unit,right:(w/2-panX-offsetX)*unit,top:(h/2+panY+offsetY)*unit,bottom:(-h/2+panY+offsetY)*unit});cam.updateProjectionMatrix()
  cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch));const focus=T.MathUtils.smoothstep(zoom,1,2.5)
  const center=new T.Vector3()
- if(zoomTarget===6)center.set(-2.07,.55-1.78,1.26)
- if(zoomTarget===0)center.set(-.67,2.01-1.78,-1.76)
- center.multiplyScalar(focus)
+ if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(focus)
  cam.position.add(center);cam.lookAt(center.x,1.78+center.y,center.z)
  advanceBreak(delta,motionOn)
  advanceHeadset(delta,motionOn)
@@ -1035,7 +1016,7 @@ function render(t,agentTime,delta,motionOn,music){
   pet.position.x+=(.42-pet.position.x)*aside
   pet.position.z+=(1.92-pet.position.z)*aside
  }
- rotors.forEach((rotor,i)=>rotor.rotation.z=i*.39-t*(4.6+i*.23))
+ spinFans(t)
  animateDog(t)
  drawSteam(t,yaw)
  updateSpeakers(music,!isMuted,delta,motionOn)
