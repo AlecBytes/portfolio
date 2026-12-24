@@ -8,6 +8,7 @@ import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildController} from './controller.js'
+import {buildLatte} from './latte.js'
 import {buildPopMouse} from './mouse.js'
 import {buildMasterMouse} from './masterMouse.js'
 import {buildLighting} from './lighting.js'
@@ -267,39 +268,8 @@ for(let x of [.044,.094])ball(game,red,x,x-.15,.053,.021,.021,.016)
 // Turned slightly toward the opening view.
 const pad=target(3,scene,.16,1.1425,-1.14);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
 buildController(pad,{obj,box,ball,cyl,group,texture})
-// Latte on a walnut coaster at the near left corner.
-{
- const latte=group(scene,-2.67,1.125,-.55)
- cyl(latte,brown,0,.012,0,.21,.024)
- cyl(latte,wood,0,.026,0,.202,.008)
- cyl(latte,cream,0,.135,0,.163,.21,.104)
- obj(latte,new T.TorusGeometry(.070,.019,8,24),cream,-.152,.144,0)
- obj(latte,new T.TorusGeometry(.154,.009,8,40),cream,0,.24,0).rotation.x=pi/2
- const [foam,coffee]=texture(512,512)
- const crema=foam.createRadialGradient(240,244,0,256,256,256)
- for(const [p,c] of [[0,'#bf6c34'],[.68,'#a75222'],[.92,'#eaa258'],[1,'#93421b']])crema.addColorStop(p,c)
- foam.fillStyle=crema;foam.fillRect(0,0,512,512)
- foam.translate(256,256);foam.rotate(-.82)
- foam.fillStyle='#fff4d5'
- // Each pair of leaves sweeps back toward the center of the pour.
- for(const side of [-1,1]){
-  foam.save();foam.scale(side,1)
-  for(const [y,w] of [[104,182],[55,166],[7,142],[-40,109]]){
-   foam.beginPath();foam.moveTo(-2,y+56)
-   foam.bezierCurveTo(w*.72,y+49,w*1.12,y-21,w*.94,y-77)
-   foam.bezierCurveTo(w*.8,y-111,w*.71,y+3,0,y+9)
-   foam.fill()
-  }
-  foam.restore()
- }
- foam.beginPath();foam.moveTo(0,-48)
- foam.bezierCurveTo(-170,-166,-42,-212,0,-153)
- foam.bezierCurveTo(42,-212,170,-166,0,-48);foam.fill()
- foam.beginPath();foam.moveTo(-13,-103);foam.quadraticCurveTo(-21,80,0,212)
- foam.quadraticCurveTo(19,75,13,-103);foam.fill()
- coffee.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
- obj(latte,new T.CircleGeometry(.147,48),printed(coffee.map),0,.241,0).rotation.x=-pi/2
-}
+// Latte at the near left corner of the desk.
+const drawSteam=buildLatte(scene,-2.67,1.125,-.55,{group,obj,texture,wood:brown,brass:gold})
 // Seated figure facing the keyboard
 const man=group(scene,-.61,0,.32)
 const chair=target(9,scene,-.61,0,.32)
@@ -1067,6 +1037,7 @@ function render(t,agentTime,delta,motionOn,music){
  }
  rotors.forEach((rotor,i)=>rotor.rotation.z=i*.39-t*(4.6+i*.23))
  animateDog(t)
+ drawSteam(t,yaw)
  updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }

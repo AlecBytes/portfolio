@@ -9,6 +9,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Furniture, characters, camera and gestures | `scene/room.js` |
 | Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
 | Baseball and 8 ball on the shelves | `scene/baseball.js`, `scene/billiard.js` |
+| Latte, its cup and steam | `scene/latte.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
 | Lights, moonlight, reflections and color response | `scene/lighting.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
