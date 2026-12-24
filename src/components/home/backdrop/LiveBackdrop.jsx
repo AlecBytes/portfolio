@@ -23,10 +23,11 @@ const isOnRoom = (stage, { clientX, clientY }) => {
 }
 
 const isEmptySpace = (event) => {
-    if (event.target.closest("a, button, h1, p")) return false
+    // The live room prevents the clicks that land on it, from any angle.
+    if (event.defaultPrevented || event.target.closest("a, button, h1, p, dialog")) return false
     if (!window.getSelection().isCollapsed) return false
     const stage = event.target.closest(".home-hero-stage")
-    return !stage || !isOnRoom(stage, event)
+    return !stage || event.target.matches("canvas") || !isOnRoom(stage, event)
 }
 
 // Moves the graph between its place on the page and the whole window. The scene fills the

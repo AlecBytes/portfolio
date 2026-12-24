@@ -4,7 +4,7 @@ Alec Patterson's portfolio helps recruiters, collaborators and other developers 
 
 | Local route | Visitor task |
 | --- | --- |
-| `/` | Read the introduction, watch or expand the [home office](features/home-office.md), navigate the site and find social profiles. |
+| `/` | Read the introduction, click objects in or expand the [home office](features/home-office.md), navigate the site and find social profiles. |
 | `/office` | Explore the 3D home office, its project links and personal stories. Opens above Home from the hero, or as its own page from a direct link. |
 | `/about` | Read the career narrative, browse skill icons and review education with the graduation wizard. |
 | `/resume` | Review education, experience, skills and project highlights. The downloadable PDF is older than the page. |

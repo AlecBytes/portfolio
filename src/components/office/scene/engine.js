@@ -16,7 +16,14 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         assets.onLoad = resolve
         assets.onError = (url) => reject(new Error(`Could not load ${url}`))
     })
-    const room = createRoom({ select: onSelect, assets })
+    const room = createRoom({
+        select: onSelect,
+        assets,
+        onInput: () => {
+            updateLoop()
+            if (!frame) draw()
+        },
+    })
 
     // Settle both before disposing. Three.js throws if a renderer goes away mid-compile.
     const results = await Promise.allSettled([texturesLoaded, room.compile()])
@@ -29,7 +36,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     let sceneTime = SCENE_START
     let agentTime = AGENT_START
     let host = null
-    let isInteractive = false
+    let isExpanded = false
     let isPaused = true
     let isDialogOpen = false
     let isVisible = false
@@ -52,11 +59,13 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
             agentTime += delta
         }
         draw(delta)
+        updateLoop()
     }
 
-    // An expanded room keeps drawing while paused so visitors can still look around.
+    // An expanded room keeps drawing while paused so visitors can still look around. A paused
+    // hero draws only while a visitor turns it or something they started plays out.
     const updateLoop = () => {
-        const shouldRun = host && isVisible && !isLost && !document.hidden && !isDialogOpen && (isInteractive || !isPaused)
+        const shouldRun = host && isVisible && !isLost && !document.hidden && !isDialogOpen && (isExpanded || !isPaused || room.isBusy())
         if (shouldRun && !frame) {
             last = 0
             frame = requestAnimationFrame(tick)
@@ -98,12 +107,12 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     }
 
     return {
-        attach(nextHost, { interactive }) {
+        attach(nextHost, stage) {
             detach()
             host = nextHost
-            isInteractive = interactive
+            isExpanded = stage.isExpanded
             isVisible = true
-            room.attach(host, interactive, !isPaused)
+            room.attach(host, isExpanded, !isPaused)
             draw()
             intersectionObserver.observe(host)
             resizeObserver.observe(host)

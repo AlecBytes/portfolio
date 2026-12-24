@@ -4,6 +4,7 @@ import Image from "next/image"
 import Link from "next/link"
 import { X } from "lucide-react"
 import ViolinStory from "./ViolinStory"
+import { useOffice } from "./OfficeProvider"
 import { COOPER, VIOLIN, objectDetails } from "./content"
 
 const DetailLink = ({href, children}) => {
@@ -44,7 +45,7 @@ const DialogContent = ({selection}) => {
     )
 }
 
-const OfficeDialog = ({selection, onClose}) => {
+const StoryDialog = ({selection, onClose}) => {
     const dialogRef = useRef(null)
 
     // Closing through the element returns focus to whatever opened the dialog.
@@ -84,6 +85,13 @@ const OfficeDialog = ({selection, onClose}) => {
             </div>
         </dialog>
     )
+}
+
+// The details of the object that a visitor chose, in the hero or the expanded office.
+const OfficeDialog = () => {
+    const { selection, select } = useOffice()
+
+    return selection !== null && <StoryDialog key={selection} selection={selection} onClose={() => select(null)} />
 }
 
 export default OfficeDialog

@@ -13,6 +13,7 @@ The homepage hero shows Alec's animated home office. Visitors can expand it in p
 - **Routing** — The [(home) route group](../../src/app/%28home%29) holds Home, the standalone `/office` page and an `@overlay` slot. The slot intercepts client navigation to `/office` and renders above the mounted homepage. Direct visits and refreshes get the standalone page.
 - **One renderer** — [OfficeProvider](../../src/components/office/OfficeProvider.jsx) sits in the group layout and owns one [engine](../../src/components/office/scene/engine.js). Its canvas element moves between the hero, the overlay and the standalone page. Leaving the group disposes it.
 - **Imperative scene** — [room.js](../../src/components/office/scene/room.js) keeps the original drawing code. Only its imports, asset URLs, sizing, input and cleanup were adapted.
+- **Input** — The first version ignored the pointer in the hero. Alec then asked for an interactive homepage. Objects now work in both places, while touch gestures and the wheel over the hero stay with the page. Zoom and touch rotation remain in the expanded view.
 - **Isolated runtime** — The `three-office` npm alias pins Three.js 0.180.0. Only the office and the [homepage graph](0006-home-graph-3d.md) import it.
 
 ## Rationale

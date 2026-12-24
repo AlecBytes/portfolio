@@ -12,7 +12,8 @@ import {buildLighting} from './lighting.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
-export function createRoom({select,assets}){
+// onInput runs when a visitor changes the room, which may not be drawing at the time.
+export function createRoom({select,assets,onInput}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const canvas=renderer.domElement,loader=new T.TextureLoader(assets)
@@ -152,7 +153,9 @@ const dogPhoto=loader.load('/office/cooper.webp')
 dogPhoto.colorSpace=T.SRGBColorSpace
 dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
 obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)),0,0,.037)
-rod(scene,dark,[.42,3.21,-2.25],[.42,3.56,-1.56],.035);cyl(scene,dark,.42,3.43,-1.56,.09,.22,.28);cyl(scene,'!#ffe599',.42,3.315,-1.56,.25,.02)
+const deskLamp=target(12,scene,.42,3.43,-1.56)
+rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
+const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
 // The computer stands under the desk between the drawers and the chair.
 const pc=target(4,scene,-1.62,.455,-.6)
 pc.scale.set(.72,.72,.5)
@@ -568,11 +571,11 @@ box(photo,cream,0,0,.076,1.19,.93,.012)
 const print=loader.load('/office/family-portrait.webp')
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 obj(photo,new T.PlaneGeometry(1.075,.81),printed(print),0,0,.087)
-// Soft contact shadows and woven rug
+// Soft contact shadows, which reach past the floor and never take a click, and woven rug
 const [shade,shadeMat]=texture(128,128),falloff=shade.createRadialGradient(64,64,0,64,64,64)
 falloff.addColorStop(0,'rgba(22,9,27,.72)');falloff.addColorStop(1,'rgba(26,9,22,0)')
 shade.fillStyle=falloff;shade.fillRect(0,0,128,128);shadeMat.transparent=true;shadeMat.depthWrite=false
-function shadow(parent,x,y,z,w,d){let o=obj(parent,new T.PlaneGeometry(w,d),shadeMat,x,y,z);o.rotation.x=-pi/2;return o}
+function shadow(parent,x,y,z,w,d){let o=obj(parent,new T.PlaneGeometry(w,d),shadeMat,x,y,z);o.rotation.x=-pi/2;o.raycast=()=>{};return o}
 const [weave,rug]=texture(768,512)
 for(let [n,c] of [[0,'#392941'],[8,'#b98688'],[16,'#4a3148'],[34,'#855575'],[40,'#352639']]){weave.fillStyle=c;weave.fillRect(n,n,768-2*n,512-2*n)}
 for(let i=0;i<12;i++)for(let j=0;j<8;j++){let x=54+i*60,y=46+j*60;if(x>713||y>466)continue;weave.fillStyle=(i+j)%2?'#483149':'#412d44';weave.beginPath();weave.moveTo(x-16,y);weave.lineTo(x,y-11);weave.lineTo(x+16,y);weave.lineTo(x,y+11);weave.fill()}
@@ -864,31 +867,55 @@ function stretch(u,g){
 }
 let zoomTarget=null
 let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
-let host=null,interactive=false,inset={top:0,right:0,bottom:0,left:0}
+let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
 const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,2.5)
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
+// Small objects are hard to tap, so a finger that misses gets the nearest one around it.
+function hitNear(e){
+ let index=hit(e)
+ for(const reach of [9,18])for(let i=0;i<8&&index===undefined;i++){
+  const a=i*pi/4
+  index=hit({clientX:e.clientX+reach*Math.cos(a),clientY:e.clientY+reach*Math.sin(a)})
+ }
+ return index
+}
+// Any part of the room, not only the objects that do something.
+function isOnRoom(e){
+ hit(e)
+ return ray.intersectObjects(scene.children,true).length>0
+}
 const contacts=new Map()
-let panX=0,panY=0,pendingTap=null
+let panX=0,panY=0,pendingTap=null,isTouch=false
 // The view that a visitor left, easing back to the opening view in the hero.
 let settling=null
 function settle(delta){
  if(!settling)return
- settling.left=Math.max(0,settling.left-delta/.7)
- const {view,left}=settling,k=left**3
+ const {view,isTurned}=settling,left=Math.max(0,settling.left-delta/.7),k=left**3,angle=[yaw,pitch]
  resetView()
- yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k;zoom+=(view.zoom-zoom)*k;panX=view.panX*k;panY=view.panY*k
- if(left)zoomTarget=view.zoomTarget
- else settling=null
+ // A visitor who turns the room meanwhile keeps that angle.
+ if(isTurned)[yaw,pitch]=angle
+ else{yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k}
+ zoom+=(view.zoom-zoom)*k;panX=view.panX*k;panY=view.panY*k
+ if(left){zoomTarget=view.zoomTarget;settling={view,left,isTurned}}
 }
 function resetView(){
- yaw=-.96;pitch=.29;zoom=1;zoomTarget=null;panX=panY=0
+ yaw=-.96;pitch=.29;zoom=1;zoomTarget=null;panX=panY=0;settling=null
+}
+function turnTo(toYaw,toPitch){
+ yaw=clampYaw(toYaw);pitch=clampPitch(toPitch)
+ if(settling)settling.isTurned=true
+}
+function zoomBy(factor){
+ zoom=clampZoom(zoom*factor);settling=null
 }
 function activate(i){
  if(i===9||i===10){
   startBreak(i)
  }
  else if(i===6)affection=clock
+ else if(i===12)lighting.toggleLamp()
  else if(i!=null)select(i)
+ onInput()
 }
 function cancelTap(){
  clearTimeout(pendingTap?.timer)
@@ -904,16 +931,20 @@ function beginOrbit(e){
  start=[e.clientX,e.clientY,yaw,pitch]
 }
 canvas.onpointerdown=e=>{
+ isTouch=e.pointerType!=='mouse'
+ drag=contacts.size>0
+ // In the hero, swipes and pinches belong to the page. Only a mouse turns the room.
+ if(!isExpanded&&(isTouch||e.button))return
  canvas.setPointerCapture(e.pointerId)
  contacts.set(e.pointerId,e)
- drag=contacts.size>1
  if(drag)cancelTap()
  else beginOrbit(e)
+ onInput()
 }
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -924,38 +955,48 @@ canvas.onpointermove=e=>{
   const scale=next/zoom
   panX=(panX-before.x)*scale+after.x
   panY=(panY-before.y)*scale+after.y
-  zoom=next
+  zoom=next;settling=null
   return
  }
  if(contacts.size!==1)return
  const dx=e.clientX-start[0],dy=e.clientY-start[1]
  if(Math.abs(dx)+Math.abs(dy)>5){drag=true;cancelTap()}
- if(drag){yaw=clampYaw(start[2]+dx*.006);pitch=clampPitch(start[3]+dy*.005)}
+ if(drag)turnTo(start[2]+dx*.006,start[3]+dy*.005)
 }
 function release(e){
  if(!contacts.delete(e.pointerId))return
  if(contacts.size===1)beginOrbit(contacts.values().next().value)
- if(contacts.size||drag||e.type!=='pointerup')return
+ if(!isExpanded||contacts.size||drag||e.type!=='pointerup')return
  if(e.pointerType!=='touch'){activate(hit(e));return}
  const x=e.clientX,y=e.clientY
  if(pendingTap&&Math.hypot(x-pendingTap.x,y-pendingTap.y)<32){
   cancelTap();resetView();return
  }
  cancelTap()
- const index=hit(e)
+ const index=hitNear(e)
  // Preserve the direct touch gesture for mobile audio autoplay.
  if(index===11){activate(index);return}
  pendingTap={x,y,timer:setTimeout(()=>{
   pendingTap=null
-  if(interactive&&!contacts.size)activate(index)
+  if(isExpanded&&!contacts.size)activate(index)
  },300)}
 }
 canvas.onpointerup=canvas.onpointercancel=canvas.onlostpointercapture=release
-canvas.onwheel=e=>{e.preventDefault()
+// The hero acts on clicks, which browsers send for a tap but not for a scroll. The backdrop
+// starts a search from any click that is not prevented here.
+canvas.onclick=e=>{
+ if(isExpanded)return
+ const index=drag?undefined:isTouch?hitNear(e):hit(e)
+ if(drag||index!==undefined||isOnRoom(e))e.preventDefault()
+ if(index!==undefined)activate(index)
+}
+function zoomWheel(e){
+ e.preventDefault()
  if(zoom<=1 && e.deltaY<0)zoomTarget=hit(e)
- zoom=clampZoom(zoom*Math.exp(-e.deltaY*.001))}
-canvas.ondblclick=resetView
-Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block'})
+ zoomBy(Math.exp(-e.deltaY*.001))
+}
+canvas.ondblclick=()=>{resetView();onInput()}
+Object.assign(canvas.style,{position:'absolute',inset:'0',width:'100%',height:'100%',display:'block',userSelect:'none'})
 // The host's padding keeps the room clear of controls while the canvas fills the whole box.
 function measure(){
  w=host.clientWidth;h=host.clientHeight
@@ -963,21 +1004,25 @@ function measure(){
  inset={top:parseFloat(css.paddingTop)||0,right:parseFloat(css.paddingRight)||0,bottom:parseFloat(css.paddingBottom)||0,left:parseFloat(css.paddingLeft)||0}
  renderer.setSize(w,h,false)
 }
-function attach(node,isInteractive,isAnimated){
- const view={yaw,pitch,zoom,panX,panY,zoomTarget}
- host=node;interactive=isInteractive;w=h=0
- // Without pointer events, gestures over the homepage hero scroll the page.
- canvas.style.pointerEvents=interactive?'auto':'none'
- canvas.style.touchAction=interactive?'none':'auto'
- canvas.style.cursor=interactive?'grab':''
+function attach(node,isLarge,isAnimated){
+ host=node;isExpanded=isLarge;w=h=0
+ // Swipes, pinches and the wheel over the hero scroll or zoom the page.
+ canvas.style.touchAction=isExpanded?'none':'manipulation'
+ canvas.onwheel=isExpanded?zoomWheel:null
+ canvas.style.cursor='grab'
  canvas.title=''
- cancelTap();contacts.clear();drag=false;resetView()
- settling=isAnimated&&!isInteractive?{view,left:1}:null
+ cancelTap();contacts.clear();drag=false
+ // Expanding keeps the angle a visitor left the hero at. The hero returns to the opening view.
+ if(!isExpanded){
+  const view={yaw,pitch,zoom,panX,panY,zoomTarget}
+  resetView()
+  if(isAnimated)settling={view,left:1,isTurned:false}
+ }
  host.append(canvas)
 }
 function dispose(){
  cancelTap()
- for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','wheel','dblclick'])canvas['on'+type]=null
+ for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click','wheel','dblclick'])canvas['on'+type]=null
  const resources=new Set()
  scene.traverse(o=>{
   if(o.isLight){resources.add(o);if(o.map)resources.add(o.map)}
@@ -1044,11 +1089,13 @@ function render(t,agentTime,delta,motionOn,music){
  updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }
-buildLighting(scene,renderer,{texture})
+const lighting=buildLighting(scene,renderer,{texture,bulb})
 return {
  canvas,attach,render,activate,resetView,setMuted,dispose,
  compile:()=>renderer.compileAsync(scene,cam),
- orbit(x,y){yaw=clampYaw(yaw+x);pitch=clampPitch(pitch+y)},
- zoomBy(factor){zoom=clampZoom(zoom*factor)}
+ orbit(x,y){turnTo(yaw+x,pitch+y)},
+ zoomBy,
+ // Something a visitor started is still moving, even if the room is paused.
+ isBusy:()=>contacts.size>0||settling!==null||queuedBreak!==null||(breakTime!==null&&!automatic)
 }
 }

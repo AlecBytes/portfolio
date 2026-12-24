@@ -1,20 +1,16 @@
 "use client"
-import { useEffect } from "react"
 import { Pause, Play } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeDialog from "./OfficeDialog"
+import OfficeObjects from "./OfficeObjects"
 import { useOffice } from "./OfficeProvider"
-import { roomObjects } from "./content"
 
 const ORBIT_STEP = 0.12
 const ZOOM_STEP = 1.2
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, isBackdropFailed, togglePaused, selection, select } = useOffice()
-
-    // A story belongs to the expanded office, so it closes with it.
-    useEffect(() => () => select(null), [select])
+    const { engine, status, isPaused, isBackdropFailed, togglePaused } = useOffice()
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -38,7 +34,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
     return (
         <div className="office">
             <OfficeStage
-                interactive
+                isExpanded
                 sizes="100vw"
                 className="office-stage"
                 role="application"
@@ -49,20 +45,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
 
             <Heading id="office-title" className="office-title">Alec&apos;s home office</Heading>
 
-            {/* Keyboard and screen reader access to the objects in the room. Visible on focus. */}
-            <ul aria-label="Objects in the room" className="office-objects custom-bg project-card">
-                {roomObjects.map(({id, label, isAction}) => (
-                    <li key={id}>
-                        <button
-                            type="button"
-                            disabled={isAction && status !== "ready"}
-                            onClick={() => isAction ? engine.activate(id) : select(id)}
-                        >
-                            {label}
-                        </button>
-                    </li>
-                ))}
-            </ul>
+            <OfficeObjects />
 
             <div className="office-toolbar">
                 {(status !== "failed" || !isBackdropFailed) &&
@@ -86,7 +69,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
 
             {children}
 
-            {selection !== null && <OfficeDialog key={selection} selection={selection} onClose={() => select(null)} />}
+            <OfficeDialog />
         </div>
     )
 }
