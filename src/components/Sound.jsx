@@ -3,6 +3,11 @@ import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { createPortal } from "react-dom"
 import { motion } from 'framer-motion'
 import { Volume, Volume2, VolumeX } from "lucide-react"
+import { getLevelsAt, loadMusicLevels } from "./musicLevels"
+
+// Changing the track means measuring it again with scripts/music-levels.html.
+const TRACK = "/audio/invasion-freebeats.mp3"
+const TRACK_LEVELS = "/audio/invasion-freebeats.json"
 
 const STORAGE_KEY = "musicConsent"
 const VOLUME_KEY = "musicVolume"
@@ -121,6 +126,12 @@ const setIsOn = (value) => {
 const getIsMuted = () => !isOn || !getPreference() || getVolume() === 0
 
 export const useIsMuted = () => useSyncExternalStore(subscribe, getIsMuted, () => true)
+
+// The playing audio element, for anything that moves with the music.
+let player = null
+
+// Null while nothing is audible. Read it every frame instead of subscribing.
+export const getMusicLevels = () => player && !player.paused && getVolume() > 0 ? getLevelsAt(player.currentTime) : null
 
 // The expanded office is a modal dialog, which puts the page's own button out of reach. The
 // controls move into this slot while it is mounted. The audio element stays put and keeps playing.
@@ -256,7 +267,9 @@ const Sound = () => {
                 ref={audioRef}
                 loop
                 preload="none"
-                onPlay={() => {
+                onPlay={(event) => {
+                    player = event.currentTarget
+                    loadMusicLevels(TRACK_LEVELS)
                     setIsPlaying(true)
                     setIsOn(true)
                 }}
@@ -265,7 +278,7 @@ const Sound = () => {
                     if(!isMusicHeld()) setIsOn(false)
                 }}
             >
-                <source src={"/audio/invasion-freebeats.mp3"} type="audio/mpeg" />
+                <source src={TRACK} type="audio/mpeg" />
                 your browser does not support the audio element
             </audio>
 

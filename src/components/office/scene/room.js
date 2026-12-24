@@ -2,6 +2,7 @@ import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
 import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
+import {buildSpeakers} from './speakers.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -92,7 +93,7 @@ function flexHeadset(fit,spread){
   cup.rotation.z=-s*(.15-.1*fit)
  }
 }
-box(scene,dark,-.54,1.13,-.76,3.23,.025,.98)
+box(scene,dark,-.55,1.13,-.76,2.6,.025,.98)
 const targets=[]
 function target(n,p,x,y,z){let g=group(p,x,y,z);g.userData.id=n;targets.push(g);return g}
 let screen=target(0,scene,-.67,2.01,-1.76)
@@ -191,6 +192,7 @@ const lesPaul=group(scene,2.06,2.27,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
+const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 box(scene,black,-.62,1.16,-.57,1.12,.05,.41)
 for(let i=0;i<14;i++)for(let j=0;j<5;j++)box(scene,i*j&&i<13?cream:silver,-1.125+i*.077,1.204,-.72+j*.074,.069,.046,.065)
 function makeMouse(x){
@@ -203,7 +205,7 @@ const leftMouse=makeMouse(-1.48),rightMouse=makeMouse(.23)
 
 // Magnetic charging stand and iPhone share the existing project hit target.
 {
- const stand=target(2,scene,-2.31,1.125,-1.19)
+ const stand=target(2,scene,-2.06,1.125,-1.2)
  const white='#f6f7ff',metal=new T.MeshStandardMaterial({color:0xe1e3eb,roughness:.26,metalness:.24})
  function rounded(w,h,r){
   const path=new T.Shape(),x=w/2,y=h/2
@@ -737,9 +739,9 @@ const WEAR=3.6,bandGrip=new T.Vector3(-.22,.12,.05),besideDesk=new T.Vector3(.4,
 // then down onto the ears.
 const overHead=new T.CatmullRomCurve3([[0,-.2,-.56],[0,.17,-.4],[0,.225,-.09],[0,.105,0]].map(a=>new T.Vector3(...a)))
 const fitTurn=new T.Quaternion(),bandTilt=new T.Quaternion(),sideways=new T.Vector3(1,0,0),fitPoint=new T.Vector3()
-let wearTime=WEAR,wearGoal=WEAR,queuedBreak=null
+let wearTime=WEAR,wearGoal=WEAR,queuedBreak=null,isMuted=true
 const isWearing=()=>wearTime!==wearGoal&&breakTime===null
-function setHeadphones(on){wearGoal=on?WEAR:0}
+function setMuted(value){isMuted=value;wearGoal=value?WEAR:0}
 function advanceHeadset(delta,motionOn){
  if(!motionOn)wearTime=wearGoal
  else if(isWearing())wearTime+=T.MathUtils.clamp(wearGoal-wearTime,-delta,delta)
@@ -991,7 +993,7 @@ function dispose(){
  renderer.dispose();renderer.forceContextLoss();canvas.remove()
 }
 let old=-1
-function render(t,agentTime,delta,motionOn){
+function render(t,agentTime,delta,motionOn,music){
  if(!host?.clientHeight)return
  settle(delta)
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
@@ -1041,10 +1043,11 @@ function render(t,agentTime,delta,motionOn){
  }
  rotors.forEach((rotor,i)=>rotor.rotation.z=i*.39-t*(4.6+i*.23))
  animateDog(t)
+ updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }
 return {
- canvas,attach,render,activate,resetView,setHeadphones,dispose,
+ canvas,attach,render,activate,resetView,setMuted,dispose,
  compile:()=>renderer.compileAsync(scene,cam),
  orbit(x,y){yaw=clampYaw(yaw+x);pitch=clampPitch(pitch+y)},
  zoomBy(factor){zoom=clampZoom(zoom*factor)}

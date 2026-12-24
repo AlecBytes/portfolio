@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
-import { useIsMuted } from "@/components/Sound"
+import { getMusicLevels, useIsMuted } from "@/components/Sound"
 import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -100,6 +100,7 @@ const OfficeProvider = ({children}) => {
 
                 const nextEngine = await createEngine({
                     onSelect: setSelection,
+                    getMusicLevels,
                     onLost: () => setStatus("failed"),
                     onRestored: () => setStatus("ready"),
                 })
@@ -132,9 +133,9 @@ const OfficeProvider = ({children}) => {
         engine?.setPaused(isPaused)
     }, [engine, isPaused])
 
-    // Alec wears his headphones while the site is silent.
+    // Alec wears his headphones while the site is silent. The speakers light up when it is not.
     useLayoutEffect(() => {
-        engine?.setHeadphones(isMuted)
+        engine?.setMuted(isMuted)
     }, [engine, isMuted])
 
     useLayoutEffect(() => {
