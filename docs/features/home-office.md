@@ -9,6 +9,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Furniture, characters, camera and gestures | `scene/room.js` |
 | Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
+| Lights, moonlight, reflections and color response | `scene/lighting.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
 | Monitor code, coding agent or rain | `scene/algorithms.js`, `scene/agent.js`, `scene/weather.js` |
@@ -28,6 +29,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
+- It is night. The general light stays low, and the lamp, monitor, sign, computer and moon do the work. Only the lamp casts shadows, because each shadow redraws the room every frame. The moon projects a picture of the window panes instead, so update the pane corners in `lighting.js` if the window moves. Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
 - The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.

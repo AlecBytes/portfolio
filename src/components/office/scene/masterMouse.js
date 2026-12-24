@@ -1,7 +1,7 @@
 import * as T from 'three-office'
 // A graphite Logitech MX Master 3S for the right hand, wheel end toward -Z and thumb rest toward -X.
 // It is built in millimeters at the same scale as the POP Mouse, with y=0 on the desk mat and the
-// scroll wheel at x=0. Its paint is bluish so that it looks grey under the warm desk lamp.
+// scroll wheel at x=0.
 export function buildMasterMouse(mouse,{obj,group,texture}){
 const pi=Math.PI,SIDES=14,FINE=4,RINGS=40,FRONT=-62,LENGTH=124,W=1120,H=744
 const body=group(mouse,0,-.0375,0);body.scale.setScalar(.00286)
@@ -68,16 +68,16 @@ shell.setIndex(index);shell.computeVertexNormals()
   const [a,b]=points[i-1]||[x,z]
   return [.25,.5,.75,1].map(t=>[across(a+(x-a)*t,b+(z-b)*t),b+(z-b)*t])
  })
- const seam='#0d1013',light='#667684'
+ const seam='#0d1013',light='#4a4d53'
  paint.lineJoin=paint.lineCap='round'
- paint.fillStyle='#4a5762';paint.fillRect(0,0,W,H)
+ paint.fillStyle='#34363a';paint.fillRect(0,0,W,H)
  // Side wall under the buttons, then the band around the back of the base.
- trace([[8.1,-62],[8.1,-14],[10,-24],[14,-24],[14,-62]],'#56646f')
+ trace([[8.1,-62],[8.1,-14],[10,-24],[14,-24],[14,-62]],'#3e4045')
  for(const e of [0,SIDES])trace([[0,16],[.7,30],[1.5,46],[2.6,55],[4,59],[4.6,62],[0,62]].map(([s,z])=>[Math.abs(e-s),z]),light)
  // Waves on the thumb rest and the back.
  for(let i=0;i<6;i++){
   const wave=Array.from({length:13},(_,k)=>[9.9+i*.45-.35*Math.sin(k/12*pi)-k*.09,-13+i*2+k*4.4])
-  trace(wave,'rgba(12,16,20,.4)',5);trace(wave.map(([s,z])=>[s+.07,z]),'rgba(150,170,188,.3)',4)
+  trace(wave,'rgba(12,16,20,.4)',5);trace(wave.map(([s,z])=>[s+.07,z]),'rgba(150,154,162,.25)',4)
  }
  trace([[8.1,-62],[8.1,-13]],seam,9)
  const groove=points=>trace(over(points),seam,4)
@@ -88,22 +88,22 @@ shell.setIndex(index);shell.computeVertexNormals()
  const mode=[[-2.3,-17.5],[3.3,-17.5],[3.3,-9],[-2.3,-9],[-2.3,-17.5]]
  trace(over(mode),light);groove(mode)
  // The recess for the thumb wheel, its status light and the two side buttons.
- trace([[8.55,-9],[8.55,18]],seam,58);trace([[8.55,-9],[8.55,18]],'#3c4751',50)
+ trace([[8.55,-9],[8.55,18]],seam,58);trace([[8.55,-9],[8.55,18]],'#2b2d31',50)
  trace([[8.5,13],[8.5,17]],'#8dff5a',9)
- for(const [a,b] of [[-8,1.5],[6,15.5]]){trace([[9.45,a],[9.45,b]],seam,30);trace([[9.45,a],[9.45,b]],'#2b343c',20)}
+ for(const [a,b] of [[-8,1.5],[6,15.5]]){trace([[9.45,a],[9.45,b]],seam,30);trace([[9.45,a],[9.45,b]],'#1f2124',20)}
  // One unit is a millimeter here. The shell unrolls from right to left, so the letters are flipped.
  const x=-19,z=-18,unit=X(across(x-2,z)-across(x+2,z))/4
  paint.setTransform(-unit,0,0,H/LENGTH,X(across(x,z)),Y(z))
- paint.fillStyle='#93a5b3';paint.font='600 5.4px "Trebuchet MS", sans-serif';paint.textAlign='center';paint.textBaseline='middle';paint.fillText('logi',0,0)
+ paint.fillStyle='#9a9da4';paint.font='600 5.4px "Trebuchet MS", sans-serif';paint.textAlign='center';paint.textBaseline='middle';paint.fillText('logi',0,0)
  map.needsUpdate=true;map.anisotropy=8
  obj(body,shell,new T.MeshStandardMaterial({map,roughness:.55}),0,0,0)
 }
 
 // Both wheels are ridged steel with a groove around the middle.
 const [steel,{map}]=texture(256,32)
-steel.fillStyle='#a3b0bb';steel.fillRect(0,0,256,32)
-steel.fillStyle='#3f4a54';for(let i=0;i<32;i++)steel.fillRect(i*8,0,3.5,32)
-steel.fillStyle='#b9c5cf';steel.fillRect(0,13,256,6);steel.fillRect(0,0,256,2);steel.fillRect(0,30,256,2)
+steel.fillStyle='#a9acb2';steel.fillRect(0,0,256,32)
+steel.fillStyle='#44474c';for(let i=0;i<32;i++)steel.fillRect(i*8,0,3.5,32)
+steel.fillStyle='#bec1c7';steel.fillRect(0,13,256,6);steel.fillRect(0,0,256,2);steel.fillRect(0,30,256,2)
 map.needsUpdate=true;map.anisotropy=8
 const metal=new T.MeshStandardMaterial({map,roughness:.3}),roller=new T.CylinderGeometry(1,1,1,32)
 // The flat ends use one plain spot of the drawing.

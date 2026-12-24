@@ -1,12 +1,11 @@
 import * as T from 'three-office'
-// A graphite Logitech POP Mouse, wheel end toward -Z. Its paint is bluish so that it looks grey
-// under the warm desk lamp. The desk mat is .0375 below the origin, and the top stays under .067 so
-// a hand can rest on it. The drawing on top follows a plan view that is 172 wide and 306 long,
-// centered on (0,0) with the wheel end up.
+// A graphite Logitech POP Mouse, wheel end toward -Z. The desk mat is .0375 below the origin, and
+// the top stays under .067 so a hand can rest on it. The drawing on top follows a plan view that is
+// 172 wide and 306 long, centered on (0,0) with the wheel end up.
 export function buildPopMouse(mouse,{obj,texture}){
 const pi=Math.PI,S=.3/306,COUNT=72,RIM=-.01
-const cover=new T.MeshStandardMaterial({color:'#637380',roughness:.5}),under=new T.MeshStandardMaterial({color:'#434d57',roughness:.6})
-const gap=new T.MeshStandardMaterial({color:'#141416',roughness:.7}),wheel=new T.MeshStandardMaterial({color:'#3d464f',roughness:.4})
+const cover=new T.MeshStandardMaterial({color:'#4d4f54',roughness:.5}),under=new T.MeshStandardMaterial({color:'#36383c',roughness:.6})
+const gap=new T.MeshStandardMaterial({color:'#141416',roughness:.7}),wheel=new T.MeshStandardMaterial({color:'#2f3135',roughness:.4})
 // Straight sides between two half circles.
 const edge=Array.from({length:COUNT},(_,i)=>{
  const a=(i+.5)/COUNT*2*pi
@@ -31,13 +30,13 @@ function dome(rings,isTop,color){
 
 const [paint,{map}]=texture(360,628)
 paint.scale(2,2);paint.translate(90,157)
-paint.fillStyle='#637380';paint.fillRect(-90,-157,180,314)
+paint.fillStyle='#4d4f54';paint.fillRect(-90,-157,180,314)
 const pill=(w,h,y,color)=>{paint.fillStyle=color;paint.beginPath();paint.roundRect(-w/2,y-h/2,w,h,w/2);paint.fill()}
 // The split between the buttons, and the inset panel around the wheel.
 paint.fillStyle='#141416';paint.fillRect(-1.6,-157,3.2,42);paint.fillRect(-1.6,-4,3.2,44)
-pill(70,134,-60,'#768898');pill(60,124,-60,'#141416');pill(54,118,-60,'#4d5963');pill(36,64,-80,'#1b1b1e')
-paint.strokeStyle='#c2d2de';paint.lineWidth=4;paint.beginPath();paint.arc(0,-27,8.5,0,2*pi);paint.stroke()
-paint.fillStyle='#c2d2de';paint.font='600 25px "Trebuchet MS", sans-serif';paint.textAlign='center';paint.textBaseline='middle';paint.fillText('logi',0,84)
+pill(70,134,-60,'#66696f');pill(60,124,-60,'#141416');pill(54,118,-60,'#3c3e43');pill(36,64,-80,'#1b1b1e')
+paint.strokeStyle='#c9ccd2';paint.lineWidth=4;paint.beginPath();paint.arc(0,-27,8.5,0,2*pi);paint.stroke()
+paint.fillStyle='#c9ccd2';paint.font='600 25px "Trebuchet MS", sans-serif';paint.textAlign='center';paint.textBaseline='middle';paint.fillText('logi',0,84)
 map.needsUpdate=true;map.anisotropy=8
 
 const printed=new T.MeshStandardMaterial({map,roughness:.5})
