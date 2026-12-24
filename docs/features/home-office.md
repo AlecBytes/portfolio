@@ -16,7 +16,8 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
 | Object names, descriptions and links | `content.js`. Ids match the targets in `room.js`. |
-| Expanded controls, dialogs and the violin story | `OfficeExperience.jsx`, `OfficeDialog.jsx`, `ViolinStory.jsx` |
+| Expanded controls | `OfficeExperience.jsx` |
+| Object list, dialogs and the violin story, in the hero and expanded | `OfficeObjects.jsx`, `OfficeDialog.jsx`, `ViolinStory.jsx` |
 
 The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Runtime assets are in [public/office](../../public/office).
 
@@ -24,9 +25,20 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 
 - Expanding is one continuous move. The room grows from its place in the hero, the rest of the page floats away and the 3D graph keeps running behind it. Closing reverses it from any camera angle. See [ADR 0006](../decisions/0006-home-graph-3d.md).
 - With reduced motion the page only fades, and the graph stays a still.
-- The hero offers only Expand. The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both. Its canvas ignores the pointer so gestures scroll the page. Rotation, zoom, objects and audio belong to the expanded view.
+- Objects work in the hero and in the expanded view. The rest of the hero's gestures belong to the page, so a visitor can always scroll past it:
+
+  | Input | Hero | Expanded |
+  | --- | --- | --- |
+  | Click, tap and object list | Yes | Yes |
+  | Drag to rotate | Mouse only | Yes |
+  | Wheel and pinch | Scroll or zoom the page | Zoom the room |
+  | Arrow keys, plus, minus and 0 | No | Yes |
+
+- Expanding keeps the angle a visitor left the hero at. Closing eases back to the opening view.
+- A tap that misses takes the nearest object within 18 pixels, because the lamp and other small objects are hard to hit on a phone.
+- The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both.
 - Loading starts after the page is idle. With reduced motion the hero keeps its still and downloads nothing until a visitor chooses Resume or Expand.
-- Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around.
+- Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around. A paused hero draws only while a visitor turns it, clicks the lamp or watches an action they started.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
 - It is night. The general light stays low, and the lamp, monitor, sign, computer and moon do the work. Only the lamp casts shadows, because each shadow redraws the room every frame. The moon projects a picture of the window panes instead, so update the pane corners in `lighting.js` if the window moves. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads. Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.

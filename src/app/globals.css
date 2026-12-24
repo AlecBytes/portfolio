@@ -341,8 +341,7 @@ main:has(> .home-hero){
   --office-edge: max(1rem, env(safe-area-inset-bottom));
 }
 
-.office a:focus-visible,
-.office button:focus-visible{
+:is(.office, .office-objects, .office-dialog) :is(a, button):focus-visible{
   @apply outline outline-2 outline-offset-2 outline-accent;
 }
 
@@ -393,6 +392,10 @@ main:has(> .home-hero){
 
 .office-objects:not(:focus-within){
   @apply sr-only;
+}
+
+.home-hero-office .office-objects{
+  @apply left-0 top-0 max-h-full;
 }
 
 .office-objects button{

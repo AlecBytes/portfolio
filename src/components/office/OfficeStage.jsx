@@ -7,14 +7,14 @@ import poster from "../../../public/office/office-poster.webp"
 
 // A place the office can appear. It shows the still until it holds the live canvas, and
 // again if WebGL, a script or a texture fails. className must position it.
-const OfficeStage = ({interactive = false, sizes, className, ...props}) => {
+const OfficeStage = ({isExpanded = false, sizes, className, ...props}) => {
     const { liveNode, registerStage } = useOffice()
     const [node, setNode] = useState(null)
     const isLive = node !== null && liveNode === node
 
     useLayoutEffect(() => {
-        if (node) return registerStage({ node, interactive })
-    }, [node, interactive, registerStage])
+        if (node) return registerStage({ node, isExpanded })
+    }, [node, isExpanded, registerStage])
 
     return (
         <div ref={setNode} className={clsx("isolate overflow-hidden", className)} {...props}>

@@ -1,11 +1,13 @@
 "use client"
 import Link from "next/link"
 import { Maximize2 } from "lucide-react"
+import OfficeDialog from "@/components/office/OfficeDialog"
+import OfficeObjects from "@/components/office/OfficeObjects"
 import OfficeStage from "@/components/office/OfficeStage"
 import { useOffice } from "@/components/office/OfficeProvider"
 
 const HeroOffice = () => {
-    const { expandRef } = useOffice()
+    const { expandRef, isExpanded } = useOffice()
 
     return (
         <div className="home-hero-office">
@@ -23,6 +25,10 @@ const HeroOffice = () => {
                     Expand<span className="sr-only"> the home office</span>
                 </Link>
             </div>
+
+            <OfficeObjects />
+            {/* The expanded office shows its own. */}
+            {!isExpanded && <OfficeDialog />}
         </div>
     )
 }

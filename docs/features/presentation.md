@@ -24,7 +24,7 @@ A 3D graph runs behind the header, the text and the office. A green pulse perfor
 - Reserve green for the search and the primary action. Use lavender for other emphasis and monospace only for small technical lines.
 - Change the still and the renderer together so the scene fades in without a jump.
 - The one Pause button, beside the sound button, stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and while a story is open. It keeps running behind the expanded office, on `/office` and on the inner pages, where it is fixed to the window. Text outside a card there needs the halo and patch. With reduced motion the still shows a search in progress.
-- A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text and the room never do. Neither does the expanded office, which keeps its own gestures. The canvas itself ignores the pointer and is hidden from assistive technology.
+- A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text, stories and the room never do. The live room prevents the default action of its own clicks, which is how the backdrop knows. Neither does the expanded office, which keeps its own gestures. The canvas itself ignores the pointer and is hidden from assistive technology.
 
 ## Motion and access
 

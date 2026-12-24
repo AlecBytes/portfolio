@@ -61,7 +61,7 @@ const moveRoom = (stage, from) => {
 }
 
 // Shares one office between the homepage hero, the overlay and /office. The newest
-// interactive stage gets the canvas. When it goes away, the canvas returns to the hero.
+// expanded stage gets the canvas. When it goes away, the canvas returns to the hero.
 const OfficeProvider = ({children}) => {
     const reduceMotion = useReducedMotionPreference()
     const isMuted = useIsMuted()
@@ -70,17 +70,24 @@ const OfficeProvider = ({children}) => {
     const [engine, setEngine] = useState(null)
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
+    const [storyStage, setStoryStage] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
     const expandRef = useRef(null)
     const leavingRoom = useRef(null)
     const lastStage = useRef(null)
 
-    const activeStage = stages.filter(({interactive}) => interactive).at(-1) ?? stages.at(-1) ?? null
+    const activeStage = stages.filter((stage) => stage.isExpanded).at(-1) ?? stages.at(-1) ?? null
     const pausePreference = motionChoice ?? reduceMotion
     const isPaused = pausePreference ?? false
     const canAnimate = pausePreference === false
-    const isExpanded = activeStage?.interactive ?? false
+    const isExpanded = activeStage?.isExpanded ?? false
+
+    // A story closes with the hero, overlay or page it was opened from.
+    if (activeStage !== storyStage) {
+        setStoryStage(activeStage)
+        setSelection(null)
+    }
 
     // A paused hero looks the same as its poster, so the 3D download waits until it is needed.
     const isNeeded = activeStage !== null && (isExpanded || canAnimate)
@@ -158,7 +165,7 @@ const OfficeProvider = ({children}) => {
         if (!activeStage || !previous || reduceMotion) return
 
         if (room) moveRoom(activeStage.node, room)
-        else if (activeStage.interactive && previous.node.isConnected && previous !== activeStage) {
+        else if (activeStage.isExpanded && previous.node.isConnected && previous !== activeStage) {
             moveRoom(activeStage.node, measureRoom(previous.node))
         }
     }, [activeStage, reduceMotion])
