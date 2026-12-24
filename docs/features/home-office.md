@@ -7,6 +7,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Change | File in [src/components/office](../../src/components/office) |
 | --- | --- |
 | Furniture, characters, camera and gestures | `scene/room.js` |
+| Les Paul on the wall | `scene/guitar.js` |
 | Monitor code, coding agent or rain | `scene/algorithms.js`, `scene/agent.js`, `scene/weather.js` |
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
