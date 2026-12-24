@@ -9,6 +9,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Furniture, characters, camera and gestures | `scene/room.js` |
 | Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
 | Baseball and 8 ball on the shelves | `scene/baseball.js`, `scene/billiard.js` |
+| Books above the sign, their titles and sizes | `scene/books.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
 | Lights, moonlight, reflections and color response | `scene/lighting.js` |
@@ -36,6 +37,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
   | Wheel and pinch | Scroll or zoom the page | Zoom the room |
   | Arrow keys, plus, minus and 0 | No | Yes |
 
+- The wheel zooms toward whatever is under the pointer when the zoom starts, and a pinch toward the fingers. The closest zoom is set so the book titles can be read.
 - Expanding keeps the angle a visitor left the hero at. Closing eases back to the opening view.
 - A tap that misses takes the nearest object within 18 pixels, because the lamp and other small objects are hard to hit on a phone.
 - The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both.
