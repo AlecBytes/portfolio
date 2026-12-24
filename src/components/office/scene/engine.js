@@ -114,6 +114,11 @@ export async function createEngine({ onSelect, onLost, onRestored }) {
             isPaused = value
             updateLoop()
         },
+        // While paused, the headphones change place at once instead of in motion.
+        setHeadphones(value) {
+            room.setHeadphones(value)
+            if (!frame) draw()
+        },
         setDialogOpen(value) {
             isDialogOpen = value
             updateLoop()

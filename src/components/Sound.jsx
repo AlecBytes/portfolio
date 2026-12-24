@@ -1,5 +1,6 @@
 "use client"
 import React, { useEffect, useRef, useState, useSyncExternalStore } from "react"
+import { createPortal } from "react-dom"
 import { motion } from 'framer-motion'
 import { Volume, Volume2, VolumeX } from "lucide-react"
 
@@ -109,10 +110,41 @@ export const holdMusic = () => {
 
 const isMusicHeld = () => holds > 0
 
+// Whether music is on, as the button shows it. A hold does not count as turning it off.
+let isOn = false
+
+const setIsOn = (value) => {
+    isOn = value
+    subscribers.forEach((callback) => callback())
+}
+
+const getIsMuted = () => !isOn || !getPreference() || getVolume() === 0
+
+export const useIsMuted = () => useSyncExternalStore(subscribe, getIsMuted, () => true)
+
+// The expanded office is a modal dialog, which puts the page's own button out of reach. The
+// controls move into this slot while it is mounted. The audio element stays put and keeps playing.
+let slot = null
+let hasReturned = false
+
+const setSlot = (node) => {
+    slot = node
+    hasReturned = node === null
+    subscribers.forEach((callback) => callback())
+}
+
+const getSlot = () => slot
+const getHasReturned = () => hasReturned
+
+export const SoundSlot = ({className}) => <div ref={setSlot} className={className} />
+
 const Sound = () => {
     const audioRef = useRef(null)
     const buttonRef = useRef(null)
     const [isPlaying, setIsPlaying] = useState(false)
+    const [hasAppeared, setHasAppeared] = useState(false)
+    const slot = useSyncExternalStore(subscribe, getSlot, () => null)
+    const hasReturned = useSyncExternalStore(subscribe, getHasReturned, () => false)
     const musicEnabled = useSyncExternalStore(subscribe, getPreference, () => false)
     const isHeld = useSyncExternalStore(subscribe, isMusicHeld, () => false)
     const volume = useSyncExternalStore(subscribe, getVolume, () => DEFAULT_VOLUME)
@@ -171,26 +203,15 @@ const Sound = () => {
 
     const PlayingIcon = volume === 0 ? Volume : Volume2
 
-    return (
-        <div className='sound-control fixed top-4 right-2.5 xs:right-4 z-50 group'>
-
-            <audio
-                ref={audioRef}
-                loop
-                preload="none"
-                onPlay={() => setIsPlaying(true)}
-                onPause={() => setIsPlaying(false)}
-            >
-                <source src={"/audio/invasion-freebeats.mp3"} type="audio/mpeg" />
-                your browser does not support the audio element
-            </audio>
-            
+    const controls = (
+        <div className={`sound-control fixed top-4 right-2.5 xs:right-4 z-50 group ${hasReturned ? "sound-returned" : ""}`}>
         <motion.button
 
             ref={buttonRef}
             onClick={toggle}
-            initial={{scale: 0}}
+            initial={hasAppeared ? false : {scale: 0}}
             animate={{scale: 1}}
+            onAnimationComplete={() => setHasAppeared(true)}
             transition={{delay: 1}}
 
             className='w-10 h-10 xs:w-14 xs:h-14 text-foreground rounded-full flex items-center justify-center cursor-pointer z-50 p-2.5 xs:p-4 custom-bg'
@@ -227,6 +248,29 @@ const Sound = () => {
                 </div>
             )}
         </div>
+    )
+
+    return (
+        <>
+            <audio
+                ref={audioRef}
+                loop
+                preload="none"
+                onPlay={() => {
+                    setIsPlaying(true)
+                    setIsOn(true)
+                }}
+                onPause={() => {
+                    setIsPlaying(false)
+                    if(!isMusicHeld()) setIsOn(false)
+                }}
+            >
+                <source src={"/audio/invasion-freebeats.mp3"} type="audio/mpeg" />
+                your browser does not support the audio element
+            </audio>
+
+            {slot ? createPortal(controls, slot) : controls}
+        </>
     )
 }
 

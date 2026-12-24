@@ -42,29 +42,32 @@ function pond(t){
 }
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
 for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.14,.68,1,1.57);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
-// Under-desk hanger and wireless over-ear headphones on the PC side.
+// Under-desk hanger and wireless over-ear headphones on the PC side. They hang here while music
+// plays, and Alec wears them while it is muted.
+const headset=group(scene,.67,.637,-.445),headsetHook=headset.position.clone()
+headset.rotation.y=-.22
+const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(headset)
 {
  const hook=group(scene,.67,.975,-.55)
  box(hook,black,0,-.019,0,.17,.038,.13)
  box(hook,dark,0,-.085,0,.069,.14,.057)
  box(hook,dark,0,-.145,.082,.085,.039,.21)
  box(hook,dark,0,-.119,.174,.085,.075,.036)
- const headset=group(hook,0,-.338,.105)
- headset.rotation.y=-.22
  const shell='#534962',pad='#171525',accent='#a879ee'
  function band(radius,width,start,end,color){
   const arc=new T.Mesh(new T.TorusGeometry(radius,width,8,32,end-start),material(color))
   arc.rotation.z=start;arc.scale.z=1.8;arc.castShadow=true
-  headset.add(arc)
+  headsetBand.add(arc)
  }
  band(.248,.021,0,pi,shell)
  band(.224,.011,.4,pi-.4,pad)
  band(.263,.006,.12,pi-.12,accent)
  for(const s of [-1,1]){
-  box(headset,silver,s*.248,-.045,0,.025,.122,.055)
-  box(headset,shell,s*.248,-.004,0,.047,.085,.082)
-  const cup=group(headset,s*.228,-.155,0)
-  cup.rotation.z=-s*.15
+  const slider=group(headset)
+  box(slider,silver,0,-.045,0,.025,.122,.055)
+  box(slider,shell,0,-.004,0,.047,.085,.082)
+  const cup=group(headset,0,-.155,0)
+  headsetSides.push({s,slider,cup})
   function layer(x,radius,depth,color){
    const piece=cyl(cup,color,s*x,0,0,radius,depth)
    piece.rotation.z=pi/2;piece.scale.x=1.2
@@ -76,6 +79,16 @@ for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.14,.68,1,1.57);for(let i=0;i<
   layer(.076,.066,.009,shell)
   const cushion=obj(cup,new T.TorusGeometry(.088,.03,8,24),pad,-s*.079,0,0)
   cushion.rotation.y=pi/2;cushion.scale.y=1.2
+ }
+}
+// The band opens from its hanging shape to fit the head. spread holds the cups clear of the ears.
+function flexHeadset(fit,spread){
+ const wide=1+.39*fit+.3*spread
+ headsetBand.scale.set(wide,1+.4*fit,1+.15*fit)
+ for(const {s,slider,cup} of headsetSides){
+  slider.position.x=s*.248*wide
+  cup.position.x=s*(.228+.097*fit+.09*spread)
+  cup.rotation.z=-s*(.15-.1*fit)
  }
 }
 box(scene,dark,-.54,1.13,-.76,3.23,.025,.98)
@@ -430,7 +443,7 @@ function mouseArm(sleeve,side,mouse){
   const lift=.137*4*reach*(1-reach)
   palm.position.set(T.MathUtils.lerp(keyX,home-man.position.x,reach)+dx,1.307+.006*reach+lift+.008*Math.sin(16*t+side-1)*(1-rest),-.74-.11*reach+dz)
   const {free,sweep}=pose
-  shoulder.set(side*.355,.79*Math.cos(torso.rotation.x)+torso.position.y,torso.position.z+.79*Math.sin(torso.rotation.x)+.003)
+  shoulder.set(side*.355,.79,0).applyQuaternion(torso.quaternion).add(torso.position);shoulder.z+=.003
   // Start with bent elbows in front, open wide, then reach overhead.
   const angle=-.58+1.93*sweep
   const span=.36+.81*sweep+.265*Math.sin(pi*sweep)
@@ -453,10 +466,25 @@ function mouseArm(sleeve,side,mouse){
    palm.rotation.z=side*hold*1.42
    for(const digit of fingers)digit.rotation.x=-1.2*hold
   }
+  const {away,grab,join,cups,release}=pose.wear
+  const hold=(side>0?grab:join)*(1-release),raised=(side>0?cups:join)*(1-release)
+  if(side>0)palm.position.lerp(gripPoint.set(.86,1.25,-.17),away*(1-release))
+  if(hold){
+   // The right hand lifts the band off its hook, then each hand takes a cup.
+   const cup=headsetSides[side>0?1:0].cup.position
+   gripPoint.set(cup.x+side*.13,cup.y-.02,0)
+   if(side>0)gripPoint.lerp(bandGrip,1-cups)
+   man.worldToLocal(headset.localToWorld(gripPoint))
+   palm.position.lerp(gripPoint,hold)
+   palm.position.x+=side*.2*Math.sin(pi*release)
+   palm.rotation.x=T.MathUtils.lerp(palm.rotation.x,.9*raised-.5*(hold-raised),hold)
+   palm.rotation.z=-side*1.45*raised
+   for(const digit of fingers)digit.rotation.x=-.75*(hold-raised)+.25*raised
+  }
   axis.subVectors(palm.position,shoulder)
   const distance=axis.length(),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
   axis.normalize()
-  bend.set(side*(.26+reach*.24+.37*free),-1+sweep,.2+.8*free).projectOnPlane(axis).normalize()
+  bend.set(side*(.26+reach*.24+.37*free+.5*raised),-1+sweep,.2+.8*free-.35*raised).projectOnPlane(axis).normalize()
   elbow.copy(shoulder).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)))
   sleeve.quaternion.setFromUnitVectors(down,axis.subVectors(elbow,shoulder).normalize())
   fore.position.copy(elbow)
@@ -693,6 +721,43 @@ function animateDog(t){
  turtleShade.position.x=pet.position.x;turtleShade.position.z=pet.position.z
 }
 
+// Putting the headphones on, in seconds. Taking them off plays the same moves backward, so a
+// change of mind turns around from wherever the hands are.
+const WEAR=3.6,bandGrip=new T.Vector3(-.22,.12,.05),besideDesk=new T.Vector3(.4,.78,.2)
+// Relative to the head: in front of the chin, up past the face with the band just over the hair,
+// then down onto the ears.
+const overHead=new T.CatmullRomCurve3([[0,-.2,-.56],[0,.17,-.4],[0,.225,-.09],[0,.105,0]].map(a=>new T.Vector3(...a)))
+const fitTurn=new T.Quaternion(),bandTilt=new T.Quaternion(),sideways=new T.Vector3(1,0,0),fitPoint=new T.Vector3()
+let wearTime=WEAR,wearGoal=WEAR,queuedBreak=null
+const isWearing=()=>wearTime!==wearGoal&&breakTime===null
+function setHeadphones(on){wearGoal=on?WEAR:0}
+function advanceHeadset(delta,motionOn){
+ if(!motionOn)wearTime=wearGoal
+ else if(isWearing())wearTime+=T.MathUtils.clamp(wearGoal-wearTime,-delta,delta)
+ if(queuedBreak!==null&&wearTime===wearGoal){const next=queuedBreak;queuedBreak=null;startBreak(next)}
+}
+function wearPose(){
+ const step=(a,b)=>T.MathUtils.smoothstep(wearTime,a,b)
+ return {away:step(0,.5),grab:step(.4,.95),join:step(1.4,2.05),cups:step(1.35,1.95),release:step(2.95,WEAR),
+  lean:step(.15,.9)-step(1.1,1.75),look:step(.05,.6)-step(1.1,1.7),
+  out:step(1.05,1.55),lift:step(1.35,2.2),over:step(1.95,2.95),
+  fit:step(1.4,2),spread:step(1.8,2.1)-step(2.65,2.95),level:step(1.45,2.1)-step(2.85,3.45)}
+}
+// Follows the head once worn, so nods, stretches and putts carry it along.
+function placeHeadset({out,lift,over,fit,spread}){
+ flexHeadset(fit,spread)
+ headset.position.copy(headsetHook).lerp(besideDesk,out)
+ headset.quaternion.copy(headsetTurn)
+ if(lift){
+  head.updateWorldMatrix(true,false)
+  // The band tips forward until it is over the head.
+  head.getWorldQuaternion(fitTurn).multiply(bandTilt.setFromAxisAngle(sideways,-.3*(1-over)))
+  headset.quaternion.slerp(fitTurn,lift)
+  headset.position.lerp(head.localToWorld(overHead.getPoint(over,fitPoint)),lift)
+ }
+ headset.updateMatrixWorld()
+}
+
 // One complete break. The work clock stops while the hands are away.
 // The outbound and return trips share the same footfalls in reverse order.
 const startPoint=new T.Vector3(-.61,0,.73),stance=new T.Vector3(1.62,0,1.66)
@@ -753,6 +818,7 @@ let putting=false,breakTime=null,workOffset=0
 let nextBreak=9,deskSeconds=20,automatic=false,firstBreak=true
 function startBreak(index,auto=false){
  if(breakTime!==null)return
+ if(isWearing()){queuedBreak=index;return}
  automatic=auto
  putting=index===10
  breakTime=0
@@ -760,7 +826,7 @@ function startBreak(index,auto=false){
 function advanceBreak(delta,motionOn){
  if(breakTime===null&&motionOn&&delta>0){
   deskSeconds-=delta
-  if(deskSeconds<=0&&!contacts.size&&!pendingTap)startBreak(nextBreak,true)
+  if(deskSeconds<=0&&!contacts.size&&!pendingTap&&!isWearing())startBreak(nextBreak,true)
  }
  if(breakTime!==null&&(!automatic||motionOn))breakTime+=delta
 }
@@ -933,8 +999,9 @@ function render(t,agentTime,delta,motionOn){
  center.multiplyScalar(focus)
  cam.position.add(center);cam.lookAt(center.x,1.78+center.y,center.z)
  advanceBreak(delta,motionOn)
+ advanceHeadset(delta,motionOn)
  const active=breakTime!==null
- if(active){
+ if(active||isWearing()){
   workOffset+=Math.max(0,t-old)
  }
  const u=breakTime??0
@@ -945,13 +1012,17 @@ function render(t,agentTime,delta,motionOn){
  if(active&&breakTime>=(putting?18.4:8.17))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
  if(t!==old){pond(t);write(beat.typing,beat,agentTime);old=t}
- for(const move of arms)move(work,beat,pose)
+ const wear=pose.wear=wearPose()
+ torso.rotation.x-=.22*wear.lean;torso.rotation.z=-.3*wear.lean
  head.rotation.x=.164+.16*pose.sweep+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
  if(golf){
   head.rotation.y*=1-golf.ready
   head.rotation.x-=.19*golf.ready+.28*golf.bend
   head.rotation.y+=.53*(stepCurve(u,8.86,9.75)-stepCurve(u,10.8,11.5))
  }
+ head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
+ placeHeadset(wear)
+ for(const move of arms)move(work,beat,pose)
  lids.forEach(l=>l.scale.y=1-.96*Math.max(0,Math.cos(t*1.45+1))**260)
  pet.position.x=1.16+.37*Math.cos(t*.24);pet.position.z=1.33-.45*Math.sin(t*.24);pet.rotation.y=Math.atan2(-.45*Math.cos(t*.24),.37*Math.sin(t*.24));pet.position.y=.16+.008*Math.sin(7*t)
  if(golf){
@@ -964,7 +1035,7 @@ function render(t,agentTime,delta,motionOn){
  renderer.render(scene,cam)
 }
 return {
- canvas,attach,render,activate,resetView,dispose,
+ canvas,attach,render,activate,resetView,setHeadphones,dispose,
  compile:()=>renderer.compileAsync(scene,cam),
  orbit(x,y){yaw=clampYaw(yaw+x);pitch=clampPitch(pitch+y)},
  zoomBy(factor){zoom=clampZoom(zoom*factor)}

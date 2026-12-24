@@ -24,7 +24,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
-- The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the overlay is open or the recording plays. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.
+- Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
+- The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.
 
 ## Refresh the poster
 

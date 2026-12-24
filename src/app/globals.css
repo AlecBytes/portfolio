@@ -144,7 +144,6 @@ main:has(> .home-hero){
 
 /* The page floats away around the office, then back when it closes. Its layout, scroll
    position and focus stay as they were. */
-.sound-control,
 .home-pause,
 .home-page > header,
 .home-page > footer,
@@ -156,7 +155,7 @@ main:has(> .home-hero){
   transition: opacity 450ms ease;
 }
 
-:root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header, .home-page > footer, .home-hero-copy, .home-hero-controls){
+:root:has(.office-overlay) :is(.home-pause, .home-page > header, .home-page > footer, .home-hero-copy, .home-hero-controls){
   opacity: 0;
 }
 
@@ -382,7 +381,7 @@ main:has(> .home-hero){
   @apply flex items-center justify-center shrink-0 w-11 h-11 rounded-full transition-colors hover:text-accent;
 }
 
-/* Same corner as the site's sound button, which sits behind the overlay. */
+/* Same corner as the site's sound button, which moves beside it. */
 .office-corner{
   @apply absolute top-4 right-4;
 }
@@ -437,8 +436,13 @@ main:has(> .home-hero){
 
 @media (prefers-reduced-motion: no-preference){
   /* The controls arrive once the room is nearly in place. */
-  .office-overlay :is(.office-title, .office-toolbar, .office-close){
+  .office-overlay :is(.office-title, .office-toolbar, .office-sound, .office-close){
     animation: office-fade 300ms 350ms ease-out both;
+  }
+
+  /* Back on the page with the rest of the header. */
+  .sound-returned{
+    animation: office-fade 450ms ease-out;
   }
 
   /* A page arrives after a move. The header and graph stay. */
@@ -451,7 +455,6 @@ main:has(> .home-hero){
     animation: office-fade 600ms ease-out backwards;
   }
 
-  .sound-control,
   .home-pause,
   .home-page > header,
   .home-page > footer,
@@ -464,7 +467,7 @@ main:has(> .home-hero){
     transition: --backdrop-edge 700ms ease;
   }
 
-  :root:has(.office-overlay) :is(.sound-control, .home-pause, .home-page > header){
+  :root:has(.office-overlay) :is(.home-pause, .home-page > header){
     transform: translateY(-4rem);
   }
 
@@ -537,6 +540,31 @@ main:has(> .home-hero){
 @media (min-width: 1024px){
   :root:has(.home-pause) .sound-volume{
     right: calc(100% + 4rem);
+  }
+}
+
+/* In the expanded office, the sound button sits beside Close at the same size. */
+:root:has(.office-overlay) .office-sound .sound-control{
+  @apply absolute top-4;
+  right: 4.25rem;
+}
+
+.office-overlay .office-sound .sound-control > button{
+  @apply w-11 h-11 p-3;
+}
+
+:root:has(.home-pause) .office-sound .sound-volume{
+  right: 100%;
+  padding-right: 0.5rem;
+}
+
+:root:has(.home-pause) .office-sound .sound-volume > div{
+  @apply h-11;
+}
+
+@media (max-width: 479px){
+  .office-overlay .office-title{
+    @apply left-4 right-auto mx-0 top-6;
   }
 }
 
