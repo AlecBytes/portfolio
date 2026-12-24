@@ -4,6 +4,7 @@ import {weather} from './weather.js'
 import {buildLesPaul} from './guitar.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
+import {buildTortoise} from './tortoise.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -559,9 +560,7 @@ for(let j of [-1,1]){
 
 }
 let pet=target(5,scene,1.5,.16,1.36)
-ball(pet,wood,0,.075,0,.315,.219,.246);ball(pet,'#e26235',-.298,.024,0,.126,.112,.097)
-for(let j of [-1,1]){ball(pet,black,-.35,.068,j*.076,.018,.02,.018);for(let k of [-1,1])ball(pet,red,j*.177,-.054,k*.154,.081,.092,.079)}
-for(let i=0;i<6;i++)ball(pet,gold,.177*Math.sin(i*pi/3),.227,.129*Math.cos(i*pi/3),.077,.038,.063)
+const walkTortoise=buildTortoise(pet,{obj,ball,rod,group,texture})
 // Framed sunset print, inset into a walnut and brass surround
 const photo=group(side,-1.52,2.93,.12)
 box(photo,brown,0,0,0,1.32,1.06,.115)
@@ -1034,7 +1033,9 @@ function render(t,agentTime,delta,motionOn,music){
  placeHeadset(wear)
  for(const move of arms)move(work,beat,pose)
  lids.forEach(l=>l.scale.y=1-.96*Math.max(0,Math.cos(t*1.45+1))**260)
- pet.position.x=1.16+.37*Math.cos(t*.24);pet.position.z=1.33-.45*Math.sin(t*.24);pet.rotation.y=Math.atan2(-.45*Math.cos(t*.24),.37*Math.sin(t*.24));pet.position.y=.16+.008*Math.sin(7*t)
+ // The lap starts with the tortoise's head toward the opening view.
+ const lap=t*.24-2.72
+ pet.position.x=1.16+.37*Math.cos(lap);pet.position.z=1.33-.45*Math.sin(lap);pet.rotation.y=Math.atan2(-.45*Math.cos(lap),.37*Math.sin(lap));walkTortoise(t)
  if(golf){
   const aside=stepCurve(Math.min(u,18.4-u),0,3.3)
   pet.position.x+=(.42-pet.position.x)*aside
