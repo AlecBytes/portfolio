@@ -5,6 +5,9 @@ import {buildLesPaul} from './guitar.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
+import {buildController} from './controller.js'
+import {buildPopMouse} from './mouse.js'
+import {buildMasterMouse} from './masterMouse.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
@@ -195,13 +198,9 @@ for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
 const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 box(scene,black,-.62,1.16,-.57,1.12,.05,.41)
 for(let i=0;i<14;i++)for(let j=0;j<5;j++)box(scene,i*j&&i<13?cream:silver,-1.125+i*.077,1.204,-.72+j*.074,.069,.046,.065)
-function makeMouse(x){
- const base=group(scene,x,1.18,-.56)
- ball(base,black,0,0,0,.106,.07,.153)
- box(base,mint,0,.06,.02,.024,.01,.048)
- return base
-}
-const leftMouse=makeMouse(-1.48),rightMouse=makeMouse(.23)
+const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
+buildPopMouse(leftMouse,{obj,texture})
+buildMasterMouse(rightMouse,{obj,group,texture})
 
 // Magnetic charging stand and iPhone share the existing project hit target.
 {
@@ -284,8 +283,9 @@ let game=target(1,scene,-.41,1.32,-1.22);game.rotation.x=-.22
 box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
 for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
 for(let x of [.044,.094])ball(game,red,x,x-.15,.053,.021,.021,.016)
-let pad=target(3,scene,.16,1.29,-1.22);ball(pad,purple,0,0,0,.29,.13,.109)
-for(let j of [-1,1]){ball(pad,purple,.2*j,-.04,0,.105,.17,.097).rotation.z=j*.34;ball(pad,black,.14*j,.017,.094,.057,.057,.032)}
+// Turned slightly toward the opening view.
+const pad=target(3,scene,.16,1.1425,-1.14);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
+buildController(pad,{obj,box,ball,cyl,group,texture})
 // Latte on a walnut coaster at the near left corner.
 {
  const latte=group(scene,-2.67,1.125,-.55)
@@ -431,6 +431,8 @@ for(let s of [-1,1])for(let i=0;i<10;i++){
 // Aim the upper arm and forearm at a moving palm without stretching either bone.
 function mouseArm(sleeve,side,mouse){
  const home=mouse.position.x,keyX=side*.236
+ // The right mouse is taller and slopes down toward its buttons.
+ const [rise,tip]=side>0?[.036,.2]:[.006,0]
  const V=T.Vector3,shoulder=sleeve.position,upper=.51,lower=.714
  stroke(sleeve,skin,[[0,-.24,0],[0,-.34,0],[0,-upper,0]],[.106,.095,.077])
  const fore=group(man),palm=group(man)
@@ -452,7 +454,7 @@ function mouseArm(sleeve,side,mouse){
   const {reach,dx,dz,click}=m.side===side?m:idleMouse
   mouse.position.set(home+dx,1.18,-.56+dz)
   const lift=.137*4*reach*(1-reach)
-  palm.position.set(T.MathUtils.lerp(keyX,home-man.position.x,reach)+dx,1.307+.006*reach+lift+.008*Math.sin(16*t+side-1)*(1-rest),-.74-.11*reach+dz)
+  palm.position.set(T.MathUtils.lerp(keyX,home-man.position.x,reach)+dx,1.307+rise*reach+lift+.008*Math.sin(16*t+side-1)*(1-rest),-.74-.11*reach+dz)
   const {free,sweep}=pose
   shoulder.set(side*.355,.79,0).applyQuaternion(torso.quaternion).add(torso.position);shoulder.z+=.003
   // Start with bent elbows in front, open wide, then reach overhead.
@@ -461,7 +463,7 @@ function mouseArm(sleeve,side,mouse){
   palm.position.x=T.MathUtils.lerp(palm.position.x,shoulder.x+side*span*Math.cos(angle),free)
   palm.position.y=T.MathUtils.lerp(palm.position.y,shoulder.y+span*Math.sin(angle)-.12*(1-sweep),free)+.14*Math.sin(pi*free)
   palm.position.z=T.MathUtils.lerp(palm.position.z,shoulder.z-.65+.49*sweep,free)
-  palm.rotation.set(free*(.12+1.43*sweep),side*((.19*(1-reach)-.04*reach)*(1-free)-.65*free*(1-sweep)),0)
+  palm.rotation.set(free*(.12+1.43*sweep)-tip*reach*(1-free),side*((.19*(1-reach)-.04*reach)*(1-free)-.65*free*(1-sweep)),0)
   for(const digit of fingers)digit.rotation.x=.36*sweep
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
