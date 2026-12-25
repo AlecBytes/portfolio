@@ -1,15 +1,23 @@
 import * as T from 'three-office'
 
-// One stretch break. Alec pushes off the desk, stands with his hands on his thighs, reaches up with
-// his fingers laced, lets his arms fall open and sits down again the way he got up.
+// One stretch break. Alec pushes the chair back with his arms and legs, stands with his hands on his
+// thighs, reaches up with his fingers laced, lets his arms fall open and sits down the way he got up.
 export const STRETCH=9.7
+// How far he pushes the chair back, how much further it rolls as he leaves the seat, and where he
+// stands between it and the desk. AHEAD is how far that is in front of the chair he pushed.
+const SEAT=.32,PUSH=.5,SLIP=.2
+export const STAND_Z=.44,AHEAD=SEAT+PUSH-STAND_Z
 const V=T.Vector3,ease=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp,pi=Math.PI
 
 // Getting out of the chair takes 2.73 seconds. v counts from the nearer end of the break, so sitting
 // down plays it backward. A putt starts and ends with the same moves.
 export function chairMoves(v){
- const shift=ease(v,1.42,2.52)
- return {free:ease(v,0,.42),roll:ease(v,.32,1.56),off:ease(v,.78,1.42),rise:ease(v,1.68,2.73),shift,lean:4*shift*(1-shift),stand:ease(v,2.02,2.73)}
+ const shift=ease(v,1.5,2.55),seat=SEAT+PUSH*ease(v,.36,1.5)
+ return {free:ease(v,0,.42),seat,chair:seat+SLIP*ease(v,1.55,2.05),off:ease(v,1.06,1.62),rise:ease(v,1.68,2.73),shift,lean:4*shift*(1-shift),stand:ease(v,2.02,2.73),
+  // His back presses into the chair as he pushes.
+  press:ease(v,.3,.7)-ease(v,1.1,1.6),
+  // His feet stay down until his legs are nearly straight. Then he tucks in the right and the left.
+  tuck:{[-1]:ease(v,1.02,1.5),1:ease(v,.84,1.32)}}
 }
 // The part on his feet, from 0 to STRETCH. sway leans to one side, then the other.
 export function reachMoves(u){
@@ -58,6 +66,8 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
    face(thigh,fingers.copy(along).setX(along.x-side*.22),facing.negate())
    thigh.elbow.set(side*.9,-.3,.8);thigh.curl=-.22
    mix(hand,thigh,off)
+   // Up and over the edge of the desk.
+   hand.at.y+=.13*Math.sin(pi*off)
   }
   if(stand){
    // Walking, the arm swings from the shoulder and bends as it comes forward.
