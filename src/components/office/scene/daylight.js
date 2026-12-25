@@ -1,5 +1,5 @@
 import * as T from 'three-office'
-import {SUNRISE,SUNSET,TWILIGHT} from '../time.js'
+import {MOONRISE,MOONSET,SUNRISE,SUNSET,TWILIGHT} from '../time.js'
 // What the light is like at every hour. Values between two rows are blended.
 // sky and ground fill the room, front comes from the open side, and sun shines through the window.
 // zenith, horizon and land color the view outside. glow scales the small lights of the sign,
@@ -22,7 +22,8 @@ const table=[
 
 const {smoothstep,lerp,degToRad}=T.MathUtils
 const look=Object.fromEntries(Object.entries(table[0][1]).map(([name,value])=>[name,value.isColor?value.clone():value]))
-look.toSun=new T.Vector3()
+look.toSun=new T.Vector3();look.toMoon=new T.Vector3();look.moonColor=new T.Color()
+const moonLow=new T.Color('#ffb45e'),moonHigh=new T.Color('#fff8e8')
 // Returns the same object every time. Read it before the next call.
 export function daylightAt(hour){
  const i=table.findIndex(([end])=>hour<end),[start,from]=table[i-1],[end,to]=table[i],k=smoothstep(hour,start,end)
@@ -44,6 +45,17 @@ export function daylightAt(hour){
  // The night painting, with its moon and rain, takes over from the live sky.
  look.night=look.isDay?0:smoothstep(look.dark,.55,TWILIGHT)
  look.moon=smoothstep(look.dark,.3,1.6)
+ // The moon crosses the same way in a lower arc, so most of the night it hangs in the open sky
+ // between the trees and the oak. Near the horizon it is larger and golden.
+ const trip=((hour-MOONRISE+24)%24)/(MOONSET-MOONRISE+24),climb=Math.sin(Math.PI*Math.min(1,trip))**.6
+ // Its glow and reflection fade in and out while the trees still hide it.
+ look.moonUp=smoothstep(climb,0,.35)
+ look.moonX=lerp(.12,.95,trip);look.moonY=.345+.15*climb
+ look.moonSize=lerp(.036,.029,climb);look.moonTilt=lerp(.6,-.6,trip)
+ look.moonColor.lerpColors(moonLow,moonHigh,smoothstep(climb,.35,.85))
+ look.toMoon.set(3.6,4.38,lerp(-1.7,1.7,trip)).normalize()
+ // 1 when the sun touches the horizon, and 0 once it is well up.
+ look.sunLow=1-smoothstep(Math.sin(Math.PI*p),.12,.6)
  look.dusk=hour>SUNSET?smoothstep(look.dark,.1,.7)*(1-smoothstep(look.dark,1.6,2.4)):0
  // Beams show best when the sun is low.
  look.beam=look.sunLevel/13*lerp(1,.35,smoothstep(Math.sin(Math.PI*p),.3,.9))

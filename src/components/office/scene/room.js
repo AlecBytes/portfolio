@@ -1036,7 +1036,7 @@ function render(t,agentTime,delta,motionOn,music){
  const look=daylightAt(hour)
  if(isDaylit(hour))loadDay()
  showTime(hour,second)
- view.update(look,t,delta,motionOn)
+ view.update(look,t,delta,motionOn,yaw,pitch)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)
  drawSteam(t,yaw)
