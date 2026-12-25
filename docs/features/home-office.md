@@ -13,10 +13,13 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Computer under the desk, its parts, lights and fans | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
-| Lights, moonlight, reflections and color response | `scene/lighting.js` |
+| Colors, brightness and sun position for each hour | `scene/daylight.js` |
+| Lights, sun and moon through the window, reflections and color response | `scene/lighting.js`, with beams and dust in `scene/sunbeams.js` |
+| Watch, its hands and the time panel | `scene/watch.js`, `OfficeClock.jsx`, with shared times in `time.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
-| Monitor code, coding agent or rain | `scene/algorithms.js`, `scene/agent.js`, `scene/weather.js` |
+| Monitor code and coding agent | `scene/algorithms.js`, `scene/agent.js` |
+| Lake, sky, rain, birds and fireflies outside | `scene/view.js`, `scene/weather.js` |
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
 | Object names, descriptions and links | `content.js`. Ids match the targets in `room.js`. |
@@ -46,7 +49,12 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around. A paused hero draws only while a visitor turns it, clicks the lamp or watches an action they started.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
-- It is night. The general light stays low, and the lamp, monitor, sign, computer and moon do the work. Only the lamp casts shadows, because each shadow redraws the room every frame. The moon projects a picture of the window panes instead, so update the pane corners in `lighting.js` if the window moves. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads. Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
+- The room opens at 10:08 PM, the time on the watch and in the still. Clicking the watch opens a panel that sets any hour, plays a whole day in 48 seconds or shows the visitor's own time, which never leaves the browser. The clock then runs in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
+- Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
+- The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
+- Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only once a visitor sets the time. If it fails, the window stays at night.
+- Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
 - The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.

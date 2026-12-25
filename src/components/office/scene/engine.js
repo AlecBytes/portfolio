@@ -1,4 +1,5 @@
 import { LoadingManager } from "three-office"
+import { OPENING_HOUR } from "../time"
 import { createRoom } from "./room"
 
 // office-poster.webp shows the room at this moment, so the live scene replaces it without a jump.
@@ -16,9 +17,15 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         assets.onLoad = resolve
         assets.onError = (url) => reject(new Error(`Could not load ${url}`))
     })
+    let time = { minutes: Math.floor(OPENING_HOUR * 60), isPlaying: false }
+    const timeListeners = new Set()
     const room = createRoom({
         select: onSelect,
         assets,
+        onTime: (next) => {
+            time = next
+            timeListeners.forEach((listener) => listener())
+        },
         onInput: () => {
             updateLoop()
             if (!frame) draw()
@@ -92,6 +99,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         updateLoop()
     })
     const resizeObserver = new ResizeObserver(() => {
+        room.remeasure()
         if (!frame) draw()
     })
     document.addEventListener("visibilitychange", updateLoop)
@@ -132,6 +140,14 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
             isDialogOpen = value
             updateLoop()
         },
+        // The same object until the minute changes, for useSyncExternalStore.
+        getTime: () => time,
+        subscribeToTime(listener) {
+            timeListeners.add(listener)
+            return () => timeListeners.delete(listener)
+        },
+        setTime: room.setTime,
+        playDay: room.playDay,
         activate: room.activate,
         orbit: room.orbit,
         zoomBy: room.zoomBy,

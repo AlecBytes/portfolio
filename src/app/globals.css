@@ -341,7 +341,7 @@ main:has(> .home-hero){
   --office-edge: max(1rem, env(safe-area-inset-bottom));
 }
 
-:is(.office, .office-objects, .office-dialog) :is(a, button):focus-visible{
+:is(.office, .office-objects, .office-dialog, .office-clock) :is(a, button):focus-visible{
   @apply outline outline-2 outline-offset-2 outline-accent;
 }
 
@@ -400,6 +400,122 @@ main:has(> .home-hero){
 
 .office-objects button{
   @apply w-full min-h-9 px-3 text-left rounded hover:text-accent disabled:opacity-50;
+}
+
+/* Sets the time of day. In the hero it takes the place of the controls under the room. */
+.office-clock{
+  @apply relative z-20 grid gap-3 w-full max-w-[25rem] mx-auto p-3.5 rounded-2xl border border-accent/30 text-foreground;
+  background: rgb(var(--background) / 0.88);
+  backdrop-filter: blur(6px);
+}
+
+.office .office-clock{
+  @apply absolute inset-x-4 w-auto;
+  bottom: calc(var(--office-edge) + 5.25rem);
+}
+
+.office-clock .office-close{
+  animation: none;
+}
+
+.office-clock-chip{
+  @apply inline-flex items-center gap-1.5 min-h-9 px-3 rounded-full border border-accent/30 text-[0.8125rem] font-medium transition-colors hover:text-accent hover:border-accent disabled:opacity-50 disabled:pointer-events-none;
+}
+
+.office-clock-chip svg{
+  @apply w-3.5 h-3.5 shrink-0;
+}
+
+/* Midnight to midnight, with the sun or moon in its place. The slider on top is invisible. */
+.office-sky{
+  @apply relative h-20 rounded-xl overflow-hidden;
+  --light: 1.75rem;
+  background:
+    linear-gradient(transparent 40%, rgb(255 190 140 / 0.35) 78%),
+    linear-gradient(90deg, #14153c 0 20%, #4a4690 24%, #e79a92 28%, #8dbdec 36%, #4d9bea 52%, #7fb2e4 68%, #f2b26e 76%, #d8636e 81%, #4a3a86 85%, #14153c 91%);
+}
+
+.office-sky:has(:focus-visible){
+  @apply outline outline-2 outline-offset-2 outline-accent;
+}
+
+.office-sky svg{
+  @apply absolute inset-0 w-full h-full;
+}
+
+.office-sky polyline{
+  fill: none;
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 1.5;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.office-sky path{
+  fill: #1c1430;
+}
+
+.office-sky-light{
+  @apply absolute rounded-full -translate-x-1/2 -translate-y-1/2;
+  width: var(--light);
+  height: var(--light);
+  left: calc(var(--light) / 2 + var(--time) * (100% - var(--light)));
+  top: var(--height);
+  background: radial-gradient(#fffbe0 35%, #ffd25e);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.7), 0 0 1.25rem 0.375rem rgb(255 205 100 / 0.75);
+}
+
+.office-sky-light[data-moon]{
+  background: radial-gradient(circle at 78% 32%, #2a2a5e 46%, #e9ecff 50%);
+  box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5), 0 0 1rem 0.25rem rgb(170 180 255 / 0.55);
+}
+
+.office-sky input{
+  @apply absolute inset-0 w-full h-full m-0 opacity-0 cursor-pointer appearance-none;
+  touch-action: pan-y;
+}
+
+.office-sky input::-webkit-slider-thumb{
+  appearance: none;
+  width: var(--light);
+  height: 5rem;
+}
+
+.office-sky input::-moz-range-thumb{
+  border: 0;
+  width: var(--light);
+  height: 5rem;
+}
+
+/* On narrow screens the room moves up to stay in view. */
+@media (max-width: 767px) and (min-height: 501px){
+  .office:has(.office-clock) .office-stage{
+    padding-bottom: calc(var(--office-edge) + 21rem);
+  }
+}
+
+/* Beside the room where there is space, instead of over it. */
+@media (min-width: 768px){
+  .office .office-clock{
+    @apply right-auto w-[25rem];
+    bottom: calc(var(--office-edge) + 3.75rem);
+  }
+
+  .home-hero-office .office-clock{
+    @apply absolute inset-x-0 bottom-0;
+  }
+}
+
+/* Short landscape screens leave no room above the toolbar. */
+@media (min-width: 560px) and (max-height: 500px){
+  .office .office-clock{
+    @apply right-auto w-[20rem];
+    bottom: var(--office-edge);
+  }
+
+  .home-hero-office .office-clock{
+    @apply absolute inset-x-0 bottom-0;
+  }
 }
 
 .office-overlay{

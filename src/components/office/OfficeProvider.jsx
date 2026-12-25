@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useLayoutEffect, use
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
 import { getMusicLevels, useIsMuted } from "@/components/Sound"
+import { WATCH } from "./content"
 import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -70,6 +71,7 @@ const OfficeProvider = ({children}) => {
     const [engine, setEngine] = useState(null)
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
+    const [isClockOpen, setIsClockOpen] = useState(false)
     const [storyStage, setStoryStage] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
@@ -83,10 +85,11 @@ const OfficeProvider = ({children}) => {
     const canAnimate = pausePreference === false
     const isExpanded = activeStage?.isExpanded ?? false
 
-    // A story closes with the hero, overlay or page it was opened from.
+    // A story or the time panel closes with the hero, overlay or page it was opened from.
     if (activeStage !== storyStage) {
         setStoryStage(activeStage)
         setSelection(null)
+        setIsClockOpen(false)
     }
 
     // A paused hero looks the same as its poster, so the 3D download waits until it is needed.
@@ -106,7 +109,8 @@ const OfficeProvider = ({children}) => {
                 if (isCancelled) return
 
                 const nextEngine = await createEngine({
-                    onSelect: setSelection,
+                    // The watch opens a panel beside the room, so the light can be seen changing.
+                    onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
                     getMusicLevels,
                     onLost: () => setStatus("failed"),
                     onRestored: () => setStatus("ready"),
@@ -196,13 +200,15 @@ const OfficeProvider = ({children}) => {
         reduceMotion,
         liveNode: engine && status === "ready" ? activeStage?.node : null,
         selection,
+        isClockOpen,
+        closeClock: () => setIsClockOpen(false),
         expandRef,
         togglePaused: () => setMotionChoice(!isPaused),
         select: setSelection,
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, reduceMotion, activeStage, selection, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

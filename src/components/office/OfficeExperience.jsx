@@ -1,6 +1,7 @@
 "use client"
 import { Pause, Play } from "lucide-react"
 import OfficeStage from "./OfficeStage"
+import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
 import OfficeObjects from "./OfficeObjects"
 import { useOffice } from "./OfficeProvider"
@@ -69,6 +70,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
 
             {children}
 
+            <OfficeClock />
             <OfficeDialog />
         </div>
     )
