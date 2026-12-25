@@ -73,6 +73,7 @@ const OfficeProvider = ({children}) => {
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
     const [isClockOpen, setIsClockOpen] = useState(false)
+    const [isHatOn, setIsHatOn] = useState(true)
     const [storyStage, setStoryStage] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
@@ -160,6 +161,10 @@ const OfficeProvider = ({children}) => {
     }, [engine, isMuted])
 
     useLayoutEffect(() => {
+        engine?.setHat(isHatOn)
+    }, [engine, isHatOn])
+
+    useLayoutEffect(() => {
         engine?.setDialogOpen(selection !== null)
     }, [engine, selection])
 
@@ -214,13 +219,16 @@ const OfficeProvider = ({children}) => {
         isClockOpen,
         closeClock: () => setIsClockOpen(false),
         toggleClock: () => setIsClockOpen(!isClockOpen),
+        hasHat: engine?.hasHat ?? false,
+        isHatOn,
+        toggleHat: () => setIsHatOn(!isHatOn),
         expandRef,
         togglePaused: () => setMotionChoice(!isPaused),
         select: setSelection,
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

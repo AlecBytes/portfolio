@@ -1,0 +1,91 @@
+import * as T from 'three-office'
+
+// One stretch break. Alec pushes off the desk, stands with his hands on his thighs, reaches up with
+// his fingers laced, lets his arms fall open and sits down again the way he got up.
+export const STRETCH=9.7
+const V=T.Vector3,ease=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp,pi=Math.PI
+
+// Getting out of the chair takes 2.73 seconds. v counts from the nearer end of the break, so sitting
+// down plays it backward. A putt starts and ends with the same moves.
+export function chairMoves(v){
+ const shift=ease(v,1.42,2.52)
+ return {free:ease(v,0,.42),roll:ease(v,.32,1.56),off:ease(v,.78,1.42),rise:ease(v,1.68,2.73),shift,lean:4*shift*(1-shift),stand:ease(v,2.02,2.73)}
+}
+// The part on his feet, from 0 to STRETCH. sway leans to one side, then the other.
+export function reachMoves(u){
+ return {join:ease(u,2.6,3.2),lift:ease(u,2.9,4.15),up:ease(u,3.3,4.2)-ease(u,5.75,6.6),
+  part:ease(u,5.65,6.2),open:ease(u,5.75,6.97),drop:ease(u,6.35,6.97),
+  sway:ease(u,4.15,4.75)-2*ease(u,4.85,5.55)+ease(u,5.55,6.05)}
+}
+export const noReach=reachMoves(0)
+
+// Height and depth of the laced hands from the shoulders: past the belt, the chest and the face to
+// above the head.
+const RAISE=new T.CatmullRomCurve3([[0,-.66,-.42],[0,-.2,-.52],[0,.34,-.62],[0,.84,-.4],[0,1.09,-.1]].map(a=>new V(...a)))
+// The desk's front edge in the room, and how high a palm rests on it.
+const EDGE=-.185,DESK_TOP=1.18
+
+// A palm's place, its turn, the way its elbow points and how far its fingers bend.
+const newPose=()=>({at:new V(),turn:new T.Quaternion(),elbow:new V(),curl:0})
+function mix(pose,other,k){
+ pose.at.lerp(other.at,k);pose.turn.slerp(other.turn,k);pose.elbow.lerp(other.elbow,k);pose.curl=lerp(pose.curl,other.curl,k)
+}
+const x=new V(),y=new V(),z=new V(),basis=new T.Matrix4()
+// Turn a palm by where its fingers point and which way it faces.
+function face(pose,fingers,facing){
+ z.copy(fingers).normalize().negate()
+ y.copy(facing).negate().projectOnPlane(z).normalize()
+ pose.turn.setFromRotationMatrix(basis.makeBasis(x.crossVectors(y,z),y,z))
+}
+
+// Moves one hand through a break. hip and knee are the ends of the thigh below it.
+export function buildBreakHand(side,{man,torso,hip,knee}){
+ const hand=newPose(),desk=newPose(),thigh=newPose(),hang=newPose(),laced=newPose(),wide=newPose()
+ const fingers=new V(),facing=new V(),along=new V()
+ // Starts from the pose at the keyboard and returns the new one.
+ return (palm,elbow,shoulder,{free,off,stand,reach})=>{
+  hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=0
+  if(!free)return hand
+  // The desk stays put while the chair rolls away from it.
+  desk.at.set(side*.43,DESK_TOP,EDGE-.085-man.position.z)
+  face(desk,fingers.set(-side*.12,0,-1),facing.set(0,-1,0))
+  desk.elbow.set(side*.7,-1,.5);desk.curl=.04
+  mix(hand,desk,free);hand.at.y+=.05*Math.sin(pi*free)
+  if(off){
+   along.subVectors(knee,hip).normalize()
+   facing.set(0,.6,-.8).projectOnPlane(along).normalize()
+   thigh.at.lerpVectors(hip,knee,.72).addScaledVector(facing,.178);thigh.at.x+=side*.035
+   face(thigh,fingers.copy(along).setX(along.x-side*.22),facing.negate())
+   thigh.elbow.set(side*.9,-.3,.8);thigh.curl=-.22
+   mix(hand,thigh,off)
+  }
+  if(stand){
+   hang.at.set(side*.49,shoulder.y-1.12,shoulder.z-.17)
+   face(hang,fingers.set(0,-1,-.16),facing.set(-side,0,.4))
+   hang.elbow.set(side*.3,0,1);hang.curl=-.32
+   mix(hand,hang,stand)
+  }
+  const {join,lift,part,open,drop}=reach
+  if(join&&drop<1){
+   // The laced palms start face down, turn out in front of the face and end up facing the ceiling.
+   RAISE.getPoint(lift,laced.at)
+   laced.at.x=-side*.255;laced.at.z+=side*.0095
+   laced.at.applyQuaternion(torso.quaternion).add(shoulder)
+   const turn=pi*ease(lift,.12,.85)
+   face(laced,fingers.set(-side,0,0).applyQuaternion(torso.quaternion),facing.set(0,-Math.cos(turn),-Math.sin(turn)).applyQuaternion(torso.quaternion))
+   laced.elbow.set(side,-.7*(1-lift),.3-.6*lift);laced.curl=-.12
+   if(part){
+    // Each arm falls in an arc at its own side.
+    const angle=lerp(1.36,-1.34,open),out=Math.cos(angle),up=Math.sin(angle)
+    wide.at.set(side*1.16*out,1.16*up,-.2).add(shoulder)
+    face(wide,fingers.set(side*out,up,-.15),facing.set(side*up,-out,-.25*out))
+    wide.elbow.set(side*.2,-.5,.9);wide.curl=-.12
+    mix(laced,wide,part)
+   }
+   mix(hand,laced,join*(1-drop))
+   // Around the front of the shirt, not through it.
+   if(!part)hand.at.z-=.1*Math.sin(pi*join)
+  }
+  return hand
+ }
+}

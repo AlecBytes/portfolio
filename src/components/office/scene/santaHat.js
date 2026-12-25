@@ -45,4 +45,5 @@ export function buildSantaHat(head,{group,obj,sculpt,red,white}){
  trim.scale.z=1.16;trim.rotation.x=.1
  const [x,y,z]=TIP.at(-1)
  obj(hat,ruffle(new T.SphereGeometry(.078,14,10),.02),white,x,y-.045,z)
+ return hat
 }
