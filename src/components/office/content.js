@@ -6,6 +6,7 @@ const projectLink = (projectId, linkLabel) =>
 // The ids match the targets in scene/room.js.
 export const VIOLIN = 11
 export const COOPER = 8
+export const WATCH = 13
 
 export const objectDetails = {
     0: {
@@ -53,4 +54,5 @@ export const roomObjects = [
     { id: 9, label: "Take a stretch break", isAction: true },
     { id: 10, label: "Practice a putt", isAction: true },
     { id: 12, label: "Turn the desk lamp on or off", isAction: true },
+    { id: WATCH, label: "Set the time of day", isAction: true },
 ]

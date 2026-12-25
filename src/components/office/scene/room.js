@@ -1,6 +1,9 @@
 import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
-import {weather} from './weather.js'
+import {localHour} from '../time.js'
+import {daylightAt} from './daylight.js'
+import {buildView} from './view.js'
+import {buildWatch} from './watch.js'
 import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
 import {buildBilliard} from './billiard.js'
@@ -18,7 +21,8 @@ import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
 // onInput runs when a visitor changes the room, which may not be drawing at the time.
-export function createRoom({select,assets,onInput}){
+// onTime receives the time to show in minutes, and whether a whole day is playing.
+export function createRoom({select,assets,onInput,onTime}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 const canvas=renderer.domElement,loader=new T.TextureLoader(assets)
@@ -39,19 +43,7 @@ const side=group(scene,3,0,0);side.rotation.y=-pi/2
 for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08],[.58,3.57,2.68,.46]])box(side,wall,x,y,0,w,h,.13)
 for(let x of [-.76,.58,1.92])box(side,wood,x,2.21,.07,.09,2.38,.17)
 for(let y of [1.08,2.45,3.34])box(side,wood,.58,y,.07,2.83,.1,.23)
-// Separate landscape and rain layers keep the tree line sharp at high zoom.
-const lake=loader.load('/office/pond.webp')
-lake.colorSpace=T.SRGBColorSpace
-lake.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-obj(side,new T.PlaneGeometry(2.73,2.3),new T.MeshBasicMaterial({map:lake,color:0xd8dbff}),.58,2.21,-.02)
-const [v,view]=texture(768,640)
-view.transparent=true;view.depthWrite=false
-obj(side,new T.PlaneGeometry(2.73,2.3),view,.58,2.21,-.012)
-function pond(t){
- v.clearRect(0,0,768,640)
- weather(v,t)
- view.map.needsUpdate=true
-}
+const view=buildView(side,loader,Math.min(8,renderer.capabilities.getMaxAnisotropy()),{obj,texture})
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
 for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.1275,.68,1,1.595);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
 // Under-desk hanger and wireless over-ear headphones on the right. They hang here while music
@@ -206,40 +198,7 @@ buildMasterMouse(rightMouse,{obj,group,texture})
  obj(device,new T.ShapeGeometry(rounded(.264,.549,.048)),'!#040405',0,0,.0175)
  obj(device,panel,face,0,0,.018)
 }
-// Single brushed-steel watch on a small walnut stand.
-const watch=group(scene,-1.36,1.315,-1.23)
-box(watch,wood,0,-.165,0,.36,.05,.305)
-const steel=new T.MeshStandardMaterial({color:0xe3e6f2,metalness:.32,roughness:.3})
-const brushed=new T.MeshStandardMaterial({color:0xa6adbf,metalness:.23,roughness:.54})
-cyl(watch,brown,0,0,0,.125,.165).rotation.z=pi/2
-for(let i=3;i<25;i++){
- const a=i*pi/14
- const link=group(watch,0,.134*Math.sin(a),.134*Math.cos(a))
- link.rotation.x=-a
- for(let j of [-1,1])box(link,steel,j*.046,0,0,.024,.028,.013)
- box(link,brushed,0,.006,0,.063,.028,.015)
-}
-const dial=group(watch,0,.046,.136)
-dial.rotation.x=-.35
-for(let s of [-1,1])for(let j of [-1,1])box(dial,steel,j*.067,s*.096,-.012,.02,.066,.034)
-cyl(dial,steel,0,0,0,.117,.033).rotation.x=pi/2
-cyl(dial,steel,.12,0,0,.013,.019).rotation.z=pi/2
-obj(dial,new T.TorusGeometry(.107,.009,8,48),steel,0,0,.016)
-const [face,faceMat]=texture(256,256)
-face.translate(128,128)
-face.fillStyle='#111117';face.fillRect(-128,-128,256,256)
-face.fillStyle='#f0f2f4'
-for(let i=0;i<12;i++){
- face.fillRect(i%3===0?-5:-3,-120,i%3===0?10:6,26)
- face.rotate(pi/6)
-}
-face.textAlign='center';face.font='bold 20px serif';face.fillText('SEIKO',0,-45)
-face.fillRect(75,-13,30,26)
-face.fillStyle='#101116';face.font='bold 22px sans-serif';face.fillText('6',90,8)
-for(const [angle,length,width] of [[-1.02,73,10],[.9,102,7],[-1.82,110,2]]){
- face.save();face.rotate(angle);face.fillStyle='#f8f7ec';face.fillRect(-width/2,-length,width,length+14);face.restore()
-}
-obj(dial,new T.CircleGeometry(.099,48),printed(faceMat.map),0,0,.019)
+const showTime=buildWatch(target(13,scene,-1.36,1.315,-1.23),{obj,box,cyl,group,texture,printed,wood,strap:brown})
 let game=target(1,scene,-.41,1.32,-1.22);game.rotation.x=-.22
 box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
 for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
@@ -877,7 +836,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -937,6 +896,8 @@ function measure(){
  inset={top:parseFloat(css.paddingTop)||0,right:parseFloat(css.paddingRight)||0,bottom:parseFloat(css.paddingBottom)||0,left:parseFloat(css.paddingLeft)||0}
  renderer.setSize(w,h,false)
 }
+// The host's padding can change while its size stays the same.
+function remeasure(){w=h=0}
 function attach(node,isLarge,isAnimated){
  host=node;isExpanded=isLarge;w=h=0
  // Swipes, pinches and the wheel over the hero scroll or zoom the page.
@@ -959,12 +920,58 @@ function dispose(){
  const resources=new Set()
  scene.traverse(o=>{
   if(o.isLight){resources.add(o);if(o.map)resources.add(o.map)}
-  if(!o.isMesh)return
+  if(!o.isMesh&&!o.isPoints)return
   resources.add(o.geometry)
   for(const m of [o.material].flat()){resources.add(m);if(m.map)resources.add(m.map);if(m.envMap)resources.add(m.envMap)}
  })
  for(const resource of resources)resource.dispose()
+ view.dispose()
  renderer.dispose();renderer.forceContextLoss();canvas.remove()
+}
+// The room's clock. It follows the visitor's own until they pick a time, which it travels to and
+// runs on from. It can also play a whole day.
+const DAY_SECONDS=48
+let hour=localHour(),second=0,isLocal=true,trip=null,dayLeft=0,told=''
+// Only rooms that see daylight download the day picture.
+let dayPicture=null
+const loadDay=()=>dayPicture??=view.loadDay().then(()=>{if(host)onInput()})
+function tellTime(){
+ const minutes=Math.floor((trip?.isDirect?trip.to:hour)*60+1e-6)%1440,isPlaying=dayLeft>0,key=minutes+' '+isPlaying
+ if(key!==told){told=key;onTime({minutes,isPlaying})}
+}
+// isDirect follows a slider closely. Otherwise the hours in between pass by.
+function setTime(minutes,isDirect){
+ const to=minutes/60,ahead=((to-hour)%24+24)%24,turn=isDirect&&ahead>12?ahead-24:ahead
+ dayLeft=0;isLocal=false
+ trip={from:hour,to,turn,isDirect,left:1,seconds:isDirect?.22:1.4+turn*.13}
+ loadDay()
+ tellTime();onInput()
+}
+function showLocalTime(){
+ setTime(localHour()*60);isLocal=true
+}
+function playDay(isPlaying){
+ trip=null;dayLeft=isPlaying?24:0
+ if(!isPlaying)isLocal=false
+ loadDay()
+ tellTime();onInput()
+}
+function advanceClock(delta,motionOn){
+ if(trip){
+  trip.left=motionOn?Math.max(0,trip.left-delta/trip.seconds):0
+  const k=1-trip.left
+  hour=trip.left?trip.from+trip.turn*(trip.isDirect?k:k*k*(3-2*k)):trip.to
+  if(!trip.left)trip=null
+ }else if(motionOn&&isLocal&&!dayLeft)hour=localHour()
+ else if(motionOn){
+  const step=dayLeft?Math.min(dayLeft,delta*24/DAY_SECONDS):delta/3600
+  if(dayLeft)dayLeft-=step
+  hour+=step
+ }
+ hour=(hour%24+24)%24
+ // The second hand waits while the hours fly by.
+ if(!trip&&!dayLeft)second=Math.floor(hour*3600+.001)%60
+ tellTime()
 }
 let old=-1
 function render(t,agentTime,delta,motionOn,music){
@@ -982,6 +989,7 @@ function render(t,agentTime,delta,motionOn,music){
  const center=new T.Vector3()
  if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(focus)
  cam.position.add(center);cam.lookAt(center.x,1.78+center.y,center.z)
+ advanceClock(delta,motionOn)
  advanceBreak(delta,motionOn)
  advanceHeadset(delta,motionOn)
  const active=breakTime!==null
@@ -995,7 +1003,7 @@ function render(t,agentTime,delta,motionOn,music){
  const pose=stretch(putting?chairTime:u,golf)
  if(active&&breakTime>=(putting?18.4:8.17))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
- if(t!==old){pond(t);write(beat.typing,beat,agentTime);old=t}
+ if(t!==old){write(beat.typing,beat,agentTime);old=t}
  const wear=pose.wear=wearPose()
  torso.rotation.x-=.22*wear.lean;torso.rotation.z=-.3*wear.lean
  head.rotation.x=.164+.16*pose.sweep+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
@@ -1017,15 +1025,25 @@ function render(t,agentTime,delta,motionOn,music){
   pet.position.z+=(1.92-pet.position.z)*aside
  }
  spinFans(t)
+ const look=daylightAt(hour)
+ if(look.night<1)loadDay()
+ showTime(hour,second)
+ view.update(look,t,delta,motionOn)
+ lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)
  drawSteam(t,yaw)
  updateSpeakers(music,!isMuted,delta,motionOn)
  renderer.render(scene,cam)
 }
 const lighting=buildLighting(scene,renderer,{texture,bulb})
+// Compile for the opening hour, with every light in place.
+const opening=daylightAt(hour)
+lighting.update(opening,0)
+// By day, wait a little for the day picture so that the window does not open on the night.
+if(opening.night<1)loadDay()
+const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,resetView,setMuted,dispose,
- compile:()=>renderer.compileAsync(scene,cam),
+ canvas,attach,render,activate,resetView,setMuted,setTime,showLocalTime,playDay,remeasure,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.

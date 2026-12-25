@@ -1,6 +1,7 @@
 "use client"
 import Link from "next/link"
 import { Maximize2 } from "lucide-react"
+import OfficeClock from "@/components/office/OfficeClock"
 import OfficeDialog from "@/components/office/OfficeDialog"
 import OfficeObjects from "@/components/office/OfficeObjects"
 import OfficeStage from "@/components/office/OfficeStage"
@@ -28,6 +29,7 @@ const HeroOffice = () => {
 
             <OfficeObjects />
             {/* The expanded office shows its own. */}
+            {!isExpanded && <OfficeClock />}
             {!isExpanded && <OfficeDialog />}
         </div>
     )
