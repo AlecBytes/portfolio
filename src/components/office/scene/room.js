@@ -22,6 +22,7 @@ import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
+import {buildKeyboard} from './keyboard.js'
 import {buildPopMouse} from './mouse.js'
 import {buildMasterMouse} from './masterMouse.js'
 import {buildLighting} from './lighting.js'
@@ -164,8 +165,8 @@ buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
 const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
-box(scene,black,-.62,1.16,-.57,1.12,.05,.41)
-for(let i=0;i<14;i++)for(let j=0;j<5;j++)box(scene,i*j&&i<13?cream:silver,-1.125+i*.077,1.204,-.72+j*.074,.069,.046,.065)
+// The letters are left of the middle, so the keyboard stands a little to his right.
+const tapKey=buildKeyboard(scene,-.542,1.1425,-.593,{obj,group,texture})
 const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
 buildPopMouse(leftMouse,{obj,texture})
 buildMasterMouse(rightMouse,{obj,group,texture})
@@ -342,7 +343,7 @@ function keyPress(t,finger){
 }
 // Aim the upper arm and forearm at a moving palm without stretching either bone.
 function mouseArm(sleeve,side,mouse,hip,knee){
- const home=mouse.position.x,keyX=side*.236
+ const home=mouse.position.x,keyX=side*.195
  // The right mouse is taller and slopes down toward its buttons.
  const [rise,tip]=side>0?[.036,.2]:[.006,0]
  const V=T.Vector3,shoulder=sleeve.position,upper=.51,lower=.714
@@ -369,7 +370,11 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   palm.position.x+=.012*Math.sin(m.typing*1.7+side)*typing
   const hand=breakHand(palm,bend,shoulder,pose)
   palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
-  fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+typing*(.13-.27*keyPress(m.typing,side>0?i:i+4))})
+  fingers.forEach((digit,i)=>{
+   const finger=side>0?i:i+4,press=keyPress(m.typing,finger)
+   digit.rotation.x=hand.curl+typing*(.13-.27*press)
+   tapKey(finger,typing*press)
+  })
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
    const hold=side>0?pose.g.pickup:pose.g.carry

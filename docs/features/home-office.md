@@ -12,6 +12,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Books above the sign, their titles and sizes | `scene/books.js` |
 | Computer under the desk, its parts, lights and fans | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
+| Keyboard, its key colors and legends | `scene/keyboard.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
 | Colors, brightness and sun position for each hour | `scene/daylight.js` |
 | Lights, sun and moon through the window, reflections and color response | `scene/lighting.js`, with beams and dust in `scene/sunbeams.js` |
@@ -69,7 +70,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
-- His fingers tap the keys while he types, and rest while a hand is on a mouse.
+- The keyboard is Alec's Keychron K2 Wireless with 84 keys, at the same scale as the mice. In `keyboard.js`, a star marks a black key.
+- His fingers tap the keys while he types, and rest while a hand is on a mouse. The eight keys under them move too, so keep his hands over the home row when moving the keyboard.
 - To get up he pushes off the desk, then off his thighs, and sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.
 - His walk to the putter is planned as footprints in `walk.js`. A planted foot never slides, and his hips, shoulders and arms follow his feet. He walks around the chair, and back with steps of their own. Both ends must match the pose at the chair and at the ball.
 - Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
