@@ -1,11 +1,13 @@
 import * as T from 'three-office'
+import {STAND_Z} from './stretch.js'
 
 // Alec's walk from the chair to the putter and back. It is planned as footprints. A foot stays where it
 // lands until its next step, and the body, hips and arms follow the feet.
 const ease=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp,clamp=T.MathUtils.clamp,pi=Math.PI,rad=pi/180
 const V=T.Vector2
-// On the floor, from the chair past the corner of its seat to the ball.
-const PATH=new T.CubicBezierCurve(new V(-.61,.73),new V(.08,.36),new V(.8,1.3),new V(1.62,1.66))
+// On the floor, between the desk and the chair, past the corner of the seat to the ball. Coming back he
+// swings wider. Both routes are drawn from the chair.
+const route=(x1,z1,x2,z2)=>new T.CubicBezierCurve(new V(-.61,STAND_Z),new V(x1,z1),new V(x2,z2),new V(1.62,1.66))
 // Half the distance between the feet, standing and walking.
 const STAND=.28,WALK=.15
 
@@ -27,11 +29,11 @@ function track(keys){
 }
 // Each step is a foot, -1 for left and 1 for right, how far along the way it lands and, where it does not
 // follow the path, the way it points in degrees. bulge swings it out around the other foot.
-function plan(from,to,isBack,first,last,steps){
+function plan(path,from,to,isBack,first,last,steps){
  const beat=(to-from)/steps.length,point=new V(),ahead=new V()
  const spot=(foot,s,turn,half)=>{
   const at=isBack?1-s:s
-  PATH.getPointAt(at,point);PATH.getTangentAt(at,ahead).multiplyScalar(isBack?-1:1)
+  path.getPointAt(at,point);path.getTangentAt(at,ahead).multiplyScalar(isBack?-1:1)
   const yaw=turn===undefined?Math.atan2(-ahead.x,-ahead.y):turn*rad
   return {s,yaw,x:point.x+Math.cos(yaw)*foot*half,z:point.y-Math.sin(yaw)*foot*half}
  }
@@ -45,14 +47,14 @@ function plan(from,to,isBack,first,last,steps){
   // As a foot lands, the body is halfway between the two.
   way.push([land,(now[1].s+now[-1].s)/2]);turns.push([land,(now[1].yaw+now[-1].yaw)/2])
  })
- return {from,to,beat,isBack,start,moves,along:track(way),turn:track(turns)}
+ return {path,from,to,beat,isBack,start,moves,along:track(way),turn:track(turns)}
 }
 // He opens to the right to leave the desk. To come back he turns left, and reaches the chair facing the
 // desk. Both ends match the pose that the chair and the putt expect.
-// The turning steps are placed so that the shoes never touch and his
-// legs clear the chair. Check both again if you move one.
-const OUT=plan(2.73,5.95,false,0,-90,[[1,.12,-80],[-1,.4,-117,.32],[1,.58],[-1,.8],[1,1],[-1,1]])
-const BACK=plan(12.4,16.4,true,-90,0,[[-1,.11,16],[1,.12,20],[-1,.35,73],[1,.55],[-1,.71],[1,.82,67],[-1,1],[1,1]])
+// The turning steps are placed so that the shoes never touch, his legs
+// clear the chair and his hands clear the desk. Check all three again if you move one.
+const OUT=plan(route(.38,.23,1,.72),2.73,5.95,false,0,-90,[[1,.13,-70],[-1,.4,-110,.31],[1,.59],[-1,.79],[1,1],[-1,1]])
+const BACK=plan(route(.36,.2,.57,.87),12.4,16.4,true,-90,0,[[-1,.12,15],[1,.12,20],[-1,.32,63],[1,.5],[-1,.74,40],[1,.76,37],[-1,1],[1,1]])
 export const WALK_START=OUT.from,WALK_END=BACK.to
 
 const newFoot=()=>({x:0,y:0,z:0,yaw:0,pitch:0,air:0})
@@ -75,7 +77,7 @@ function moveFoot(foot,{from,start,moves,beat},side,u){
 // u is the time since the putt began. Every value is relative to the room, except swing and twist.
 export function walkPose(u){
  const trip=u<9?OUT:BACK,{feet,swing}=walk
- const s=trip.along(u),p=PATH.getPointAt(trip.isBack?1-s:s)
+ const s=trip.along(u),p=trip.path.getPointAt(trip.isBack?1-s:s)
  walk.x=p.x;walk.z=p.y;walk.yaw=trip.turn(u)
  // The head turns first.
  walk.look=clamp(trip.turn(u+.3)-walk.yaw,-.7,.7)*ease(u,trip.from,trip.from+.5)

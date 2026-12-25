@@ -17,7 +17,7 @@ import {buildSantaHat} from './santaHat.js'
 import {buildHair} from './hair.js'
 import {buildHand} from './hand.js'
 import {buildShirt} from './shirt.js'
-import {STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
+import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
@@ -448,13 +448,10 @@ for(let j of [-1,1]){
   mesh.quaternion.setFromUnitVectors(up,dir.normalize())
  }
  // Sets the shoe down and returns how high its leg lets the hips be.
- function plant(roll,walk,tiptoe){
-  // Feet use floor coordinates. Offset the steps slightly, with a planted
-  // foot between strides. Only convert to chair space for the leg solver.
-  const pull=(start,duration=.15)=>T.MathUtils.smoothstep(roll,start,start+duration)
-  const start=j<0?.08:.23
-  const stride=pull(start)+pull(start+.31)+pull(j<0?.74:.88,.12)
-  step.x=j*.28-.61;step.y=.07*Math.abs(Math.sin(pi*stride));step.z=-.29+.34*stride;step.pitch=-tiptoe
+ function plant(tuck,walk,tiptoe){
+  // Feet use floor coordinates. Only convert to chair space for the leg solver.
+  const air=Math.sin(pi*tuck[j])
+  step.x=j*.28-.61;step.y=.06*air;step.z=T.MathUtils.lerp(-.29,STAND_Z,tuck[j]);step.pitch=-tiptoe-.2*air
   placeShoe(shoe,walk?walk.feet[j]:step)
   ankle.set(0,.211,0).applyQuaternion(shoe.quaternion).add(shoe.position)
   man.worldToLocal(ankle)
@@ -698,7 +695,7 @@ function golfPose(u){
  const walk=u>WALK_START&&u<WALK_END?walkPose(u):null
  if(walk){
   man.rotation.y=walk.yaw
-  man.position.set(walk.x+.61*Math.sin(walk.yaw),0,walk.z+.61*Math.cos(walk.yaw))
+  man.position.set(walk.x+AHEAD*Math.sin(walk.yaw),0,walk.z+AHEAD*Math.cos(walk.yaw))
  }
  const load=stepCurve(u,8,8.56),swing=stepCurve(u,8.56,9.12),settle=stepCurve(u,9.48,10.16)
  const stroke=.145*load-.485*swing+.34*settle
@@ -749,16 +746,16 @@ function finishBreak(){
 // The chair, body and legs for a break. The arms follow the pose that this returns.
 function stretch(u,g){
  const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u)),reach=g?noReach:reachMoves(u)
- const {roll,rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up
+ const {rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up
  const walk=g?.walk,pace=walk?.pace??0,twist=(walk?.twist??0)*pace,weight=(walk?.shift??0)*pace
- chair.position.z=.32+1.02*roll
- if(!walk){man.position.set(-.61,0,chair.position.z);man.rotation.y=0}
+ chair.position.z=moves.chair
+ if(!walk){man.position.set(-.61,0,moves.seat);man.rotation.y=0}
  // Walking, the hips turn with the leading leg and drop on the side of the raised foot. The
  // shoulders turn the other way.
- hips.position.set(.035*weight,.87+.622*rise+.066*up-.085*(g?.bend??0),.14-.77*shift-.05*up)
+ hips.position.set(.035*weight,.87+.622*rise+.066*up-.085*(g?.bend??0),.14-(AHEAD+.16)*shift-.05*up)
  hips.rotation.set(0,.16*twist,.05*weight)
  man.updateMatrix()
- const [left,right]=legs.map(leg=>leg.plant(roll,walk,tiptoe))
+ const [left,right]=legs.map(leg=>leg.plant(moves.tuck,walk,tiptoe))
  // A long stride lowers the hips. Blend the two limits, so the drop has no corner.
  if(pace){
   const low=Math.min(left,right),room=low-Math.log(1+Math.exp(-40*Math.abs(left-right)))/40
@@ -766,7 +763,7 @@ function stretch(u,g){
  }
  for(const leg of legs)leg.bendLeg(walk)
  torso.position.set(hips.position.x,hips.position.y+.03,hips.position.z+.05)
- torso.rotation.set(-.18+.16*rise-.5*lean+.1*up-.49*(g?.bend??0)-.05*pace,-.15*twist,.13*sway-.025*weight)
+ torso.rotation.set(-.18+.1*moves.press+.16*rise-.5*lean+.1*up-.49*(g?.bend??0)-.05*pace,-.15*twist,.13*sway-.025*weight)
  return {...moves,reach,g}
 }
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
