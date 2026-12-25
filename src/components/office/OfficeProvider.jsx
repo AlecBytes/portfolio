@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
-import { getMusicLevels, useIsMuted } from "@/components/Sound"
+import { getHeadphoneLevels, getMusicLevels, loadHeadphoneLevels, useIsMuted } from "@/components/Sound"
 import { WATCH } from "./content"
 import { requestPictures } from "./pictures"
 import { TRANSITION_MS } from "./transition"
@@ -123,6 +123,7 @@ const OfficeProvider = ({children}) => {
                     // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
                     onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
                     getMusicLevels,
+                    getHeadphoneLevels,
                     onLost: () => setStatus("failed"),
                     onRestored: () => setStatus("ready"),
                 })
@@ -153,6 +154,11 @@ const OfficeProvider = ({children}) => {
     // Layout effects move the canvas before the browser paints.
     useLayoutEffect(() => {
         engine?.setPaused(isPaused)
+    }, [engine, isPaused])
+
+    // Without them the lights on his headphones glow and stay still.
+    useEffect(() => {
+        if (engine && !isPaused) loadHeadphoneLevels()
     }, [engine, isPaused])
 
     // Alec wears his headphones while the site is silent. The speakers light up when it is not.

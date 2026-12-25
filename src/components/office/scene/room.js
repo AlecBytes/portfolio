@@ -12,6 +12,7 @@ import {buildBilliard} from './billiard.js'
 import {buildBooks} from './books.js'
 import {buildComputer} from './computer.js'
 import {buildSpeakers} from './speakers.js'
+import {buildHeadphoneLights} from './headphoneLights.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildSantaHat} from './santaHat.js'
@@ -70,7 +71,7 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
  box(hook,dark,0,-.085,0,.069,.14,.057)
  box(hook,dark,0,-.145,.082,.085,.039,.21)
  box(hook,dark,0,-.119,.174,.085,.075,.036)
- const shell='#534962',pad='#171525',accent='#a879ee'
+ const shell='#534962',pad='#171525'
  function band(radius,width,start,end,color){
   const arc=new T.Mesh(new T.TorusGeometry(radius,width,8,32,end-start),material(color))
   arc.rotation.z=start;arc.scale.z=1.8;arc.castShadow=true
@@ -78,7 +79,6 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
  }
  band(.248,.021,0,pi,shell)
  band(.224,.011,.4,pi-.4,pad)
- band(.263,.006,.12,pi-.12,accent)
  for(const s of [-1,1]){
   const slider=group(headset)
   box(slider,silver,0,-.045,0,.025,.122,.055)
@@ -91,13 +91,13 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
   }
   layer(-.05,.116,.062,pad)
   layer(.007,.124,.058,shell)
-  layer(.041,.104,.012,accent)
   layer(.058,.095,.029,black)
   layer(.076,.066,.009,shell)
   const cushion=obj(cup,new T.TorusGeometry(.088,.03,8,24),pad,-s*.079,0,0)
   cushion.rotation.y=pi/2;cushion.scale.y=1.2
  }
 }
+const lightHeadphones=buildHeadphoneLights({band:headsetBand,cups:headsetSides},{obj,texture})
 // Alec wears a Santa hat all December, by the visitor's calendar, unless the visitor takes it off.
 const hasHat=isDecember()
 let isHatOn=hasHat
@@ -993,7 +993,7 @@ function advanceClock(delta,motionOn){
  tellTime()
 }
 let old=-1
-function render(t,agentTime,delta,motionOn,music){
+function render(t,agentTime,delta,motionOn,music,inHeadphones){
  if(!host?.clientHeight)return
  settle(delta)
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
@@ -1054,7 +1054,7 @@ function render(t,agentTime,delta,motionOn,music){
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)
  drawSteam(t,yaw)
- updateSpeakers(music,!isMuted,delta,motionOn)
+ lightHeadphones(updateSpeakers(music,!isMuted,delta,motionOn),inHeadphones,delta,motionOn,cam)
  renderer.render(scene,cam)
 }
 const lighting=buildLighting(scene,renderer,{texture,bulb})

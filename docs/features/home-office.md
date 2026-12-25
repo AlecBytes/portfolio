@@ -25,6 +25,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Santa hat in December | `scene/santaHat.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
+| Lights on the headphones | `scene/headphoneLights.js`, with the same levels |
 | Monitor code and coding agent | `scene/algorithms.js`, `scene/agent.js` |
 | Santa's sleigh in December | `scene/sleigh.js`, shown by the window in `scene/view.js` |
 | Lake, sky, rain, birds and fireflies outside | `scene/view.js`, `scene/weather.js` |
@@ -77,12 +78,12 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - To get up he first pushes the chair back, with his palms on the desk and his feet planted until his arms and legs are nearly straight. Then he tucks his feet in, pushes off his thighs and stands close to the desk. He sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. The walk starts and ends where he stands, so moving `STAND_Z` or the chair needs new footprints. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.
 - His walk to the putter is planned as footprints in `walk.js`. A planted foot never slides, and his hips, shoulders and arms follow his feet. He walks between the desk and the chair, and back on a wider route with steps of their own. Both ends must match the pose at the chair and at the ball.
 - Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
-- The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
+- The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second. The lights on the headphones follow the same levels while they hang under the desk, out of sight from the opening view. While he wears them the site is silent, and they follow the liveliest part of the same track, as if only he could hear it. That needs the levels file, about 20 KB, once the room moves, but never the MP3. With reduced motion they glow without moving. After changing the lights, check that none flashes more than twice a second anywhere in the track.
 - The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.
 
 ## Change the music
 
-The speakers follow a file that belongs to one track. After replacing the MP3 in [public/audio](../../public/audio), open [music-levels.html](../../scripts/music-levels.html) in a browser, choose the new MP3 and save the JSON beside it. Then update both paths in [Sound](../../src/components/Sound.jsx).
+The speakers follow a file that belongs to one track. After replacing the MP3 in [public/audio](../../public/audio), open [music-levels.html](../../scripts/music-levels.html) in a browser, choose the new MP3 and save the JSON beside it. Then update both paths and `LIVELY`, the part the worn headphones follow, in [Sound](../../src/components/Sound.jsx).
 
 ## Refresh the poster
 

@@ -8,6 +8,8 @@ import { getLevelsAt, loadMusicLevels } from "./musicLevels"
 // Changing the track means measuring it again with scripts/music-levels.html.
 const TRACK = "/audio/invasion-freebeats.mp3"
 const TRACK_LEVELS = "/audio/invasion-freebeats.json"
+// The liveliest part of the track, in seconds.
+const LIVELY = {start: 24, end: 96}
 
 const STORAGE_KEY = "musicConsent"
 const VOLUME_KEY = "musicVolume"
@@ -132,6 +134,11 @@ let player = null
 
 // Null while nothing is audible. Read it every frame instead of subscribing.
 export const getMusicLevels = () => player && !player.paused && getVolume() > 0 ? getLevelsAt(player.currentTime) : null
+
+// What Alec hears in his headphones while the site is silent: the same track over and over, but
+// only its levels, so nothing plays. Null until they have loaded.
+export const getHeadphoneLevels = (seconds) => getLevelsAt(LIVELY.start + seconds % (LIVELY.end - LIVELY.start))
+export const loadHeadphoneLevels = () => loadMusicLevels(TRACK_LEVELS)
 
 // The expanded office is a modal dialog, which puts the page's own button out of reach. The
 // controls move into this slot while it is mounted. The audio element stays put and keeps playing.

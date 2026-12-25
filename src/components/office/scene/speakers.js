@@ -68,6 +68,7 @@ const quiet={bass:.3,mid:.35,high:0,beat:0}
 const shown={power:0,bass:0,mid:0,high:0,beat:0}
 let hum=0
 // levels is null when no music is playing. While the office is paused the lights hold steady.
+// Returns the eased levels, which the headphones share.
 return function update(levels,isOn,delta,motionOn){
  const isPlaying=motionOn&&levels,ease=motionOn?1-Math.exp(-delta/.18):1
  shown.power+=((isOn?1:0)-shown.power)*ease
@@ -89,5 +90,6 @@ return function update(levels,isOn,delta,motionOn){
   for(const bars of meters)bars.setColorAt(i,tint)
  }
  for(const bars of meters)bars.instanceColor.needsUpdate=true
+ return shown
 }
 }
