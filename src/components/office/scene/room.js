@@ -14,6 +14,11 @@ import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildSantaHat} from './santaHat.js'
+import {buildHair} from './hair.js'
+import {buildHand} from './hand.js'
+import {buildShirt} from './shirt.js'
+import {STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
+import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildPopMouse} from './mouse.js'
@@ -39,7 +44,8 @@ function rod(p,c,a,b,r){let v=new T.Vector3(...a),u=new T.Vector3(...b),mid=v.cl
 function texture(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d'),new T.MeshBasicMaterial({map:tex})]}
 // Drawings and photos that the room lights, unlike screens and signs, which glow.
 const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
-const dark='#241f32',black='#151524',silver='#9792a7',wood='#97513c',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',skin='#dc9166',hair='#291d2a',red='#b12736'
+const dark='#241f32',black='#151524',silver='#9792a7',wood='#97513c',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
+const skin=new T.MeshStandardMaterial({color:'#dc9166',roughness:.86})
 box(scene,brown,0,-.13,0,6.2,.24,4.7)
 for(let i=0;i<20;i++)box(scene,['#ae6245','#a45841','#ba7050'][i%3],0,0,i*.232-2.2,6.16,.046,.226)
 box(scene,wall,0,1.89,-2.31,6.2,3.8,.13)
@@ -89,13 +95,14 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
   cushion.rotation.y=pi/2;cushion.scale.y=1.2
  }
 }
-// Alec wears a Santa hat all December, by the visitor's calendar.
-const isFestive=isDecember()
+// Alec wears a Santa hat all December, by the visitor's calendar, unless the visitor takes it off.
+const hasHat=isDecember()
+let isHatOn=hasHat
 // The band opens from its hanging shape to fit the head, and further over the Santa hat. spread holds
 // the cups clear of the ears.
 function flexHeadset(fit,spread){
- const wide=1+(isFestive?.48:.39)*fit+.3*spread
- headsetBand.scale.set(wide,1+(isFestive?.54:.4)*fit,1+.15*fit)
+ const wide=1+(isHatOn?.48:.39)*fit+.3*spread
+ headsetBand.scale.set(wide,1+(isHatOn?.54:.4)*fit,1+.15*fit)
  for(const {s,slider,cup} of headsetSides){
   slider.position.x=s*.248*wide
   cup.position.x=s*(.228+.097*fit+.09*spread)
@@ -221,18 +228,19 @@ const chair=target(9,scene,-.61,0,.32)
 cyl(chair,black,0,.37,.2,.065,.64)
 for(let i=0;i<5;i++){let x=.52*Math.sin(i*1.257),z=.2+.52*Math.cos(i*1.257);rod(chair,dark,[0,.24,.2],[x,.13,z],.05);ball(chair,black,x,.1,z,.087,.095,.086)}
 box(chair,dark,0,.69,.19,.94,.17,.84);box(chair,black,0,1.34,.63,.87,1.34,.16).rotation.x=.16;box(chair,dark,0,2.01,.73,.58,.27,.22)
-const hips=group(man,0,.87,.14)
+const hips=group(man,0,.87,.14),trousers='#1d1c30'
 // Keep the trouser front inside the shirt hem. Round only the seat and
 // the two thigh attachments so the legs can pivot independently.
-sculpt(hips,black,[
+sculpt(hips,trousers,[
  [-.135,.235,-.088,.147],
  [-.09,.301,-.128,.202],
  [-.045,.332,-.148,.224],
  [.005,.34,-.156,.228],
  [.058,.327,-.153,.208]
 ],16)
+const joint=new T.SphereGeometry(1,18,12)
 for(const side of [-1,1]){
- ball(hips,black,side*.19,-.016,.03,.164,.132,.166)
+ obj(hips,joint,trousers,side*.185,-.016,.03,.152,.132,.158)
 }
 const torso=group(man,0,.90,.19)
 torso.rotation.x=-.18
@@ -254,39 +262,39 @@ function sculpt(parent,color,rows,n=24){
  return obj(parent,geom,color,0,0,0)
 }
 const shirt='#722da2',trim='#542270'
-sculpt(torso,shirt,[[-.078,.357,-.22,.22],[.11,.35,-.23,.22],[.23,.315,-.219,.206],[.54,.365,-.247,.21],[.71,.421,-.264,.20],[.81,.427,-.225,.187],[.872,.328,-.193,.165],[.92,.177,-.157,.129]],16)
+const addSleeve=buildShirt(torso,{obj,color:shirt,trim})
 sculpt(torso,skin,[[.86,.16,-.144,.121],[.99,.137,-.133,.127],[1.21,.148,-.172,.142]])
 sculpt(torso,trim,[[.889,.196,-.17,.147],[.929,.174,-.158,.142],[.935,.151,-.139,.124]])
 const head=group(torso,0,1.285,-.058)
-const complexion=new T.MeshStandardMaterial({color:skin,roughness:.86})
-sculpt(head,complexion,[
+sculpt(head,skin,[
  [-.314,.06,-.28,-.155],[-.298,.109,-.308,-.082],[-.26,.157,-.311,.012],
  [-.214,.194,-.305,.035,0,.72],[-.158,.214,-.306,.122,0,.68],
  [-.106,.224,-.294,.189,0,.76],[-.048,.239,-.296,.236,0,.72],
  [.004,.237,-.277,.26,0,.68],[.055,.241,-.302,.275,0,.72],
  [.142,.245,-.296,.281],[.209,.24,-.274,.264],[.273,.216,-.21,.236],
  [.329,.142,-.139,.173],[.353,.034,-.019,.066]],32)
-sculpt(head,complexion,[[-.107,.027,-.323,-.273],[-.089,.052,-.355,-.267],[-.069,.044,-.362,-.269],[-.047,.036,-.355,-.26],[.043,.022,-.309,-.255],[.067,.022,-.294,-.261]],12)
+sculpt(head,skin,[[-.107,.027,-.323,-.273],[-.089,.052,-.355,-.267],[-.069,.044,-.362,-.269],[-.047,.036,-.355,-.26],[.043,.022,-.309,-.255],[.067,.022,-.294,-.261]],12)
 const lids=[],beard='#462925'
-function stroke(p,c,coords,radii){
+function strand(coords,radii,sides=6){
  const path=new T.CatmullRomCurve3(coords.map(a=>new T.Vector3(...a)))
- const geo=new T.TubeGeometry(path,12,1,6,false),pos=geo.attributes.position
+ const geo=new T.TubeGeometry(path,12,1,sides,false),pos=geo.attributes.position
  for(let i=0;i<=12;i++){
   const f=i/12*(radii.length-1),k=Math.floor(f),r=T.MathUtils.lerp(radii[k],radii[k+1]??radii[k],f-k)
   const center=path.getPointAt(i/12)
-  for(let j=0;j<=6;j++){
-   const m=i*7+j,v=new T.Vector3().fromBufferAttribute(pos,m).sub(center).multiplyScalar(r).add(center)
+  for(let j=0;j<=sides;j++){
+   const m=i*(sides+1)+j,v=new T.Vector3().fromBufferAttribute(pos,m).sub(center).multiplyScalar(r).add(center)
    pos.setXYZ(m,...v)
   }
  }
- return obj(p,geo,c,0,0,0)
+ return geo
 }
+const stroke=(p,c,coords,radii)=>obj(p,strand(coords,radii),c,0,0,0)
 for(let s of [-1,1]){
  let ear=group(head,s*.236,-.046,.003)
- ball(ear,skin,0,0,0,.043,.089,.055)
- ball(ear,'#ab5944',s*.032,.008,.002,.01,.057,.033)
- ball(ear,skin,s*.04,-.006,-.012,.009,.036,.017)
- ball(head,skin,s*.041,-.086,-.315,.029,.021,.029)
+ obj(ear,joint,skin,0,0,0,.043,.089,.055)
+ obj(ear,joint,'#c4774f',s*.037,.008,.002,.01,.057,.033)
+ obj(ear,joint,skin,s*.045,-.006,-.012,.009,.036,.017)
+ obj(head,joint,skin,s*.041,-.086,-.315,.029,.021,.029)
  ball(head,'#753c32',s*.038,-.099,-.337,.014,.006,.009)
  let eye=group(head,s*.108,.006,-.26);eye.rotation.y=-s*.39;lids.push(eye)
  ball(eye,'#edd0b4',0,0,0,.054,.019,.014)
@@ -301,68 +309,66 @@ for(let s of [-1,1]){
 }
 ball(head,'#b86752',0,-.19,-.303,.063,.01,.009)
 ball(head,beard,0,-.217,-.305,.027,.006,.003)
-// Tapered sides, temple cutouts and side-swept crown
+// Tapered sides and temples
 const fade='#402c31'
 sculpt(head,fade,[[-.158,.134,.056,.143],[-.113,.186,.04,.21],[-.058,.207,.047,.25],[.03,.237,.016,.28],[.106,.252,-.135,.297],[.215,.228,-.221,.269]],24)
 for(let s of [-1,1]){
- const temple=new T.BufferGeometry()
- temple.setAttribute('position',new T.Float32BufferAttribute([
-  s*.248,.081,-.078,s*.223,.142,-.163,s*.165,.198,-.235,
-  s*.245,.202,-.161,s*.188,.238,-.224,s*.262,.16,-.066],3))
- temple.setIndex([0,1,3,1,2,4,1,4,3,0,3,5]);temple.computeVertexNormals()
- obj(head,temple,new T.MeshStandardMaterial({color:'#33222a',side:T.DoubleSide}),0,0,0)
  ball(head,fade,s*.227,.105,-.029,.027,.094,.121)
+ // Fills in behind the hairline.
+ stroke(head,fade,[[s*.232,.05,-.045],[s*.222,.13,-.118],[s*.18,.2,-.185]],[.028,.036,.034])
  stroke(head,fade,[[s*.23,-.006,-.066],[s*.242,.072,-.082],[s*.211,.148,-.158],[s*.167,.196,-.225]],[.009,.02,.025,.021])
 }
 sculpt(head,'#33232a',[[.089,.244,-.122,.285],[.126,.25,-.161,.29],[.165,.253,-.222,.294],[.2,.252,-.285,.296],[.243,.247,-.275,.274]],28)
-sculpt(head,'#271b25',[[.103,.25,-.142,.293],[.165,.259,-.205,.299],[.211,.257,-.282,.297],[.273,.243,-.286,.251],[.34,.204,-.236,.206,-.016],[.388,.104,-.16,.077,-.031],[.4,.043,-.11,.003,-.052]])
-// The Santa hat replaces the loose hair on top.
-if(!isFestive)for(let i=0;i<25;i++){
- const u=i/24,x=-.221+.44*u,h=.414-.087*(2*u-1)**2,z=-.307+.151*(2*u-1)**2
- stroke(head,['#241a23','#34232b','#291b23','#3d282d'][i%4],[[x,.204+.022*Math.sin(u*4),z+.019],[x-.024,.281,z-.014],[x-.072,h-.026,z+.096],[x-.069,h+.018*Math.sin(i*7),z+.21],[x*.65-.035,h-.079,z+.28]],[.007,.029,.036,.026,.001])
+const topHair=buildHair(head,{obj,strand})
+const santaHat=hasHat?buildSantaHat(head,{group,obj,sculpt,red,white:'#f3ecea'}):null
+function setHat(isOn){
+ if(!hasHat)return
+ isHatOn=isOn;santaHat.visible=isOn;topHair.showLocks(!isOn)
 }
-if(!isFestive)for(let s of [-1,1])for(let i=0;i<10;i++){
- const z=-.124+i*.032,x=s*(.251-.05*(i/10)**2)
- stroke(head,i%2?'#35232a':'#261922',[[x,.119,z],[x,.196,z+.022],[x*.89,.266,z+.088],[x*.61,.279,z+.064]],[.002,.022,.029,.002])
+setHat(true)
+// How far down a finger is while typing, from 0 to 1. Fingers 0 to 3 are on the right hand and 4 to 7
+// on the left, each from the index finger out. Keys follow each other in no clear order.
+const KEYS_PER_SECOND=7
+function keyPress(t,finger){
+ const beat=t*KEYS_PER_SECOND,key=Math.floor(beat)
+ let down=0
+ // A press runs on into the next key.
+ for(const k of [key-1,key]){
+  const pick=Math.abs(Math.sin(k*12.9898)*43758.5453)%1
+  if(Math.floor(pick*8)===finger)down=Math.max(down,Math.sin(pi*(beat-k)/2))
+ }
+ return down
 }
-if(isFestive)buildSantaHat(head,{group,obj,sculpt,red,white:'#f3ecea'})
 // Aim the upper arm and forearm at a moving palm without stretching either bone.
-function mouseArm(sleeve,side,mouse){
+function mouseArm(sleeve,side,mouse,hip,knee){
  const home=mouse.position.x,keyX=side*.236
  // The right mouse is taller and slopes down toward its buttons.
  const [rise,tip]=side>0?[.036,.2]:[.006,0]
  const V=T.Vector3,shoulder=sleeve.position,upper=.51,lower=.714
- stroke(sleeve,skin,[[0,-.24,0],[0,-.34,0],[0,-upper,0]],[.106,.095,.077])
+ obj(sleeve,strand([[0,-.24,0],[0,-.37,0],[0,-upper,0]],[.101,.096,.086,.077],16),skin,0,0,0)
  const fore=group(man),palm=group(man)
  palm.scale.x=side
- ball(fore,skin,0,0,0,.08,.08,.08)
- stroke(fore,skin,[[0,0,0],[0,0,-.145],[0,0,-.48],[0,0,-.68]],[.078,.091,.059,.048])
- ball(palm,skin,0,0,0,.093,.052,.109)
- const fingers=[]
- for(let i=0;i<4;i++){
-  const digit=group(palm,i*.038-.055,.006,-.044)
-  stroke(digit,skin,[[0,0,0],[0,-.013,-.051],[0,-.059,-.104+.017*Math.abs(i-1)]],[.021,.018,.014])
-  ball(digit,skin,0,-.059,-.104+.017*Math.abs(i-1),.014,.014,.014)
-  fingers.push(digit)
- }
- stroke(palm,skin,[[-.055,0,.026],[-.09,-.027,-.01],[-.099,-.049,-.046]],[.027,.024,.018])
+ obj(fore,joint,skin,0,0,0,.077,.077,.077)
+ obj(fore,strand([[0,0,0],[0,0,-.33],[0,0,-.66]],[.077,.082,.081,.073,.062,.053,.046,.04],16),skin,0,0,0)
+ const fingers=buildHand(palm,{group,obj,sculpt,strand,joint,skin})
  const down=new V(0,-1,0),forward=new V(0,0,-1),axis=new V(),bend=new V(),elbow=new V()
+ const breakHand=buildBreakHand(side,{man,torso,hip,knee})
  return (t,m,pose)=>{
   const {rest}=m
   const {reach,dx,dz,click}=m.side===side?m:idleMouse
   mouse.position.set(home+dx,1.18,-.56+dz)
   const lift=.137*4*reach*(1-reach)
   palm.position.set(T.MathUtils.lerp(keyX,home-man.position.x,reach)+dx,1.307+rise*reach+lift+.008*Math.sin(16*t+side-1)*(1-rest),-.74-.11*reach+dz)
-  const {free,sweep}=pose
-  shoulder.set(side*.355,.79,0).applyQuaternion(torso.quaternion).add(torso.position);shoulder.z+=.003
-  // Start with bent elbows in front, open wide, then reach overhead.
-  const angle=-.58+1.93*sweep
-  const span=.36+.81*sweep+.265*Math.sin(pi*sweep)
-  palm.position.x=T.MathUtils.lerp(palm.position.x,shoulder.x+side*span*Math.cos(angle),free)
-  palm.position.y=T.MathUtils.lerp(palm.position.y,shoulder.y+span*Math.sin(angle)-.12*(1-sweep),free)+.14*Math.sin(pi*free)
-  palm.position.z=T.MathUtils.lerp(palm.position.z,shoulder.z-.65+.49*sweep,free)
-  palm.rotation.set(free*(.12+1.43*sweep)-tip*reach*(1-free),side*((.19*(1-reach)-.04*reach)*(1-free)-.65*free*(1-sweep)),0)
-  for(const digit of fingers)digit.rotation.x=.36*sweep
+  const {free,reach:{up}}=pose
+  // The shoulders rise with raised arms.
+  shoulder.set(side*.355,.79+.05*up,0).applyQuaternion(torso.quaternion).add(torso.position);shoulder.z+=.003
+  palm.rotation.set(-tip*reach,side*(.19*(1-reach)-.04*reach),0)
+  bend.set(side*(.26+reach*.24),-1,.2)
+  const typing=(1-rest)*(1-reach)*(1-free)
+  palm.position.x+=.012*Math.sin(m.typing*1.7+side)*typing
+  const hand=breakHand(palm,bend,shoulder,pose)
+  palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
+  fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+typing*(.13-.27*keyPress(m.typing,side>0?i:i+4))})
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
    const {ready,pickup,carry,stride,moving,back}=pose.g
@@ -373,9 +379,9 @@ function mouseArm(sleeve,side,mouse){
    gripPoint.set(-.036+.123*f,.185+1.59*f,.1+.47*f)
    man.worldToLocal(club.localToWorld(gripPoint))
    palm.position.lerp(gripPoint,hold)
-   palm.rotation.x+=ready*(-1.39+hold*1.35)
-   palm.rotation.z=side*hold*1.42
-   for(const digit of fingers)digit.rotation.x=-1.2*hold
+   palm.quaternion.slerp(gripTurn.setFromEuler(gripAngle.set(.08,-side*.65,side*1.42)),hold)
+   bend.lerp(axis.set(side*.63,-1,1),hold)
+   for(const digit of fingers)digit.rotation.x=T.MathUtils.lerp(hand.curl,-1.2,hold)
   }
   const {away,grab,join,cups,release}=pose.wear
   const hold=(side>0?grab:join)*(1-release),raised=(side>0?cups:join)*(1-release)
@@ -393,9 +399,12 @@ function mouseArm(sleeve,side,mouse){
    for(const digit of fingers)digit.rotation.x=-.75*(hold-raised)+.25*raised
   }
   axis.subVectors(palm.position,shoulder)
-  const distance=axis.length(),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
+  // A palm out of reach comes as close as the arm allows.
+  const distance=Math.min(axis.length(),upper+lower-.004),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
   axis.normalize()
-  bend.set(side*(.26+reach*.24+.37*free+.5*raised),-1+sweep,.2+.8*free-.35*raised).projectOnPlane(axis).normalize()
+  palm.position.copy(shoulder).addScaledVector(axis,distance)
+  bend.x+=side*.5*raised;bend.z-=.35*raised
+  bend.projectOnPlane(axis).normalize()
   elbow.copy(shoulder).addScaledVector(axis,along).addScaledVector(bend,Math.sqrt(Math.max(0,upper*upper-along*along)))
   sleeve.quaternion.setFromUnitVectors(down,axis.subVectors(elbow,shoulder).normalize())
   fore.position.copy(elbow)
@@ -418,21 +427,24 @@ function mouseBeat(t){
  const dx=.077*travel,dz=.046*travel
  return {side,reach,rest,dx,dz,click,phase:u,travel,typing:t-4*count-T.MathUtils.clamp(u,0,4)}
 }
+// From the knee at the bottom to the ankle, with a turned-up end. Its height is stretched to fit.
+const ankleCut=new T.LatheGeometry([[.141,-.5],[.136,-.2],[.126,.15],[.119,.38],[.119,.43],[.131,.432],[.133,.5],[.11,.5]].map(([r,y])=>new T.Vector2(r,y)),20)
 const idleMouse={reach:0,dx:0,dz:0,click:0},arms=[],legs=[]
 for(let j of [-1,1]){
- const thigh=rod(man,black,[0,0,0],[0,1,0],.166)
- const shin=rod(man,dark,[0,0,0],[0,1,0],.128)
- const knee=ball(man,black,0,0,0,.16,.16,.16)
+ // One trouser leg, narrowing from the hip to the ankle.
+ const thigh=obj(man,new T.CylinderGeometry(.141,.149,1,18),trousers,0,0,0)
+ const shin=obj(man,ankleCut,trousers,0,0,0)
+ const knee=obj(man,joint,trousers,0,0,0,.141,.141,.141)
  const shoe=group(scene,j*.28+man.position.x,0,0)
  shoe.name="sneaker"
- ball(shoe,cream,0,.128,-.135,.156,.098,.27);ball(shoe,purple,0,.2,-.115,.148,.114,.229)
+ buildShoe(shoe,{obj,sculpt,strand,color:purple,sole:cream,lace:trim})
  const hip=new T.Vector3(),ankle=new T.Vector3(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
  function fit(mesh,a,b){
   mesh.position.lerpVectors(a,b,.5)
   mesh.scale.y=dir.subVectors(b,a).length()
   mesh.quaternion.setFromUnitVectors(up,dir.normalize())
  }
- legs.push((roll,g)=>{
+ legs.push((roll,g,tiptoe)=>{
   hip.set(j*.19,hips.position.y,hips.position.z+.03)
   // Feet use floor coordinates. Offset the steps slightly, with a planted
   // foot between strides. Only convert to chair space for the leg solver.
@@ -440,11 +452,13 @@ for(let j of [-1,1]){
   const start=j<0?.08:.23
   const stride=step(start)+step(start+.31)+step(j<0?.74:.88,.12)
   shoe.position.set(j*.28-.61,0,-.29+.34*stride)
-  shoe.rotation.y=0
-  shoe.position.y=.07*Math.abs(Math.sin(pi*stride))
+  // On tiptoe, the shoe turns around the ball of the foot.
+  shoe.rotation.set(-tiptoe,0,0)
+  shoe.position.y=.07*Math.abs(Math.sin(pi*stride))+.24*Math.sin(tiptoe)
+  shoe.position.z-=.24*(1-Math.cos(tiptoe))
   if(g&&g.turn)walkFoot(shoe,j,g)
   ankle.copy(shoe.position)
-  ankle.y+=.211
+  ankle.y+=.211*Math.cos(tiptoe);ankle.z-=.211*Math.sin(tiptoe)
   man.worldToLocal(ankle)
   // Bend forward in the current walking direction, also on diagonal steps.
   const d=dir.subVectors(ankle,hip).length()
@@ -454,10 +468,8 @@ for(let j of [-1,1]){
   fit(thigh,hip,knee.position);fit(shin,knee.position,ankle)
  })
  let sleeve=group(man,j*.355,1.69,.052);sleeve.rotation.z=j*.265;sleeve.rotation.x=.15
- sculpt(sleeve,shirt,[[-.286,.131,-.15,.14],[-.06,.158,-.182,.149],[.03,.147,-.158,.135],[.089,.092,-.099,.096],[.102,.03,-.056,.05]],12)
- cyl(sleeve,trim,0,-.278,0,.139,.018,.138)
- arms.push(mouseArm(sleeve,j,j<0?leftMouse:rightMouse))
-
+ addSleeve(sleeve,j)
+ arms.push(mouseArm(sleeve,j,j<0?leftMouse:rightMouse,hip,knee.position))
 }
 let pet=target(5,scene,1.5,.16,1.36)
 const walkTortoise=buildTortoise(pet,{obj,ball,rod,group,texture})
@@ -664,17 +676,19 @@ function placeHeadset({out,lift,over,fit,spread}){
   headset.position.lerp(head.localToWorld(overHead.getPoint(over,fitPoint)),lift)
  }
  headset.updateMatrixWorld()
+ topHair.press(lift*T.MathUtils.smoothstep(over,.7,1))
 }
 
 // One complete break. The work clock stops while the hands are away.
 // The outbound and return trips share the same footfalls in reverse order.
+const PUTT=18.4
 const startPoint=new T.Vector3(-.61,0,.73),stance=new T.Vector3(1.62,0,1.66)
 const heading=-pi/2-Math.atan2(.93,2.23)
-const address=new T.Vector3(2.54,.061,1.83),travel=new T.Vector3(),gripPoint=new T.Vector3(),restClub=club.position.clone()
+const address=new T.Vector3(2.54,.061,1.83),travel=new T.Vector3(),gripPoint=new T.Vector3(),gripTurn=new T.Quaternion(),gripAngle=new T.Euler(),restClub=club.position.clone()
 const clubRest=club.quaternion.clone(),clubAim=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-pi/2)
 const stepCurve=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 function golfPose(u){
- const v=Math.min(u,18.4-u),step=(a,b)=>stepCurve(v,a,b)
+ const v=Math.min(u,PUTT-u),step=(a,b)=>stepCurve(v,a,b)
  const ready=step(2.14,2.78),pickup=step(5.83,6.58),carry=step(6.58,7.66)
  const stride=7*T.MathUtils.clamp((v-3.4)/2.38,0,1)
  const back=stepCurve(u,11.95,12.8),turn=step(2.77,3.4)
@@ -746,22 +760,21 @@ function finishBreak(){
  breakTime=null
  putting=false
 }
+// The chair, body and legs for a break. The arms follow the pose that this returns.
 function stretch(u,g){
- const phase=(a,b,c,d)=>T.MathUtils.smoothstep(u,a,b)-T.MathUtils.smoothstep(u,c,d)
- const free=phase(0,.62,7.55,8.17),roll=phase(.32,1.56,6.61,7.85)
- const rise=phase(1.68,2.73,5.44,6.49),shift=phase(1.42,2.52,5.65,6.75)
- const sweep=g?0:phase(2.45,3.96,4.58,5.96)
- const lean=4*shift*(1-shift)
+ const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u)),reach=g?noReach:reachMoves(u)
+ const {roll,rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.3*up
  chair.position.z=.32+1.02*roll
  if(!g||!g.turn){man.position.set(-.61,0,chair.position.z);man.rotation.y=0}
- hips.position.set(0,.87+.622*rise,.14-.77*shift)
+ hips.position.set(0,.87+.622*rise+.052*up,.14-.77*shift-.05*up)
  if(g)hips.position.y-=.085*g.bend+g.moving*(.059+.038*g.walk*g.walk)+.022*Math.abs(Math.sin(g.yaw*2))
  torso.position.set(0,hips.position.y+.03,hips.position.z+.05)
- torso.rotation.x=-.18+.16*rise-.36*lean+.08*sweep
+ torso.rotation.x=-.18+.16*rise-.5*lean+.1*up
+ torso.rotation.z=.13*sway
  if(g)torso.rotation.x-=.49*g.bend+.09*g.moving
  man.updateMatrix()
- for(const move of legs)move(roll,g)
- return {free,rise,sweep,g}
+ for(const move of legs)move(roll,g,tiptoe)
+ return {...moves,reach,g}
 }
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
 const framed={0:new T.Vector3(-.67,2.01,-1.76),6:new T.Vector3(-2.07,.55,1.26)}
@@ -1012,15 +1025,13 @@ function render(t,agentTime,delta,motionOn,music){
  }
  const u=breakTime??0
  const golf=putting?golfPose(u):null
- // Reuse the chair animation on both ends, holding its standing pose during play.
- const chairTime=u<9.2?Math.min(u,2.76):Math.max(5.41,u-10.23)
- const pose=stretch(putting?chairTime:u,golf)
- if(active&&breakTime>=(putting?18.4:8.17))finishBreak()
+ const pose=stretch(u,golf),{up}=pose.reach
+ if(active&&breakTime>=(putting?PUTT:STRETCH))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
  if(t!==old){write(beat.typing,beat,agentTime);old=t}
  const wear=pose.wear=wearPose()
- torso.rotation.x-=.22*wear.lean;torso.rotation.z=-.3*wear.lean
- head.rotation.x=.164+.16*pose.sweep+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
+ torso.rotation.x-=.22*wear.lean;torso.rotation.z-=.3*wear.lean
+ head.rotation.x=.164+.3*pose.lean+.2*up+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
  if(golf){
   head.rotation.y*=1-golf.ready
   head.rotation.x-=.19*golf.ready+.28*golf.bend
@@ -1029,12 +1040,13 @@ function render(t,agentTime,delta,motionOn,music){
  head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
  placeHeadset(wear)
  for(const move of arms)move(work,beat,pose)
- lids.forEach(l=>l.scale.y=1-.96*Math.max(0,Math.cos(t*1.45+1))**260)
+ // He blinks, and closes his eyes for the best part of a stretch.
+ lids.forEach(l=>l.scale.y=(1-.96*Math.max(0,Math.cos(t*1.45+1))**260)*(1-.9*T.MathUtils.smoothstep(up,.6,1)))
  // The lap starts with the tortoise's head toward the opening view.
  const lap=t*.24-2.72
  pet.position.x=1.16+.37*Math.cos(lap);pet.position.z=1.33-.45*Math.sin(lap);pet.rotation.y=Math.atan2(-.45*Math.cos(lap),.37*Math.sin(lap));walkTortoise(t)
  if(golf){
-  const aside=stepCurve(Math.min(u,18.4-u),0,3.3)
+  const aside=stepCurve(Math.min(u,PUTT-u),0,3.3)
   pet.position.x+=(.42-pet.position.x)*aside
   pet.position.z+=(1.92-pet.position.z)*aside
  }
@@ -1056,7 +1068,7 @@ lighting.update(daylightAt(hour),0)
 if(isDaylit(hour))loadDay()
 const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,resetView,setMuted,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
+ canvas,attach,render,activate,resetView,setMuted,hasHat,setHat,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.

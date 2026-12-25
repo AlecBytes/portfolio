@@ -141,6 +141,12 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
             room.setMuted(value)
             if (!frame) draw()
         },
+        // Only in December, when Alec has a Santa hat to take off.
+        hasHat: room.hasHat,
+        setHat(value) {
+            room.setHat(value)
+            if (!frame) draw()
+        },
         setDialogOpen(value) {
             isDialogOpen = value
             updateLoop()

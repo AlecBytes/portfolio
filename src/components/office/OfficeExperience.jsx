@@ -9,9 +9,18 @@ import { useOffice } from "./OfficeProvider"
 const ORBIT_STEP = 0.12
 const ZOOM_STEP = 1.2
 
+const SantaHat = () => (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M5 16C5 9 8 4 13 4c4 0 6 3 6.5 7" />
+        <path d="M15 9.5c1 2 1.5 4 1.5 6.5" />
+        <circle cx="19.5" cy="13" r="2" />
+        <rect x="3" y="16" width="15" height="4" rx="2" />
+    </svg>
+)
+
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock } = useOffice()
+    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat } = useOffice()
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -49,7 +58,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             <OfficeObjects />
 
             <div className="office-toolbar">
-                <div className="flex gap-2">
+                <div className="flex gap-1.5 min-[390px]:gap-2">
                     {(status !== "failed" || !isBackdropFailed) &&
                         <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
                             {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
@@ -66,6 +75,13 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                         >
                             <Clock aria-hidden="true" />
                             Set time
+                        </button>
+                    }
+                    {/* December only. Narrow phones show just the icon, so the buttons stay on one row. */}
+                    {status === "ready" && hasHat &&
+                        <button type="button" onClick={toggleHat} className="office-button custom-bg project-card justify-center max-[389px]:!w-11 max-[389px]:!px-0">
+                            <SantaHat />
+                            <span className="max-[389px]:sr-only">{isHatOn ? "Hide hat" : "Show hat"}</span>
                         </button>
                     }
                 </div>
