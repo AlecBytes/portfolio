@@ -2,8 +2,11 @@
 // panel does not download it.
 export const DAY = 1440
 
-// The office opens at the time its watch has always shown, which is also the poster's.
-export const OPENING_HOUR = 22 + 8 / 60 + 42.6 / 3600
+// The visitor's own time, in hours. The office opens at it.
+export const localHour = () => {
+    const now = new Date()
+    return now.getHours() + now.getMinutes() / 60 + (now.getSeconds() + now.getMilliseconds() / 1000) / 3600
+}
 
 // Hours when the sun crosses the horizon outside the window.
 export const SUNRISE = 6.5

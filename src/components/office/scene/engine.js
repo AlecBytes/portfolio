@@ -1,8 +1,9 @@
 import { LoadingManager } from "three-office"
-import { OPENING_HOUR } from "../time"
+import { localHour } from "../time"
 import { createRoom } from "./room"
 
-// office-poster.webp shows the room at this moment, so the live scene replaces it without a jump.
+// office-poster.webp shows the room at this moment, so everything but the light and the watch stays
+// in place when the live scene replaces it.
 const SCENE_START = 18
 const AGENT_START = 25
 
@@ -17,7 +18,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         assets.onLoad = resolve
         assets.onError = (url) => reject(new Error(`Could not load ${url}`))
     })
-    let time = { minutes: Math.floor(OPENING_HOUR * 60), isPlaying: false }
+    let time = { minutes: Math.floor(localHour() * 60), isPlaying: false }
     const timeListeners = new Set()
     const room = createRoom({
         select: onSelect,
@@ -33,7 +34,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     })
 
     // Settle both before disposing. Three.js throws if a renderer goes away mid-compile.
-    const results = await Promise.allSettled([texturesLoaded, room.compile()])
+    const results = await Promise.allSettled([texturesLoaded, room.ready()])
     const failure = results.find(({ status }) => status === "rejected")
     if (failure) {
         room.dispose()
@@ -147,6 +148,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
             return () => timeListeners.delete(listener)
         },
         setTime: room.setTime,
+        showLocalTime: room.showLocalTime,
         playDay: room.playDay,
         activate: room.activate,
         orbit: room.orbit,

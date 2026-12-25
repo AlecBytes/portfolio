@@ -49,11 +49,12 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around. A paused hero draws only while a visitor turns it, clicks the lamp or watches an action they started.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
-- The room opens at 10:08 PM, the time on the watch and in the still. Clicking the watch, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or shows the visitor's own time, which never leaves the browser. The clock then runs in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- The room opens at the visitor's local time and follows their clock, which never leaves the browser. The still is always the night, at 10:08 PM, and fades into the live room. Visitors with reduced motion or without WebGL 2 keep that night still in the hero.
+- Clicking the watch, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
-- Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only once a visitor sets the time. If it fails, the window stays at night.
+- Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only when the room sees daylight, or once a visitor sets the time. By day the still waits up to three seconds for it. If it fails, the window stays at night.
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
@@ -65,9 +66,9 @@ The speakers follow a file that belongs to one track. After replacing the MP3 in
 
 ## Refresh the poster
 
-`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
+`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. The still, README screenshots and social preview all show 10:08 PM. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
 
-1. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
+1. Set the browser's clock to 22:08:42, for example with Playwright's `clock.setFixedTime`. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
 2. Create the WebGL context with `preserveDrawingBuffer` so the canvas can be read. A browser automation script can patch `getContext` before the page loads.
 3. Export the canvas as PNG, crop off the padding, resize to 1170×1000 and save as WebP.
 

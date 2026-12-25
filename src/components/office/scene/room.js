@@ -1,6 +1,6 @@
 import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
-import {OPENING_HOUR} from '../time.js'
+import {localHour} from '../time.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
 import {buildWatch} from './watch.js'
@@ -928,10 +928,13 @@ function dispose(){
  view.dispose()
  renderer.dispose();renderer.forceContextLoss();canvas.remove()
 }
-// The room's clock. It keeps real time while the scene runs, travels to a time that a visitor
-// picks, and can play a whole day.
+// The room's clock. It follows the visitor's own until they pick a time, which it travels to and
+// runs on from. It can also play a whole day.
 const DAY_SECONDS=48
-let hour=OPENING_HOUR,trip=null,dayLeft=0,told=''
+let hour=localHour(),second=0,isLocal=true,trip=null,dayLeft=0,told=''
+// Only rooms that see daylight download the day picture.
+let dayPicture=null
+const loadDay=()=>dayPicture??=view.loadDay().then(()=>{if(host)onInput()})
 function tellTime(){
  const minutes=Math.floor((trip?.isDirect?trip.to:hour)*60+1e-6)%1440,isPlaying=dayLeft>0,key=minutes+' '+isPlaying
  if(key!==told){told=key;onTime({minutes,isPlaying})}
@@ -939,14 +942,18 @@ function tellTime(){
 // isDirect follows a slider closely. Otherwise the hours in between pass by.
 function setTime(minutes,isDirect){
  const to=minutes/60,ahead=((to-hour)%24+24)%24,turn=isDirect&&ahead>12?ahead-24:ahead
- dayLeft=0
+ dayLeft=0;isLocal=false
  trip={from:hour,to,turn,isDirect,left:1,seconds:isDirect?.22:1.4+turn*.13}
- view.loadDay(onInput)
+ loadDay()
  tellTime();onInput()
+}
+function showLocalTime(){
+ setTime(localHour()*60);isLocal=true
 }
 function playDay(isPlaying){
  trip=null;dayLeft=isPlaying?24:0
- view.loadDay(onInput)
+ if(!isPlaying)isLocal=false
+ loadDay()
  tellTime();onInput()
 }
 function advanceClock(delta,motionOn){
@@ -955,12 +962,15 @@ function advanceClock(delta,motionOn){
   const k=1-trip.left
   hour=trip.left?trip.from+trip.turn*(trip.isDirect?k:k*k*(3-2*k)):trip.to
   if(!trip.left)trip=null
- }else if(motionOn){
+ }else if(motionOn&&isLocal&&!dayLeft)hour=localHour()
+ else if(motionOn){
   const step=dayLeft?Math.min(dayLeft,delta*24/DAY_SECONDS):delta/3600
   if(dayLeft)dayLeft-=step
   hour+=step
  }
  hour=(hour%24+24)%24
+ // The second hand waits while the hours fly by.
+ if(!trip&&!dayLeft)second=Math.floor(hour*3600+.001)%60
  tellTime()
 }
 let old=-1
@@ -1016,7 +1026,8 @@ function render(t,agentTime,delta,motionOn,music){
  }
  spinFans(t)
  const look=daylightAt(hour)
- showTime(hour,Math.floor(24.6+t)%60)
+ if(look.night<1)loadDay()
+ showTime(hour,second)
  view.update(look,t,delta,motionOn)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)
@@ -1026,10 +1037,13 @@ function render(t,agentTime,delta,motionOn,music){
 }
 const lighting=buildLighting(scene,renderer,{texture,bulb})
 // Compile for the opening hour, with every light in place.
-lighting.update(daylightAt(hour),0)
+const opening=daylightAt(hour)
+lighting.update(opening,0)
+// By day, wait a little for the day picture so that the window does not open on the night.
+if(opening.night<1)loadDay()
+const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,resetView,setMuted,setTime,playDay,remeasure,dispose,
- compile:()=>renderer.compileAsync(scene,cam),
+ canvas,attach,render,activate,resetView,setMuted,setTime,showLocalTime,playDay,remeasure,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.

@@ -3,14 +3,14 @@ import {weather} from './weather.js'
 // The lake outside the window. Night is a painting. For the rest of the day, a second copy of its
 // land and trees stands in front of a live sky, which the water reflects.
 export function buildView(side,loader,anisotropy,{obj,texture}){
-const picture=(from,url,onLoad)=>{const map=from.load(url,onLoad);map.colorSpace=T.SRGBColorSpace;map.anisotropy=anisotropy;return map}
+const picture=(from,url,onLoad,onError)=>{const map=from.load(url,onLoad,undefined,onError);map.colorSpace=T.SRGBColorSpace;map.anisotropy=anisotropy;return map}
 const uniforms={
  painting:{value:null},land:{value:null},live:{value:0},night:{value:1},time:{value:0},
  zenith:{value:new T.Color()},horizon:{value:new T.Color()},tint:{value:new T.Color()},
  sunColor:{value:new T.Color()},sun:{value:new T.Vector2()},paintingTint:{value:new T.Color(0xd8dbff)},
 }
 uniforms.painting.value=picture(loader,'/office/pond.webp')
-let isLoaded=false,shown=0
+let isLoaded=false,isDrawn=false,shown=0
 const material=new T.ShaderMaterial({
  uniforms,
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -62,12 +62,15 @@ obj(side,pane,layer,.58,2.21,-.012)
 
 let last=''
 return {
- // Only visitors who change the time download the day picture. Until it arrives, or if it cannot,
- // the window keeps the night. It skips the shared loader, whose errors would close the room.
- loadDay(onLoad){uniforms.land.value??=picture(new T.TextureLoader(),'/office/pond-day.webp',()=>{isLoaded=true;onLoad()})},
+ // Until the day picture arrives, or if it cannot, the window keeps the night. It skips the shared
+ // loader, whose errors would close the room. Settles either way.
+ loadDay:()=>new Promise(resolve=>{
+  uniforms.land.value=picture(new T.TextureLoader(),'/office/pond-day.webp',()=>{isLoaded=true;resolve()},()=>resolve())
+ }),
  update(look,t,delta,motionOn){
   const isNew=isLoaded&&shown<1
-  if(isNew)shown=motionOn?Math.min(1,shown+delta/.6):1
+  if(isNew)shown=motionOn&&isDrawn?Math.min(1,shown+delta/.6):1
+  isDrawn=true
   const key=t+' '+look.hour
   if(!isNew&&last===key)return
   last=key

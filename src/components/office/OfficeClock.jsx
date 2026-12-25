@@ -54,11 +54,6 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
         engine.setTime((minutes + step + DAY) % DAY, true)
     }
 
-    const showLocalTime = () => {
-        const now = new Date()
-        engine.setTime(now.getHours() * 60 + now.getMinutes())
-    }
-
     return (
         <section aria-label="Time of day" className="office-clock" onKeyDown={handleKeyDown}>
             <div className="flex items-center gap-2">
@@ -105,7 +100,7 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
                         {preset.label}
                     </button>
                 ))}
-                <button type="button" onClick={showLocalTime} className="office-clock-chip">
+                <button type="button" onClick={engine.showLocalTime} className="office-clock-chip">
                     <Clock aria-hidden="true" />
                     My time
                 </button>
