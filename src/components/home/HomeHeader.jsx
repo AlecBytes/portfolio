@@ -1,7 +1,7 @@
-import Link from "next/link";
 import clsx from "clsx";
 import { Github, Linkedin } from "lucide-react";
 import { navLinks, socialLinks } from "@/app/data";
+import PageLink from "./PageLink";
 
 const socialIcons = {
     GitHub: Github,
@@ -12,9 +12,9 @@ const socialIcons = {
 const HomeHeader = ({page}) => {
     return (
         <header className="relative z-10 home-container flex flex-wrap items-center gap-x-1 xs:gap-x-2 pt-3.5 xs:pt-[22px]">
-            <Link href="/" className="flex items-center min-h-11 font-semibold text-lg xs:text-xl">
+            <PageLink href="/" className="flex items-center min-h-11 font-semibold text-lg xs:text-xl">
                 AlecBytes<span className="text-accent">.com</span>
-            </Link>
+            </PageLink>
 
             <nav aria-label="Main" className="order-last md:order-none w-full md:w-auto md:ml-auto mt-1 md:mt-0">
                 <ul className="flex justify-between xs:justify-start xs:gap-2 md:gap-0 lg:gap-4 -mx-2 md:mx-0">
@@ -23,7 +23,7 @@ const HomeHeader = ({page}) => {
                         const isActive = href === page || (href !== "/" && page.startsWith(`${href}/`))
                         return (
                             <li key={href}>
-                                <Link
+                                <PageLink
                                     href={href}
                                     aria-current={href === page ? "page" : isActive || undefined}
                                     className={clsx(
@@ -32,7 +32,7 @@ const HomeHeader = ({page}) => {
                                     )}
                                 >
                                     {label}
-                                </Link>
+                                </PageLink>
                             </li>
                         )
                     })}

@@ -1,4 +1,5 @@
 import * as T from 'three-office'
+import {pictures,sharpen} from '../pictures.js'
 import {weather} from './weather.js'
 // The lake outside the window. Night is a painting. For the rest of the day, a second copy of its
 // land and trees stands in front of a live sky, which the water reflects.
@@ -9,8 +10,8 @@ const uniforms={
  zenith:{value:new T.Color()},horizon:{value:new T.Color()},tint:{value:new T.Color()},
  sunColor:{value:new T.Color()},sun:{value:new T.Vector2()},paintingTint:{value:new T.Color(0xd8dbff)},
 }
-uniforms.painting.value=picture(loader,'/office/pond.webp')
-let isLoaded=false,isDrawn=false,shown=0
+uniforms.painting.value=picture(loader,pictures.pond.small)
+let isLoaded=false,isDrawn=false,isSharp=false,shown=0
 const material=new T.ShaderMaterial({
  uniforms,
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
@@ -65,8 +66,16 @@ return {
  // Until the day picture arrives, or if it cannot, the window keeps the night. It skips the shared
  // loader, whose errors would close the room. Settles either way.
  loadDay:()=>new Promise(resolve=>{
-  uniforms.land.value=picture(new T.TextureLoader(),'/office/pond-day.webp',()=>{isLoaded=true;resolve()},()=>resolve())
+  uniforms.land.value=picture(new T.TextureLoader(),pictures.pondDay[isSharp?'full':'small'],()=>{isLoaded=true;resolve()},()=>resolve())
  }),
+ // dayPicture is what loadDay returned, if a small day picture was already asked for.
+ sharpen(dayPicture){
+  isSharp=true
+  return Promise.all([
+   sharpen(uniforms.painting.value,pictures.pond.full),
+   dayPicture?.then(()=>isLoaded&&sharpen(uniforms.land.value,pictures.pondDay.full)),
+  ])
+ },
  update(look,t,delta,motionOn){
   const isNew=isLoaded&&shown<1
   if(isNew)shown=motionOn&&isDrawn?Math.min(1,shown+delta/.6):1

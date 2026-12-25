@@ -5,15 +5,15 @@ const variants = {
   outline: "border border-accent bg-background/60 text-accent hover:bg-accent hover:text-black",
 };
 
-const Button = ({ href, children, variant = "solid", className = "", ...props }) => {
+const Button = ({ href, children, variant = "solid", className = "", as: Component = Link, ...props }) => {
   return (
-    <Link
+    <Component
       href={href}
       className={`inline-block px-6 py-3 font-medium rounded-lg transition-colors ${variants[variant]} ${className}`}
       {...props}
     >
       {children}
-    </Link>
+    </Component>
   );
 };
 

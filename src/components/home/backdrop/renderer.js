@@ -56,6 +56,8 @@ const toColors = (names) => Object.fromEntries(Object.entries(names).map(([state
 export const createRenderer = (canvas, graph, { background, onLost }) => {
     const { nodes, edges, neighbors, radius: baseRadius } = graph
     const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" })
+    // Reading shader errors makes the page wait for the graphics card, so only development does it.
+    renderer.debug.checkShaderErrors = process.env.NODE_ENV !== "production"
     const scene = new Scene()
     const camera = new PerspectiveCamera(50, 1, 0.1, 10)
     const world = new Group()

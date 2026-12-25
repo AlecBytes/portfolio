@@ -1,6 +1,7 @@
 import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
-import {localHour} from '../time.js'
+import {isDaylit,localHour} from '../time.js'
+import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
 import {buildWatch} from './watch.js'
@@ -25,6 +26,8 @@ import * as T from 'three-office'
 export function createRoom({select,assets,onInput,onTime}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
+// Reading shader errors makes the page wait for the graphics card, so only development does it.
+renderer.debug.checkShaderErrors=process.env.NODE_ENV!=='production'
 const canvas=renderer.domElement,loader=new T.TextureLoader(assets)
 function add(p,o,x,y,z){p.add(o);o.position.set(x,y,z);return o}
 const group=(p,x=0,y=0,z=0)=>add(p,new T.Group(),x,y,z),cube=new T.BoxGeometry(),orb=new T.IcosahedronGeometry(1,1),mats={}
@@ -126,7 +129,7 @@ cooper.rotation.set(-.09,-.44,0,'YXZ')
 box(cooper,brown,0,0,0,.6,.67,.05)
 box(cooper,gold,0,0,.026,.566,.636,.009)
 box(cooper,cream,0,0,.032,.546,.616,.006)
-const dogPhoto=loader.load('/office/cooper.webp')
+const dogPhoto=loader.load(pictures.cooper.small)
 dogPhoto.colorSpace=T.SRGBColorSpace
 dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
 obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)),0,0,.037)
@@ -457,7 +460,7 @@ const photo=group(side,-1.52,2.93,.12)
 box(photo,brown,0,0,0,1.32,1.06,.115)
 box(photo,gold,0,0,.059,1.24,.98,.025)
 box(photo,cream,0,0,.076,1.19,.93,.012)
-const print=loader.load('/office/family-portrait.webp')
+const print=loader.load(pictures.family.small)
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 obj(photo,new T.PlaneGeometry(1.075,.81),printed(print),0,0,.087)
 // Soft contact shadows, which reach past the floor and never take a click, and woven rug
@@ -934,7 +937,12 @@ const DAY_SECONDS=48
 let hour=localHour(),second=0,isLocal=true,trip=null,dayLeft=0,told=''
 // Only rooms that see daylight download the day picture.
 let dayPicture=null
-const loadDay=()=>dayPicture??=view.loadDay().then(()=>{if(host)onInput()})
+const redraw=()=>{if(host)onInput()}
+const loadDay=()=>dayPicture??=view.loadDay().then(redraw)
+// The expanded room can be zoomed, so it gets the full pictures.
+function sharpenPictures(){
+ for(const done of [sharpen(dogPhoto,pictures.cooper.full),sharpen(print,pictures.family.full),view.sharpen(dayPicture)])done.then(redraw)
+}
 function tellTime(){
  const minutes=Math.floor((trip?.isDirect?trip.to:hour)*60+1e-6)%1440,isPlaying=dayLeft>0,key=minutes+' '+isPlaying
  if(key!==told){told=key;onTime({minutes,isPlaying})}
@@ -1026,7 +1034,7 @@ function render(t,agentTime,delta,motionOn,music){
  }
  spinFans(t)
  const look=daylightAt(hour)
- if(look.night<1)loadDay()
+ if(isDaylit(hour))loadDay()
  showTime(hour,second)
  view.update(look,t,delta,motionOn)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
@@ -1037,13 +1045,12 @@ function render(t,agentTime,delta,motionOn,music){
 }
 const lighting=buildLighting(scene,renderer,{texture,bulb})
 // Compile for the opening hour, with every light in place.
-const opening=daylightAt(hour)
-lighting.update(opening,0)
+lighting.update(daylightAt(hour),0)
 // By day, wait a little for the day picture so that the window does not open on the night.
-if(opening.night<1)loadDay()
+if(isDaylit(hour))loadDay()
 const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,resetView,setMuted,setTime,showLocalTime,playDay,remeasure,dispose,ready,
+ canvas,attach,render,activate,resetView,setMuted,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.

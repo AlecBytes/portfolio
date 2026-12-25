@@ -6,6 +6,8 @@ Preserve the homepage appearance and layout unless Alec requests a change. On wi
 
 Every page except Chatbot shares the header, footer and graph through [SiteShell](../../src/components/home/SiteShell.jsx). They stay in place while visitors move between pages. Inner pages start with [PageTitle](../../src/components/PageTitle.jsx). Chatbot has a separate HomeBtn. See [ADR 0007](../decisions/0007-shared-site-shell.md).
 
+In the header and hero, link to other pages with [PageLink](../../src/components/home/PageLink.jsx). While the 3D room is loading, it fetches a page ahead only when a visitor points at, touches or focuses the link, so the room is ready sooner.
+
 `graph-theme` in globals.css sets the palette for every page except Chatbot: lavender `accent`, green `primary` and a near-black purple `background`. Chatbot keeps the default dark background, yellow accent and fireflies. Never change the shared values to restyle Home. Use [Tailwind](../../tailwind.config.js) tokens `background`, `foreground`, `muted`, `accent` and `primary`. `primary` is for solid buttons and matches `accent` on the forest pages. Apply `custom-bg` for glass and add `project-card` behind longer text. Inner pages use the lighter `page-card`, and `on-graph` for small text or headings outside a card. The custom `xs` breakpoint starts at 480px. Check narrower screens, including descriptions and controls.
 
 ## Homepage backdrop
