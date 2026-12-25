@@ -17,6 +17,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Colors, brightness and sun position for each hour | `scene/daylight.js` |
 | Lights, sun and moon through the window, reflections and color response | `scene/lighting.js`, with beams and dust in `scene/sunbeams.js` |
 | Watch, its hands and the time panel | `scene/watch.js`, `OfficeClock.jsx`, with shared times in `time.js` |
+| Clock below the family picture, and its glow | `scene/wallClock.js` |
 | Alec's hair, and how the headphones press it down | `scene/hair.js` |
 | Alec's hands, shirt and sneakers | `scene/hand.js`, `scene/shirt.js`, `scene/shoe.js` |
 | How Alec gets up, stretches and sits down | `scene/stretch.js` |
@@ -58,7 +59,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
 - The room opens at the visitor's local time and follows their clock, which never leaves the browser. The still is always the night, at 10:08 PM, and fades into the live room. Visitors with reduced motion or without WebGL 2 keep that night still in the hero.
-- Clicking the watch, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- Clicking the watch or the wall clock, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- The wall clock shows the same time as the watch. Its numerals, marks and hands light up as the sun goes down and fade at sunrise, following `glow` in `daylight.js`. They glow without a light of their own, so the clock costs almost nothing to draw.
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.

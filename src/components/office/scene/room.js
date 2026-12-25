@@ -5,6 +5,7 @@ import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
 import {buildWatch} from './watch.js'
+import {buildWallClock} from './wallClock.js'
 import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
 import {buildBilliard} from './billiard.js'
@@ -483,6 +484,7 @@ box(photo,cream,0,0,.076,1.19,.93,.012)
 const print=loader.load(pictures.family.small)
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 obj(photo,new T.PlaneGeometry(1.075,.81),printed(print),0,0,.087)
+const showClock=buildWallClock(target(13,side,-1.52,1.87,.065),{group,obj,cyl,texture,printed})
 // Soft contact shadows, which reach past the floor and never take a click, and woven rug
 const [shade,shadeMat]=texture(128,128),falloff=shade.createRadialGradient(64,64,0,64,64,64)
 falloff.addColorStop(0,'rgba(22,9,27,.72)');falloff.addColorStop(1,'rgba(26,9,22,0)')
@@ -1046,6 +1048,8 @@ function render(t,agentTime,delta,motionOn,music){
  const look=daylightAt(hour)
  if(isDaylit(hour))loadDay()
  showTime(hour,second)
+ // The clock lights up as the sun goes down.
+ showClock(hour,second,T.MathUtils.smoothstep(look.glow,.42,.92))
  view.update(look,t,delta,motionOn,yaw,pitch)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)

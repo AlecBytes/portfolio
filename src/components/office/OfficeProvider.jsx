@@ -120,7 +120,7 @@ const OfficeProvider = ({children}) => {
                 if (isCancelled) return
 
                 const nextEngine = await createEngine({
-                    // The watch opens a panel beside the room, so the light can be seen changing.
+                    // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
                     onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
                     getMusicLevels,
                     onLost: () => setStatus("failed"),
