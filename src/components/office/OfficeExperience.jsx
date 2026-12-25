@@ -1,5 +1,5 @@
 "use client"
-import { Pause, Play } from "lucide-react"
+import { Clock, Pause, Play } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
@@ -11,7 +11,7 @@ const ZOOM_STEP = 1.2
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, isBackdropFailed, togglePaused } = useOffice()
+    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock } = useOffice()
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -49,12 +49,26 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             <OfficeObjects />
 
             <div className="office-toolbar">
-                {(status !== "failed" || !isBackdropFailed) &&
-                    <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
-                        {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                        {isPaused ? "Resume" : "Pause"}<span className="sr-only"> animation</span>
-                    </button>
-                }
+                <div className="flex gap-2">
+                    {(status !== "failed" || !isBackdropFailed) &&
+                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
+                            {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
+                            {isPaused ? "Resume" : "Pause"}<span className="sr-only"> animation</span>
+                        </button>
+                    }
+                    {status !== "failed" &&
+                        <button
+                            type="button"
+                            disabled={status !== "ready"}
+                            aria-expanded={isClockOpen}
+                            onClick={toggleClock}
+                            className="office-button custom-bg project-card"
+                        >
+                            <Clock aria-hidden="true" />
+                            Set time
+                        </button>
+                    }
+                </div>
 
                 <p role="status" className="office-hint">
                     {status === "loading" && "Loading the 3D room…"}

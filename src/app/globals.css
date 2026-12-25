@@ -368,7 +368,7 @@ main:has(> .home-hero){
 }
 
 .office-button{
-  @apply inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium pointer-events-auto transition-colors hover:text-accent;
+  @apply inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium whitespace-nowrap pointer-events-auto transition-colors hover:text-accent disabled:opacity-50 disabled:pointer-events-none;
 }
 
 .office-button svg,

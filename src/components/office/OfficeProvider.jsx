@@ -202,6 +202,7 @@ const OfficeProvider = ({children}) => {
         selection,
         isClockOpen,
         closeClock: () => setIsClockOpen(false),
+        toggleClock: () => setIsClockOpen(!isClockOpen),
         expandRef,
         togglePaused: () => setMotionChoice(!isPaused),
         select: setSelection,

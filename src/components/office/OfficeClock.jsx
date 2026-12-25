@@ -30,7 +30,7 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
     const phase = phaseAt(minutes)
 
     useEffect(() => {
-        opener.current = document.activeElement
+        opener.current ??= document.activeElement
         sliderRef.current.focus()
     }, [])
 
@@ -63,7 +63,7 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
         <section aria-label="Time of day" className="office-clock" onKeyDown={handleKeyDown}>
             <div className="flex items-center gap-2">
                 <p className="flex-1 min-w-0">
-                    <span className="block text-2xl font-semibold leading-tight tabular-nums">{time}</span>
+                    <span className="block text-[clamp(1.25rem,6.2vw,1.5rem)] font-semibold leading-tight tabular-nums whitespace-nowrap">{time}</span>
                     <span className="block text-sm text-accent">{phase}</span>
                 </p>
                 <button
