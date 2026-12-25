@@ -4,6 +4,7 @@ import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
 import { getMusicLevels, useIsMuted } from "@/components/Sound"
 import { WATCH } from "./content"
+import { requestPictures } from "./pictures"
 import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -96,6 +97,9 @@ const OfficeProvider = ({children}) => {
     const isNeeded = activeStage !== null && (isExpanded || canAnimate)
     if (isNeeded && !isStarted) setIsStarted(true)
 
+    // Also true until the browser reports a motion preference, because the room may be about to load.
+    const isRoomLoading = reduceMotion === null || (isStarted && status === "loading")
+
     useEffect(() => {
         if (!isStarted) return
 
@@ -106,6 +110,12 @@ const OfficeProvider = ({children}) => {
             try {
                 if (!hasWebGL(["webgl2"])) throw new Error("WebGL 2 is unavailable")
                 const { createEngine } = await import("./scene/engine")
+                if (isCancelled) return
+
+                // The pictures download while the room is built, which keeps the page busy. Any
+                // earlier, they would slow down a visitor who follows a link.
+                requestPictures()
+                await new Promise((resolve) => setTimeout(resolve))
                 if (isCancelled) return
 
                 const nextEngine = await createEngine({
@@ -195,6 +205,7 @@ const OfficeProvider = ({children}) => {
         isPaused,
         canAnimate,
         isExpanded,
+        isRoomLoading,
         isBackdropFailed,
         setIsBackdropFailed,
         reduceMotion,
@@ -209,7 +220,7 @@ const OfficeProvider = ({children}) => {
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

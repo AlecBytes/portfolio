@@ -1,5 +1,6 @@
 import Button from "@/components/Button";
 import HeroOffice from "./HeroOffice";
+import PageLink from "./PageLink";
 import Backdrop from "./backdrop";
 
 const Hero = () => {
@@ -22,8 +23,8 @@ const Hero = () => {
                         I work with C#, .NET, Angular and SQL Server, using AI to help design, build and test software. I also build personal projects around the things I enjoy.
                     </p>
                     <div className="flex flex-wrap gap-3 xs:gap-4 pt-2">
-                        <Button href="/projects" className="!px-4 xs:!px-6">Explore my projects</Button>
-                        <Button href="/about" variant="outline" className="!px-4 xs:!px-6">About</Button>
+                        <Button as={PageLink} href="/projects" className="!px-4 xs:!px-6">Explore my projects</Button>
+                        <Button as={PageLink} href="/about" variant="outline" className="!px-4 xs:!px-6">About</Button>
                     </div>
                     <p className="font-mono text-sm text-foreground/80">
                         C# · .NET · Angular · SQL Server

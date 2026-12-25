@@ -16,12 +16,14 @@ for(let i=0;i<24;i++)if(i!==11&&i!==12){const a=(i+.5)*pi/12;scutes.push([.92*Ma
 scutes.push([-.93,0])
 // 0 at the middle of a scute and 1 on the seam between two.
 function seam(x,y){
- let near=9,next=9
+ // Runs for every pixel of the shell, so it compares squared distances.
+ let near=81,next=81
  for(const [a,b] of scutes){
-  const d=Math.hypot(x-a,y-b)
+  const u=x-a,v=y-b,d=u*u+v*v
   if(d<near){next=near;near=d}else if(d<next)next=d
  }
- return 2*near/(near+next)
+ near=Math.sqrt(near)
+ return 2*near/(near+Math.sqrt(next))
 }
 
 const size=384,[paint,{map}]=texture(size,size),pixels=paint.createImageData(size,size)

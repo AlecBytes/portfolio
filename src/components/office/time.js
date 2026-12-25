@@ -12,6 +12,11 @@ export const localHour = () => {
 export const SUNRISE = 6.5
 export const SUNSET = 19.5
 
+// Hours of twilight before sunrise and after sunset. Beyond them the window shows only the night.
+export const TWILIGHT = 1.5
+
+export const isDaylit = (hour) => hour > SUNRISE - TWILIGHT && hour < SUNSET + TWILIGHT
+
 export const presets = [
     { label: "Sunrise", minutes: 6 * 60 + 55 },
     { label: "Noon", minutes: 12 * 60 },

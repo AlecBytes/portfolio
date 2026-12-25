@@ -1,5 +1,5 @@
 import * as T from 'three-office'
-import {SUNRISE,SUNSET} from '../time.js'
+import {SUNRISE,SUNSET,TWILIGHT} from '../time.js'
 // What the light is like at every hour. Values between two rows are blended.
 // sky and ground fill the room, front comes from the open side, and sun shines through the window.
 // zenith, horizon and land color the view outside. glow scales the small lights of the sign,
@@ -42,7 +42,7 @@ export function daylightAt(hour){
  // Place in the view, from 0 to 1. It dips below the trees before it rises and after it sets.
  look.sunX=lerp(.16,.88,path);look.sunY=.33+.62*Math.sin(Math.PI*T.MathUtils.clamp(path,-.1,1.1))
  // The night painting, with its moon and rain, takes over from the live sky.
- look.night=look.isDay?0:smoothstep(look.dark,.55,1.5)
+ look.night=look.isDay?0:smoothstep(look.dark,.55,TWILIGHT)
  look.moon=smoothstep(look.dark,.3,1.6)
  look.dusk=hour>SUNSET?smoothstep(look.dark,.1,.7)*(1-smoothstep(look.dark,1.6,2.4)):0
  // Beams show best when the sun is low.

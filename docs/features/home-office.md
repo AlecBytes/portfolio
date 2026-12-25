@@ -22,6 +22,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Lake, sky, rain, birds and fireflies outside | `scene/view.js`, `scene/weather.js` |
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
+| Addresses of the four pictures, small and full | `pictures.js` |
 | Object names, descriptions and links | `content.js`. Ids match the targets in `room.js`. |
 | Expanded controls | `OfficeExperience.jsx` |
 | Object list, dialogs and the violin story, in the hero and expanded | `OfficeObjects.jsx`, `OfficeDialog.jsx`, `ViolinStory.jsx` |
@@ -45,7 +46,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Expanding keeps the angle a visitor left the hero at. Closing eases back to the opening view.
 - A tap that misses takes the nearest object within 18 pixels, because the lamp and other small objects are hard to hit on a phone.
 - The Pause button beside the sound button stops the office and the [backdrop](presentation.md#homepage-backdrop), so it stays if only one of the two fails. Opening a story stops both.
-- Loading starts after the page is idle. With reduced motion the hero keeps its still and downloads nothing until a visitor chooses Resume or Expand.
+- Loading starts after the page is idle. The small pictures download while the room is built. Asking for them together with the code slows down visitors who follow a link early. Shader errors are reported only in development, because checking them holds up the page. With reduced motion the hero keeps its still and downloads nothing until a visitor chooses Resume or Expand.
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around. A paused hero draws only while a visitor turns it, clicks the lamp or watches an action they started.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
@@ -55,6 +56,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
 - Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only when the room sees daylight, or once a visitor sets the time. By day the still waits up to three seconds for it. If it fails, the window stays at night.
+- The room starts with the small pictures in [public/office/small](../../public/office/small), which are as sharp as the hero can show. The expanded view replaces them with the full ones after its move. If you change a picture, make its small copy again as WebP at quality 80: 640 pixels wide for the lake and 384 for the framed pictures.
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.

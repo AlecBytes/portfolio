@@ -1,5 +1,6 @@
 import { LoadingManager } from "three-office"
 import { localHour } from "../time"
+import { TRANSITION_MS } from "../transition"
 import { createRoom } from "./room"
 
 // office-poster.webp shows the room at this moment, so everything but the light and the watch stays
@@ -51,6 +52,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     let isLost = false
     let frame = 0
     let last = 0
+    let sharpenTimer = null
 
     const draw = (delta = 0) => {
         if (host && !isLost) room.render(sceneTime, agentTime, delta, !isPaused, getMusicLevels())
@@ -126,6 +128,8 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
             intersectionObserver.observe(host)
             resizeObserver.observe(host)
             updateLoop()
+            // Once, after the move has finished, so it stays smooth.
+            if (isExpanded) sharpenTimer ??= setTimeout(room.sharpenPictures, TRANSITION_MS)
         },
         detach,
         setPaused(value) {
@@ -155,6 +159,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         zoomBy: room.zoomBy,
         resetView: room.resetView,
         dispose() {
+            clearTimeout(sharpenTimer)
             detach()
             document.removeEventListener("visibilitychange", updateLoop)
             room.canvas.removeEventListener("webglcontextlost", handleLost)
