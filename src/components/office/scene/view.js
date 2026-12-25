@@ -1,7 +1,9 @@
 import * as T from 'three-office'
 import {pictures,sharpen} from '../pictures.js'
 import {moonPhase} from '../moon.js'
+import {isDecember} from '../time.js'
 import {paintMoon} from './moonFace.js'
+import {SLEIGH_SIZE,buildSleigh} from './sleigh.js'
 import {weather} from './weather.js'
 // The lake outside the window. Night is a painting. For the rest of the day, a second copy of its
 // land and trees stands in front of a live sky, which the water reflects. The sun and the moon are
@@ -14,11 +16,14 @@ const uniforms={
  sunColor:{value:new T.Color()},sun:{value:new T.Vector2()},paintingTint:{value:new T.Color(0xd8dbff)},
  sunSize:{value:0},sunLow:{value:0},sunPath:{value:0},facing:{value:new T.Matrix2()},
  moonFace:{value:null},moon:{value:new T.Vector2()},moonColor:{value:new T.Color()},moonShine:{value:0},moonSize:{value:1},moonTilt:{value:0},moonLight:{value:new T.Vector3()},
+ sleighPicture:{value:null},sleigh:{value:new T.Vector4()},
 }
 const [moonPaint,{map:moonFace}]=texture(256,256)
 paintMoon(moonPaint,256);moonFace.generateMipmaps=false;moonFace.minFilter=T.LinearFilter;uniforms.moonFace.value=moonFace
 const {age,lit}=moonPhase(),phase=2*Math.PI*age
 uniforms.moonLight.value.set(Math.sin(phase),0,-Math.cos(phase))
+const sleigh=isDecember()?buildSleigh(texture,uniforms.sleigh.value):null
+if(sleigh)uniforms.sleighPicture.value=sleigh.map
 const shine=T.MathUtils.lerp(.6,1,lit)
 uniforms.painting.value=picture(loader,pictures.pond.small)
 let isLoaded=false,isDrawn=false,isSharp=false,shown=0
@@ -27,13 +32,16 @@ const material=new T.ShaderMaterial({
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`
 varying vec2 vUv;
-uniform sampler2D painting,land,moonFace;
+uniform sampler2D painting,land,moonFace,sleighPicture;
 uniform float live,night,time,sunSize,sunLow,sunPath,moonShine,moonSize,moonTilt;
 uniform vec3 zenith,horizon,tint,sunColor,paintingTint,moonColor,moonLight;
 uniform vec2 sun,moon;
+// Its place, tilt and how visible it is.
+uniform vec4 sleigh;
 // Turns a distance on the window into one on screen, so the sun and moon are round from any angle.
 uniform mat2 facing;
 const float SHORE=.289;
+const vec2 SLEIGH_SIZE=vec2(${SLEIGH_SIZE});
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4358.5);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -93,6 +101,14 @@ void main(){
   // Earthlight keeps the dark side just visible.
   color=mix(color,face,open*smoothstep(1.,.92,r)*(.07+.93*lit));
  }
+ // Santa's sleigh, in front of the moon and behind the leaves.
+ if(sleigh.w>0.){
+  float c=cos(sleigh.z),s=sin(sleigh.z);
+  vec2 q=mat2(c,-s,s,c)*(facing*(vUv-sleigh.xy))/SLEIGH_SIZE+.5;
+  vec4 team=texture2D(sleighPicture,q);
+  vec2 inside=step(0.,q)*step(q,vec2(1.));
+  color=mix(color,team.rgb,team.a*inside.x*inside.y*open*sleigh.w);
+ }
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
 }`,
@@ -127,6 +143,7 @@ return {
   const isNew=isLoaded&&shown<1
   if(isNew)shown=motionOn&&isDrawn?Math.min(1,shown+delta/.6):1
   isDrawn=true
+  sleigh?.update(look,delta,motionOn,wide*across)
   const key=t+' '+look.hour
   if(!isNew&&last===key)return
   last=key
@@ -143,6 +160,6 @@ return {
   weather(paint,t,{night:1-shown*(1-look.night),day,dusk})
   layer.map.needsUpdate=true
  },
- dispose(){moonFace.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
+ dispose(){moonFace.dispose();sleigh?.map.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
 }
 }

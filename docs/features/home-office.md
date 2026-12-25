@@ -20,6 +20,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
 | Monitor code and coding agent | `scene/algorithms.js`, `scene/agent.js` |
+| Santa's sleigh in December | `scene/sleigh.js`, shown by the window in `scene/view.js` |
 | Lake, sky, rain, birds and fireflies outside | `scene/view.js`, `scene/weather.js` |
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
@@ -58,6 +59,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
 - The view outside resembles Alec's real office window. Keep its tree, lake, tree line and houses as they are. The sun and moon are drawn live in `view.js`, behind the leaves, with a path of light on the water below them. Never paint a sun, a moon or its reflection into a picture.
 - The moon rises about 7:25 PM and sets about 6:35 AM every night, large and golden near the trees and paler higher up. Its phase is the real one for the visitor's date, worked out in `moon.js`, except that a thin crescent stays at new moon. The time panel shows the same phase and names it. `moonFace.js` draws its seas and craters.
+- In December, by the visitor's calendar when the room loads, Santa's sleigh crosses the sky once each night. It sets off after full night has shown for seven seconds, flies from right to left in front of the moon and behind the leaves, and takes 12 seconds. It does not return until the room has seen daylight again, so setting the time to day and back to night brings it back. It waits while paused, so visitors with reduced motion do not see it.
 - Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only when the room sees daylight, or once a visitor sets the time. By day the still waits up to three seconds for it. If it fails, the window stays at night.
 - The room starts with the small pictures in [public/office/small](../../public/office/small), which are as sharp as the hero can show. The expanded view replaces them with the full ones after its move. If you change a picture, make its small copy again as WebP at quality 80: 640 pixels wide for the lake and 384 for the framed pictures.
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
