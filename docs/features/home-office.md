@@ -19,6 +19,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Alec's hair, and how the headphones press it down | `scene/hair.js` |
 | Alec's hands, shirt and sneakers | `scene/hand.js`, `scene/shirt.js`, `scene/shoe.js` |
 | How Alec gets up, stretches and sits down | `scene/stretch.js` |
+| His walk to the putter and back | `scene/walk.js` |
 | Santa hat in December | `scene/santaHat.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
@@ -70,6 +71,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
 - His fingers tap the keys while he types, and rest while a hand is on a mouse.
 - To get up he pushes off the desk, then off his thighs, and sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.
+- His walk to the putter is planned as footprints in `walk.js`. A planted foot never slides, and his hips, shoulders and arms follow his feet. He walks around the chair, and back with steps of their own. Both ends must match the pose at the chair and at the ball.
 - Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
 - The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.

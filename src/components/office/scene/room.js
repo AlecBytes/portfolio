@@ -18,6 +18,7 @@ import {buildHair} from './hair.js'
 import {buildHand} from './hand.js'
 import {buildShirt} from './shirt.js'
 import {STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
+import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
@@ -371,10 +372,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+typing*(.13-.27*keyPress(m.typing,side>0?i:i+4))})
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
-   const {ready,pickup,carry,stride,moving,back}=pose.g
-   const swing=side*.32*Math.cos(pi*stride)*moving*(1-2*back)
-   const hold=side>0?pickup:carry
-   palm.position.lerp(gripPoint.set(side*.49,shoulder.y-1.12+.09*moving,-.77+swing),ready)
+   const hold=side>0?pose.g.pickup:pose.g.carry
    const f=side>0?.79:.89
    gripPoint.set(-.036+.123*f,.185+1.59*f,.1+.47*f)
    man.worldToLocal(club.localToWorld(gripPoint))
@@ -438,35 +436,37 @@ for(let j of [-1,1]){
  const shoe=group(scene,j*.28+man.position.x,0,0)
  shoe.name="sneaker"
  buildShoe(shoe,{obj,sculpt,strand,color:purple,sole:cream,lace:trim})
- const hip=new T.Vector3(),ankle=new T.Vector3(),up=new T.Vector3(0,1,0),dir=new T.Vector3()
+ const hip=new T.Vector3(),ankle=new T.Vector3(),up=new T.Vector3(0,1,0),dir=new T.Vector3(),step={y:0,yaw:0}
  function fit(mesh,a,b){
   mesh.position.lerpVectors(a,b,.5)
   mesh.scale.y=dir.subVectors(b,a).length()
   mesh.quaternion.setFromUnitVectors(up,dir.normalize())
  }
- legs.push((roll,g,tiptoe)=>{
-  hip.set(j*.19,hips.position.y,hips.position.z+.03)
+ // Sets the shoe down and returns how high its leg lets the hips be.
+ function plant(roll,walk,tiptoe){
   // Feet use floor coordinates. Offset the steps slightly, with a planted
   // foot between strides. Only convert to chair space for the leg solver.
-  const step=(start,duration=.15)=>T.MathUtils.smoothstep(roll,start,start+duration)
+  const pull=(start,duration=.15)=>T.MathUtils.smoothstep(roll,start,start+duration)
   const start=j<0?.08:.23
-  const stride=step(start)+step(start+.31)+step(j<0?.74:.88,.12)
-  shoe.position.set(j*.28-.61,0,-.29+.34*stride)
-  // On tiptoe, the shoe turns around the ball of the foot.
-  shoe.rotation.set(-tiptoe,0,0)
-  shoe.position.y=.07*Math.abs(Math.sin(pi*stride))+.24*Math.sin(tiptoe)
-  shoe.position.z-=.24*(1-Math.cos(tiptoe))
-  if(g&&g.turn)walkFoot(shoe,j,g)
-  ankle.copy(shoe.position)
-  ankle.y+=.211*Math.cos(tiptoe);ankle.z-=.211*Math.sin(tiptoe)
+  const stride=pull(start)+pull(start+.31)+pull(j<0?.74:.88,.12)
+  step.x=j*.28-.61;step.y=.07*Math.abs(Math.sin(pi*stride));step.z=-.29+.34*stride;step.pitch=-tiptoe
+  placeShoe(shoe,walk?walk.feet[j]:step)
+  ankle.set(0,.211,0).applyQuaternion(shoe.quaternion).add(shoe.position)
   man.worldToLocal(ankle)
-  // Bend forward in the current walking direction, also on diagonal steps.
+  hip.set(j*.19,0,.03).applyQuaternion(hips.quaternion).add(hips.position)
+  return ankle.y+Math.sqrt(Math.max(0,1.283**2-(ankle.x-hip.x)**2-(ankle.z-hip.z)**2))
+ }
+ function bendLeg(walk){
+  hip.set(j*.19,0,.03).applyQuaternion(hips.quaternion).add(hips.position)
   const d=dir.subVectors(ankle,hip).length()
   const along=(d*d+.672**2-.619**2)/(2*d),bend=Math.sqrt(Math.max(0,.672**2-along**2))
   dir.normalize()
-  knee.position.set(0,0,-1).projectOnPlane(dir).normalize().multiplyScalar(bend).addScaledVector(dir,along).add(hip)
+  // The knee points between the way he faces and the way the foot does.
+  const turn=walk?(walk.feet[j].yaw-walk.yaw)/2:0
+  knee.position.set(-Math.sin(turn),0,-Math.cos(turn)).projectOnPlane(dir).normalize().multiplyScalar(bend).addScaledVector(dir,along).add(hip)
   fit(thigh,hip,knee.position);fit(shin,knee.position,ankle)
- })
+ }
+ legs.push({plant,bendLeg})
  let sleeve=group(man,j*.355,1.69,.052);sleeve.rotation.z=j*.265;sleeve.rotation.x=.15
  addSleeve(sleeve,j)
  arms.push(mouseArm(sleeve,j,j<0?leftMouse:rightMouse,hip,knee.position))
@@ -680,25 +680,21 @@ function placeHeadset({out,lift,over,fit,spread}){
 }
 
 // One complete break. The work clock stops while the hands are away.
-// The outbound and return trips share the same footfalls in reverse order.
-const PUTT=18.4
-const startPoint=new T.Vector3(-.61,0,.73),stance=new T.Vector3(1.62,0,1.66)
-const heading=-pi/2-Math.atan2(.93,2.23)
-const address=new T.Vector3(2.54,.061,1.83),travel=new T.Vector3(),gripPoint=new T.Vector3(),gripTurn=new T.Quaternion(),gripAngle=new T.Euler(),restClub=club.position.clone()
+// He gets up, walks over, putts, puts the club back and walks home.
+const PUTT=WALK_END+WALK_START
+const address=new T.Vector3(2.54,.061,1.83),gripPoint=new T.Vector3(),gripTurn=new T.Quaternion(),gripAngle=new T.Euler(),restClub=club.position.clone()
 const clubRest=club.quaternion.clone(),clubAim=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-pi/2)
 const stepCurve=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 function golfPose(u){
- const v=Math.min(u,PUTT-u),step=(a,b)=>stepCurve(v,a,b)
- const ready=step(2.14,2.78),pickup=step(5.83,6.58),carry=step(6.58,7.66)
- const stride=7*T.MathUtils.clamp((v-3.4)/2.38,0,1)
- const back=stepCurve(u,11.95,12.8),turn=step(2.77,3.4)
- const moving=step(3.4,3.74)-step(5.44,5.78)
- const yaw=heading*turn+(-pi/2-heading)*step(5.78,6.15)+pi*back*turn
- const walk=Math.sin(pi*stride),bend=step(5.79,6.56)
- const p=T.MathUtils.clamp((stride-.5)/6,0,1)
- travel.lerpVectors(startPoint,stance,p)
- man.rotation.y=yaw
- man.position.set(travel.x+.61*Math.sin(yaw),0,travel.z+.61*Math.cos(yaw))
+ // He puts the club back the way he picked it up.
+ const v=Math.min(u,18.4-u),step=(a,b)=>stepCurve(v,a,b)
+ const pickup=step(5.83,6.58),carry=step(6.58,7.66),bend=step(5.79,6.56)
+ const ready=stepCurve(Math.min(u,PUTT-u),2.14,2.78)
+ const walk=u>WALK_START&&u<WALK_END?walkPose(u):null
+ if(walk){
+  man.rotation.y=walk.yaw
+  man.position.set(walk.x+.61*Math.sin(walk.yaw),0,walk.z+.61*Math.cos(walk.yaw))
+ }
  const load=stepCurve(u,8,8.56),swing=stepCurve(u,8.56,9.12),settle=stepCurve(u,9.48,10.16)
  const stroke=.145*load-.485*swing+.34*settle
  club.position.lerpVectors(restClub,address,carry)
@@ -718,22 +714,7 @@ function golfPose(u){
  golfBall.scale.setScalar(reset>0?reset:1-stepCurve(u,10.52,10.69))
  ballShade.position.set(-.15,ground-.053,z)
  ballShade.scale.setScalar(golfBall.scale.x)
- return {ready,pickup,carry,stride,walk,bend,moving,turn,yaw,back}
-}
-function walkFoot(shoe,j,g){
- const {stride,yaw}=g
- const k=Math.floor(stride),f=stride-k
- const stepping=(k%2===0)===(j<0)
- const foot=T.MathUtils.clamp((k-1+(stepping?stepCurve(f,0,1)*2:1))/6,0,1)
- const progress=stepping&&k===0?stepCurve(f,0,1)/6:
-  stepping&&k===6?(5+stepCurve(f,0,1))/6:foot
- const spread=.28-.105*g.moving
- const height=stepping?.115*Math.sin(pi*f):0
- shoe.rotation.y=yaw
- shoe.position.lerpVectors(startPoint,stance,progress)
- shoe.position.x+=Math.cos(yaw)*j*spread
- shoe.position.z-=Math.sin(yaw)*j*spread
- shoe.position.y=height+.06*Math.abs(Math.sin(2*yaw))* (1-g.moving)
+ return {ready,pickup,carry,bend,walk}
 }
 
 let putting=false,breakTime=null,workOffset=0
@@ -763,17 +744,24 @@ function finishBreak(){
 // The chair, body and legs for a break. The arms follow the pose that this returns.
 function stretch(u,g){
  const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u)),reach=g?noReach:reachMoves(u)
- const {roll,rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.3*up
+ const {roll,rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up
+ const walk=g?.walk,pace=walk?.pace??0,twist=(walk?.twist??0)*pace,weight=(walk?.shift??0)*pace
  chair.position.z=.32+1.02*roll
- if(!g||!g.turn){man.position.set(-.61,0,chair.position.z);man.rotation.y=0}
- hips.position.set(0,.87+.622*rise+.052*up,.14-.77*shift-.05*up)
- if(g)hips.position.y-=.085*g.bend+g.moving*(.059+.038*g.walk*g.walk)+.022*Math.abs(Math.sin(g.yaw*2))
- torso.position.set(0,hips.position.y+.03,hips.position.z+.05)
- torso.rotation.x=-.18+.16*rise-.5*lean+.1*up
- torso.rotation.z=.13*sway
- if(g)torso.rotation.x-=.49*g.bend+.09*g.moving
+ if(!walk){man.position.set(-.61,0,chair.position.z);man.rotation.y=0}
+ // Walking, the hips turn with the leading leg and drop on the side of the raised foot. The
+ // shoulders turn the other way.
+ hips.position.set(.035*weight,.87+.622*rise+.066*up-.085*(g?.bend??0),.14-.77*shift-.05*up)
+ hips.rotation.set(0,.16*twist,.05*weight)
  man.updateMatrix()
- for(const move of legs)move(roll,g,tiptoe)
+ const [left,right]=legs.map(leg=>leg.plant(roll,walk,tiptoe))
+ // A long stride lowers the hips. Blend the two limits, so the drop has no corner.
+ if(pace){
+  const low=Math.min(left,right),room=low-Math.log(1+Math.exp(-40*Math.abs(left-right)))/40
+  hips.position.y=T.MathUtils.lerp(hips.position.y,Math.min(hips.position.y,room),pace)
+ }
+ for(const leg of legs)leg.bendLeg(walk)
+ torso.position.set(hips.position.x,hips.position.y+.03,hips.position.z+.05)
+ torso.rotation.set(-.18+.16*rise-.5*lean+.1*up-.49*(g?.bend??0)-.05*pace,-.15*twist,.13*sway-.025*weight)
  return {...moves,reach,g}
 }
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
@@ -1037,6 +1025,8 @@ function render(t,agentTime,delta,motionOn,music){
   head.rotation.x-=.19*golf.ready+.28*golf.bend
   head.rotation.y+=.53*(stepCurve(u,8.86,9.75)-stepCurve(u,10.8,11.5))
  }
+ // His eyes stay on the way ahead while the shoulders swing.
+ if(golf?.walk)head.rotation.y+=golf.walk.look-torso.rotation.y
  head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
  placeHeadset(wear)
  for(const move of arms)move(work,beat,pose)

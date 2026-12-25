@@ -43,7 +43,7 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
  const hand=newPose(),desk=newPose(),thigh=newPose(),hang=newPose(),laced=newPose(),wide=newPose()
  const fingers=new V(),facing=new V(),along=new V()
  // Starts from the pose at the keyboard and returns the new one.
- return (palm,elbow,shoulder,{free,off,stand,reach})=>{
+ return (palm,elbow,shoulder,{free,off,stand,reach,g})=>{
   hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=0
   if(!free)return hand
   // The desk stays put while the chair rolls away from it.
@@ -60,8 +60,11 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
    mix(hand,thigh,off)
   }
   if(stand){
-   hang.at.set(side*.49,shoulder.y-1.12,shoulder.z-.17)
-   face(hang,fingers.set(0,-1,-.16),facing.set(-side,0,.4))
+   // Walking, the arm swings from the shoulder and bends as it comes forward.
+   const swing=(g?.walk?.swing[side]??0)*(g?.walk?.pace??0),ahead=Math.max(0,swing)
+   const angle=.15+(swing>0?.52:.4)*swing,length=1.133-.1*ahead,wrist=angle+.35*ahead
+   hang.at.set(shoulder.x+side*(.135-.05*ahead),shoulder.y-length*Math.cos(angle),shoulder.z-length*Math.sin(angle))
+   face(hang,fingers.set(-side*.12*ahead,-Math.cos(wrist),-Math.sin(wrist)),facing.set(-side,0,.4))
    hang.elbow.set(side*.3,0,1);hang.curl=-.32
    mix(hand,hang,stand)
   }
