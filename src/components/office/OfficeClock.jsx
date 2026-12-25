@@ -1,7 +1,8 @@
 "use client"
-import { useEffect, useRef, useSyncExternalStore } from "react"
+import { useEffect, useRef, useState, useSyncExternalStore } from "react"
 import { Clock, Play, Square, X } from "lucide-react"
 import { useOffice } from "./OfficeProvider"
+import { moonPhase } from "./moon"
 import { DAY, SUNRISE, SUNSET, formatTime, phaseAt, presets } from "./time"
 
 const HORIZON = 72
@@ -21,10 +22,22 @@ const sunPath = Array.from({ length: 41 }, (_, i) => {
     return `${(minutes / DAY) * 100},${skyPosition(minutes).y}`
 }).join(" ")
 
+// The lit part of the moon: its right edge, then the line between light and dark. A waning moon is
+// the same shape turned around.
+const Moon = ({ age }) => {
+    const across = Math.cos(2 * Math.PI * age)
+    return (
+        <svg viewBox="0 0 100 100" className={age > 0.5 ? "-scale-x-100" : undefined}>
+            <path d={`M50 0 A50 50 0 0 1 50 100 A${Math.abs(across) * 50} 50 0 0 ${across > 0 ? 0 : 1} 50 0Z`} />
+        </svg>
+    )
+}
+
 const ClockPanel = ({engine, isPaused, onClose}) => {
     const { minutes, isPlaying } = useSyncExternalStore(engine.subscribeToTime, engine.getTime)
     const sliderRef = useRef(null)
     const opener = useRef(null)
+    const [moon] = useState(() => moonPhase())
     const { isDay, y } = skyPosition(minutes)
     const time = formatTime(minutes)
     const phase = phaseAt(minutes)
@@ -59,7 +72,7 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
             <div className="flex items-center gap-2">
                 <p className="flex-1 min-w-0">
                     <span className="block text-[clamp(1.25rem,6.2vw,1.5rem)] font-semibold leading-tight tabular-nums whitespace-nowrap">{time}</span>
-                    <span className="block text-sm text-accent">{phase}</span>
+                    <span className="block text-sm text-accent">{phase}{!isDay && ` · ${moon.name}`}</span>
                 </p>
                 <button
                     type="button"
@@ -80,7 +93,9 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
                     <polyline points={sunPath} />
                     <path d="M0 78 C8 70 15 74 24 77 S38 68 48 74 62 79 70 73 86 70 100 77 V100 H0Z" />
                 </svg>
-                <span aria-hidden="true" className="office-sky-light" data-moon={isDay ? undefined : ""} />
+                <span aria-hidden="true" className="office-sky-light" data-moon={isDay ? undefined : ""}>
+                    {!isDay && <Moon age={moon.age} />}
+                </span>
                 <input
                     ref={sliderRef}
                     type="range"

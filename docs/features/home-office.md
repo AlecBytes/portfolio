@@ -55,6 +55,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
+- The view outside resembles Alec's real office window. Keep its tree, lake, tree line and houses as they are. The sun and moon are drawn live in `view.js`, behind the leaves, with a path of light on the water below them. Never paint a sun, a moon or its reflection into a picture.
+- The moon rises about 7:25 PM and sets about 6:35 AM every night, large and golden near the trees and paler higher up. Its phase is the real one for the visitor's date, worked out in `moon.js`, except that a thin crescent stays at new moon. The time panel shows the same phase and names it. `moonFace.js` draws its seas and craters.
 - Night outside is the painting `pond.webp`. `pond-day.webp` is the same painting with its sky and open water cut out and its colors regraded for daylight, in front of a sky drawn in `view.js`. It downloads only when the room sees daylight, or once a visitor sets the time. By day the still waits up to three seconds for it. If it fails, the window stays at night.
 - The room starts with the small pictures in [public/office/small](../../public/office/small), which are as sharp as the hero can show. The expanded view replaces them with the full ones after its move. If you change a picture, make its small copy again as WebP at quality 80: 640 pixels wide for the lake and 384 for the framed pictures.
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
@@ -68,9 +70,9 @@ The speakers follow a file that belongs to one track. After replacing the MP3 in
 
 ## Refresh the poster
 
-`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. The still, README screenshots and social preview all show 10:08 PM. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
+`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. The still, README screenshots and social preview all show 10:08 PM under a full moon. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
 
-1. Set the browser's clock to 22:08:42, for example with Playwright's `clock.setFixedTime`. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
+1. Set the browser's clock to 22:08:42 on the night of a full moon, such as December 24, 2026, for example with Playwright's `clock.setFixedTime`. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
 2. Create the WebGL context with `preserveDrawingBuffer` so the canvas can be read. A browser automation script can patch `getContext` before the page loads.
 3. Export the canvas as PNG, crop off the padding, resize to 1170×1000 and save as WebP.
 

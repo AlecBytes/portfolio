@@ -31,7 +31,9 @@ function shape(light,{color,from,to,angle,softness,reach=0,decay=2,map,near=.12,
  Object.assign(light.shadow.camera,{near,far:reach||far});light.shadow.camera.updateProjectionMatrix()
 }
 const lampShape={color:0xffbc80,from:new T.Vector3(.42,3.3,-1.56),to:new T.Vector3(.05,1.1,-.95),angle:.86,softness:.75,reach:5,map:open}
-const moonShape={color:0x8fb0ff,from:new T.Vector3(6.6,5.9,.75),to:new T.Vector3(1.75,0,.5),angle:.27,softness:.35,map:windowMap}
+// Its light enters low through the window and moves across the floor as it crosses the sky.
+const moonSpot=new T.Vector3(3,1.52,.56)
+const moonShape={color:0x8fb0ff,from:new T.Vector3(),to:moonSpot,angle:.27,softness:.35,map:windowMap}
 const sunShape={color:0xffffff,from:new T.Vector3(),to:new T.Vector3(),angle:.15,softness:.1,decay:0,map:windowMap,near:7,far:22}
 const lampBounce=point(0xffa055,0,4,-.3,2.75,-1.2)
 let isLampOn=false,isDay=null,lampLight=caster
@@ -120,13 +122,16 @@ return {
     isDay=look.isDay
     lampLight=isDay?helper:caster
     shape(lampLight,lampShape)
-    if(!isDay){shape(helper,moonShape);paintPanes(moonShape,0,t)}
    }
    if(isDay){
     sunShape.color=look.sun
     sunShape.from.copy(windowMiddle).addScaledVector(look.toSun,13);sunShape.to.copy(windowMiddle)
     shape(caster,sunShape);caster.intensity=look.sunLevel
-   }else helper.intensity=levels.moon*look.moon
+   }else{
+    moonShape.from.copy(moonSpot).addScaledVector(look.toMoon,5.7)
+    shape(helper,moonShape);paintPanes(moonShape,.45,0)
+    helper.intensity=levels.moon*look.moon
+   }
    // The lamp's shadow fades before it hands the shadow map to the sun.
    caster.shadow.intensity=isDay?1:T.MathUtils.smoothstep(look.dark,.02,.5)
    showLamp(look)

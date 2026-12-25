@@ -12,6 +12,10 @@ export const localHour = () => {
 export const SUNRISE = 6.5
 export const SUNSET = 19.5
 
+// Hours when the moon rises and sets behind the trees across the lake.
+export const MOONRISE = 19.4
+export const MOONSET = 6.6
+
 // Hours of twilight before sunrise and after sunset. Beyond them the window shows only the night.
 export const TWILIGHT = 1.5
 

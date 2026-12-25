@@ -466,8 +466,12 @@ main:has(> .home-hero){
 }
 
 .office-sky-light[data-moon]{
-  background: radial-gradient(circle at 78% 32%, #2a2a5e 46%, #e9ecff 50%);
+  background: #2a2a5e;
   box-shadow: 0 0 0 2px rgb(255 255 255 / 0.5), 0 0 1rem 0.25rem rgb(170 180 255 / 0.55);
+}
+
+.office-sky-light path{
+  fill: #f4f1e8;
 }
 
 .office-sky input{
