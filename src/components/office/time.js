@@ -8,6 +8,9 @@ export const localHour = () => {
     return now.getHours() + now.getMinutes() / 60 + (now.getSeconds() + now.getMilliseconds() / 1000) / 3600
 }
 
+// The visitor's own calendar. Alec wears a Santa hat all month.
+export const isDecember = () => new Date().getMonth() === 11
+
 // Hours when the sun crosses the horizon outside the window.
 export const SUNRISE = 6.5
 export const SUNSET = 19.5

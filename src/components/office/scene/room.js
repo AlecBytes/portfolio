@@ -1,6 +1,6 @@
 import {drawPython} from './algorithms.js'
 import {drawAgent} from './agent.js'
-import {isDaylit,localHour} from '../time.js'
+import {isDaylit,isDecember,localHour} from '../time.js'
 import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
@@ -13,6 +13,7 @@ import {buildComputer} from './computer.js'
 import {buildSpeakers} from './speakers.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
+import {buildSantaHat} from './santaHat.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildPopMouse} from './mouse.js'
@@ -88,10 +89,13 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
   cushion.rotation.y=pi/2;cushion.scale.y=1.2
  }
 }
-// The band opens from its hanging shape to fit the head. spread holds the cups clear of the ears.
+// Alec wears a Santa hat all December, by the visitor's calendar.
+const isFestive=isDecember()
+// The band opens from its hanging shape to fit the head, and further over the Santa hat. spread holds
+// the cups clear of the ears.
 function flexHeadset(fit,spread){
- const wide=1+.39*fit+.3*spread
- headsetBand.scale.set(wide,1+.4*fit,1+.15*fit)
+ const wide=1+(isFestive?.48:.39)*fit+.3*spread
+ headsetBand.scale.set(wide,1+(isFestive?.54:.4)*fit,1+.15*fit)
  for(const {s,slider,cup} of headsetSides){
   slider.position.x=s*.248*wide
   cup.position.x=s*(.228+.097*fit+.09*spread)
@@ -312,14 +316,16 @@ for(let s of [-1,1]){
 }
 sculpt(head,'#33232a',[[.089,.244,-.122,.285],[.126,.25,-.161,.29],[.165,.253,-.222,.294],[.2,.252,-.285,.296],[.243,.247,-.275,.274]],28)
 sculpt(head,'#271b25',[[.103,.25,-.142,.293],[.165,.259,-.205,.299],[.211,.257,-.282,.297],[.273,.243,-.286,.251],[.34,.204,-.236,.206,-.016],[.388,.104,-.16,.077,-.031],[.4,.043,-.11,.003,-.052]])
-for(let i=0;i<25;i++){
+// The Santa hat replaces the loose hair on top.
+if(!isFestive)for(let i=0;i<25;i++){
  const u=i/24,x=-.221+.44*u,h=.414-.087*(2*u-1)**2,z=-.307+.151*(2*u-1)**2
  stroke(head,['#241a23','#34232b','#291b23','#3d282d'][i%4],[[x,.204+.022*Math.sin(u*4),z+.019],[x-.024,.281,z-.014],[x-.072,h-.026,z+.096],[x-.069,h+.018*Math.sin(i*7),z+.21],[x*.65-.035,h-.079,z+.28]],[.007,.029,.036,.026,.001])
 }
-for(let s of [-1,1])for(let i=0;i<10;i++){
+if(!isFestive)for(let s of [-1,1])for(let i=0;i<10;i++){
  const z=-.124+i*.032,x=s*(.251-.05*(i/10)**2)
  stroke(head,i%2?'#35232a':'#261922',[[x,.119,z],[x,.196,z+.022],[x*.89,.266,z+.088],[x*.61,.279,z+.064]],[.002,.022,.029,.002])
 }
+if(isFestive)buildSantaHat(head,{group,obj,sculpt,red,white:'#f3ecea'})
 // Aim the upper arm and forearm at a moving palm without stretching either bone.
 function mouseArm(sleeve,side,mouse){
  const home=mouse.position.x,keyX=side*.236
