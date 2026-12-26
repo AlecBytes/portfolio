@@ -12,6 +12,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Books above the sign, their titles and sizes | `scene/books.js` |
 | Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
+| Oak floor, and the foundation below it | `scene/floor.js` |
 | Walnut desktop | `scene/desk.js` |
 | Walnut grain, the shape of a slab and the shade on it, for the desk, shelves, windowsill and hangers | `scene/walnut.js` |
 | Floating shelves and the warm lights below them | `scene/shelves.js` |
@@ -95,6 +96,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
 - The desktop is a solid American black walnut slab. `walnut.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. The shelves, the windowsill and the hangers of the instruments are cut by the same code, each from a log of its own.
 - The soft shade under things on the desk is part of that picture, so it costs nothing to draw. If you move a speaker, the phone stand, the coffee, the monitor or the desk pad, update the list passed to `buildDesk` in `room.js`. Things on the pad have separate shades, set beside the other calls to `shadow`.
+- The floor and its foundation are one slab of toasted white oak, cut by `cutWalnut` and drawn once into one picture. `floor.js` draws every board from a log of its own, so the ends on the left edge match the boards they belong to. The foundation is covered by a long board below a groove. Keep the tones a neutral brown, darker than they should look by day, because sunlight makes them paler and yellower. The shade around the walls, the rug, the green, the computer and the drawers is part of the picture. If you move one of those, update the list passed to `buildFloor` in `room.js`.
 - The two shelves on the left have warm lights in a groove below. Their light on the wall and the diploma is a picture, worked out once and added on top, so it costs one draw and no light. The small `shelf` light in `lighting.js` brightens the things on the shelves. Both follow `glow` in `daylight.js`. The bookshelf has none, because the sign hangs right under it. The room never turns far enough to show a shelf from below, so the grooves are not drawn.
 - If you move something on a shelf, update the lists passed to `buildShelves` in `room.js`, which place the shade under it. Keep the shelves no thicker. The lower one would hide the top of the diploma, and the bookshelf the sign.
 - The window frame is one shape, and the glass another. At the size of the hero its edges and grooves are thinner than a pixel and would break up into dashes, so the shader fades them in between 140 and 420 pixels a unit. Check the frame at both sizes after changing it.

@@ -107,7 +107,7 @@ function buildTrack(mat,obj){
   shape.setAttribute('position',new T.Float32BufferAttribute(points,3));shape.computeVertexNormals()
   obj(mat,shape,color,0,0,0)
  }
- strip('#97513c',0,3);strip('#d9a066',3,4);strip('#97513c',4,7)
+ strip('#6a4430',0,3);strip('#b38c66',3,4);strip('#6a4430',4,7)
 }
 
 // Two cups, with the lanes marked. The track returns the ball from the one by the wall.
