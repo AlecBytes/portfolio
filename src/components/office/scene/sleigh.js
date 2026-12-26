@@ -1,8 +1,9 @@
 import * as T from 'three-office'
 
-// Santa's sleigh crosses the sky once each night, from right to left and in front of the moon.
-// WAIT is how long the night has been showing before it sets off, and FLIGHT how long it takes.
-const WAIT=7,FLIGHT=12
+// Santa's sleigh crosses the night sky again and again, from right to left and in front of the moon.
+// WAIT is how long the night has been showing before it first sets off, EVERY the time from one start
+// to the next, and FLIGHT how long it takes. All are in seconds.
+const WAIT=30,EVERY=120,FLIGHT=12
 // The picture flies to the left, with Rudolph ahead of the pairs.
 // SLEIGH_SIZE is in window heights.
 export const SLEIGH_SIZE=[.4,.1]
@@ -110,10 +111,9 @@ export function buildSleigh(texture,place){
    // Daylight gets it ready for the next night.
    if(look.night<.5)elapsed=0
    else if(motionOn&&(elapsed||look.night===1))elapsed+=delta
-   const progress=(elapsed-WAIT)/FLIGHT
-   // It starts just outside the window.
-   if(progress<=0)start=1+SLEIGH_SIZE[0]/2/stretch
-   if(progress<=0||progress>=1){place.w=0;return}
+   const progress=(elapsed-WAIT)%EVERY/FLIGHT
+   // It starts just outside the window, wherever the camera has turned since the last flight.
+   if(progress<=0||progress>=1){start=1+SLEIGH_SIZE[0]/2/stretch;place.w=0;return}
    const x=T.MathUtils.lerp(start,-.25,progress),away=x-look.moonX
    const tilt=Math.atan((climb(away+.01)-climb(away-.01))/.02/stretch)
    // Santa sits above the middle of the picture, so it flies a little low to put him on the moon.
