@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
-import { getMusicLevels, useIsMuted } from "@/components/Sound"
+import { getHeadphoneLevels, getMusicLevels, loadHeadphoneLevels, setIsMuted, useIsMuted } from "@/components/Sound"
 import { WATCH } from "./content"
 import { requestPictures } from "./pictures"
 import { TRANSITION_MS } from "./transition"
@@ -73,6 +73,9 @@ const OfficeProvider = ({children}) => {
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
     const [isClockOpen, setIsClockOpen] = useState(false)
+    const [isHatOn, setIsHatOn] = useState(true)
+    // Not drawn until a visitor asks, so the homepage loads and runs faster.
+    const [pets, setPets] = useState({ dog: false, tortoise: false })
     const [storyStage, setStoryStage] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
@@ -119,9 +122,11 @@ const OfficeProvider = ({children}) => {
                 if (isCancelled) return
 
                 const nextEngine = await createEngine({
-                    // The watch opens a panel beside the room, so the light can be seen changing.
+                    // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
                     onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
+                    onMute: setIsMuted,
                     getMusicLevels,
+                    getHeadphoneLevels,
                     onLost: () => setStatus("failed"),
                     onRestored: () => setStatus("ready"),
                 })
@@ -154,10 +159,23 @@ const OfficeProvider = ({children}) => {
         engine?.setPaused(isPaused)
     }, [engine, isPaused])
 
+    // Without them the lights on his headphones glow and stay still.
+    useEffect(() => {
+        if (engine && !isPaused) loadHeadphoneLevels()
+    }, [engine, isPaused])
+
     // Alec wears his headphones while the site is silent. The speakers light up when it is not.
     useLayoutEffect(() => {
         engine?.setMuted(isMuted)
     }, [engine, isMuted])
+
+    useLayoutEffect(() => {
+        engine?.setHat(isHatOn)
+    }, [engine, isHatOn])
+
+    useLayoutEffect(() => {
+        engine?.setPets(pets)
+    }, [engine, pets])
 
     useLayoutEffect(() => {
         engine?.setDialogOpen(selection !== null)
@@ -214,13 +232,18 @@ const OfficeProvider = ({children}) => {
         isClockOpen,
         closeClock: () => setIsClockOpen(false),
         toggleClock: () => setIsClockOpen(!isClockOpen),
+        hasHat: engine?.hasHat ?? false,
+        isHatOn,
+        toggleHat: () => setIsHatOn(!isHatOn),
+        pets,
+        togglePet: (name) => setPets({ ...pets, [name]: !pets[name] }),
         expandRef,
         togglePaused: () => setMotionChoice(!isPaused),
         select: setSelection,
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, pets, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

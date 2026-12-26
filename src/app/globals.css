@@ -359,16 +359,27 @@ main:has(> .home-hero){
 }
 
 .office-toolbar{
-  @apply absolute inset-x-4 flex flex-col items-center gap-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
+  @apply absolute inset-x-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 min-[390px]:gap-x-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
   bottom: var(--office-edge);
 }
 
 .office-hint{
-  @apply order-first md:order-none md:col-start-2 text-center text-sm text-foreground/80;
+  @apply order-first w-full md:w-auto md:order-none md:col-start-2 text-center text-sm text-foreground/80;
 }
 
 .office-button{
   @apply inline-flex items-center gap-2 min-h-11 px-4 rounded-full text-sm font-medium whitespace-nowrap pointer-events-auto transition-colors hover:text-accent disabled:opacity-50 disabled:pointer-events-none;
+}
+
+/* Only the icon until there is room for the label, so the toolbar stays on one row. */
+@media (max-width: 1099px){
+  .office-button-compact{
+    @apply px-3;
+  }
+
+  .office-button-compact span{
+    @apply sr-only;
+  }
 }
 
 .office-button svg,

@@ -8,6 +8,8 @@ import { getLevelsAt, loadMusicLevels } from "./musicLevels"
 // Changing the track means measuring it again with scripts/music-levels.html.
 const TRACK = "/audio/invasion-freebeats.mp3"
 const TRACK_LEVELS = "/audio/invasion-freebeats.json"
+// The liveliest part of the track, in seconds.
+const LIVELY = {start: 24, end: 96}
 
 const STORAGE_KEY = "musicConsent"
 const VOLUME_KEY = "musicVolume"
@@ -127,11 +129,30 @@ const getIsMuted = () => !isOn || !getPreference() || getVolume() === 0
 
 export const useIsMuted = () => useSyncExternalStore(subscribe, getIsMuted, () => true)
 
-// The playing audio element, for anything that moves with the music.
+// The audio element, for anything that moves with the music or turns it on.
 let player = null
+
+const setIsMusicOn = (value) => {
+    // Straight from the click, because browsers may block audio that starts any later.
+    if(value) player.play().catch(() => {})
+    else player.pause()
+    setPreference(value)
+}
+
+// For the headphones and speakers in the office. Clicking them at volume 0 should be heard too.
+export const setIsMuted = (value) => {
+    if(!player) return
+    if(!value && getVolume() === 0) setVolume(DEFAULT_VOLUME)
+    setIsMusicOn(!value)
+}
 
 // Null while nothing is audible. Read it every frame instead of subscribing.
 export const getMusicLevels = () => player && !player.paused && getVolume() > 0 ? getLevelsAt(player.currentTime) : null
+
+// What Alec hears in his headphones while the site is silent: the same track over and over, but
+// only its levels, so nothing plays. Null until they have loaded.
+export const getHeadphoneLevels = (seconds) => getLevelsAt(LIVELY.start + seconds % (LIVELY.end - LIVELY.start))
+export const loadHeadphoneLevels = () => loadMusicLevels(TRACK_LEVELS)
 
 // The expanded office is a modal dialog, which puts the page's own button out of reach. The
 // controls move into this slot while it is mounted. The audio element stays put and keeps playing.
@@ -161,6 +182,13 @@ const Sound = () => {
     const volume = useSyncExternalStore(subscribe, getVolume, () => DEFAULT_VOLUME)
     const hasSlider = useSyncExternalStore(subscribe, canSetVolume, () => false)
 
+    useEffect(() => {
+        player = audioRef.current
+        return () => {
+            player = null
+        }
+    }, [])
+
     // Runs before the effect below, so music never starts at full volume.
     useEffect(() => {
         audioRef.current.volume = volume / 100
@@ -182,8 +210,8 @@ const Sound = () => {
         }
 
         function handleInteraction(event){
-            // The toggle handles its own clicks and key presses.
-            if(!buttonRef.current?.contains(event.target)) start()
+            // Whatever turns the music on or off handles its own clicks and key presses.
+            if(!buttonRef.current?.contains(event.target) && !event.target.closest?.("[data-music-toggle]")) start()
         }
 
         INTERACTION_EVENTS.forEach((event) => document.addEventListener(event, handleInteraction))
@@ -195,15 +223,7 @@ const Sound = () => {
         }
     }, [musicEnabled, isHeld])
 
-    const toggle = () => {
-        if(isPlaying){
-            audioRef.current.pause()
-            setPreference(false)
-        }else{
-            audioRef.current.play().catch(() => {})
-            setPreference(true)
-        }
-    }
+    const toggle = () => setIsMusicOn(!isPlaying)
 
     // Raising the volume while music is off also turns it on.
     const changeVolume = (event) => {
@@ -267,8 +287,7 @@ const Sound = () => {
                 ref={audioRef}
                 loop
                 preload="none"
-                onPlay={(event) => {
-                    player = event.currentTarget
+                onPlay={() => {
                     loadMusicLevels(TRACK_LEVELS)
                     setIsPlaying(true)
                     setIsOn(true)

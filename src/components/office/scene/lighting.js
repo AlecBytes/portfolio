@@ -7,7 +7,8 @@ const levels={lamp:30,wallWash:2.6,screen:12,sign:2.6,computer:.8,shelf:1.3,pict
 // The window's four openings on the right wall: front, back, low and high edges.
 const panes=[[-.7,.52],[.64,1.86]].flatMap(([front,back])=>[[1.14,2.39],[2.51,3.28]].map(([low,high])=>[front,back,low,high]))
 const windowMiddle=new T.Vector3(3,2.2,.58)
-// Call this after everything else is in the scene. bulb is the glowing disk under the lamp's shade.
+// Call this after everything else is in the scene, and adopt for anything added later. bulb is the
+// glowing disk under the lamp's shade.
 export function buildLighting(scene,renderer,{texture,bulb}){
 const place=(light,x,y,z)=>{scene.add(light);light.position.set(x,y,z);return light}
 const point=(color,intensity,reach,x,y,z)=>place(new T.PointLight(color,intensity,reach),x,y,z)
@@ -42,7 +43,7 @@ const screen=spot()
 shape(screen,{color:0x9fb4ff,from:new T.Vector3(-.67,2,-1.55),to:new T.Vector3(-.62,1.55,.6),angle:1.15,softness:1,reach:4,map:null})
 const small=[
  [point(0xd654ff,0,2.1,-.8,3,-1.8),levels.sign],
- [point(0x9b5cff,0,1.7,-1.45,.5,.05),levels.computer],
+ [point(0x9b5cff,0,1.7,-2.3,.5,.1),levels.computer],
  [point(0xffd4ad,0,2.4,-2.45,3,-1.05),levels.shelf],
  [point(0xffbd84,0,2.4,1.9,3.45,-1.35),levels.picture],
  [screen,levels.screen],
@@ -86,15 +87,16 @@ ink.fillStyle=shade;ink.fillRect(0,0,256,128)
 for(const [color,x,y,w,h] of [['#ffd9a0',66,14,22,18],['#8ea2e8',42,46,44,22],['#7fa0ff',112,38,15,26],['#7fa0ff',130,38,15,26],['#7d5aa8',196,40,48,30]]){ink.fillStyle=color;ink.fillRect(x,y,w,h)}
 reflection.mapping=T.EquirectangularReflectionMapping;reflection.needsUpdate=true
 const glossy=new Set(),boosted=new Map()
-scene.traverse(({material})=>{
+const respond=({material})=>{
  // Screens, signs and lit rings keep the exact colors they were drawn in.
  if(material?.isMeshBasicMaterial)material.toneMapped=false
  if(!material?.isMeshStandardMaterial)return
  if(material.roughness<=.35){material.envMap=reflection;glossy.add(material)}
- // Photos and the rug are brightened to show up at night. Daylight does that by itself.
+ // Photos, the rug and the desk are brightened to show up at night. Daylight does that by itself.
  const {r,g,b}=material.color,most=Math.max(r,g,b)
  if(most>1.05)boosted.set(material,{night:material.color.clone(),day:material.color.clone().multiplyScalar(1.05/most)})
-})
+}
+scene.traverse(respond)
 // Built last, so the loop above leaves its materials alone.
 const updateBeams=buildSunbeams(scene,panes,{texture})
 
@@ -105,6 +107,11 @@ function showLamp(look){
 }
 let last=null,lastTime=0,lastPixels=0,look=null
 return {
+ // Gives something built later the same reflections and exact colors as the rest of the room.
+ adopt(root){
+  root.traverse(respond)
+  if(look)for(const material of glossy)material.envMapIntensity=look.shine
+ },
  toggleLamp(){isLampOn=!isLampOn;if(look)showLamp(look)},
  update(next,t,pixels=0){
   look=next

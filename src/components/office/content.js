@@ -5,8 +5,9 @@ const projectLink = (projectId, linkLabel) =>
 
 // The ids match the targets in scene/room.js.
 export const VIOLIN = 11
-export const COOPER = 8
+export const DIPLOMA = 8
 export const WATCH = 13
+export const MUSIC = 14
 
 export const objectDetails = {
     0: {
@@ -40,19 +41,20 @@ export const objectDetails = {
     },
 }
 
-// Actions play out in the 3D scene. The rest open a dialog.
+// Actions play out in the 3D scene. The rest open a dialog. A pet is listed only while it is drawn.
 export const roomObjects = [
     { id: 0, label: "Portfolio" },
     { id: 1, label: "ROMnomicon" },
     { id: 2, label: "Aligner Tray Tracker" },
     { id: 3, label: "MinPoke" },
     { id: 4, label: "GitHub" },
-    { id: 5, label: "Red-footed tortoise" },
-    { id: COOPER, label: "Cooper" },
+    { id: 5, label: "Red-footed tortoise", pet: "tortoise" },
+    { id: DIPLOMA, label: "My diploma" },
     { id: VIOLIN, label: "My musical background" },
-    { id: 6, label: "Pet the Chi-Poo", isAction: true },
+    { id: 6, label: "Pet the Chi-Poo", isAction: true, pet: "dog" },
     { id: 9, label: "Take a stretch break", isAction: true },
-    { id: 10, label: "Practice a putt", isAction: true },
+    { id: 10, label: "Practice putting", isAction: true },
     { id: 12, label: "Turn the desk lamp on or off", isAction: true },
     { id: WATCH, label: "Set the time of day", isAction: true },
+    { id: MUSIC, label: "Turn the music on or off", isAction: true },
 ]

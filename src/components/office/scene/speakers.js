@@ -1,7 +1,7 @@
 import * as T from 'three-office'
 // A pair of studio monitors. Both play the same music, so they share the materials that light up.
-// Each spot is [x,y,z,turn]: the middle of the base on the desk, and how far it turns to face Alec.
-export function buildSpeakers(scene,spots,{obj,box,cyl,group}){
+// place makes the clickable group for each one. Each spot is [x,y,z,turn]: the middle of the base on the desk, and how far it turns to face Alec.
+export function buildSpeakers(place,spots,{obj,box,cyl,group}){
 const pi=Math.PI,WIDTH=.5,HEIGHT=.84,DEPTH=.34,WOOFER=.32,TWEETER=.635,BARS=9
 const shell=new T.MeshStandardMaterial({color:'#2b2739',roughness:.5}),front=new T.MeshStandardMaterial({color:'#1a1726',roughness:.38})
 const rubber=new T.MeshStandardMaterial({color:'#100e18',roughness:.55}),cone=new T.MeshStandardMaterial({color:'#5a4a86',roughness:.6,side:T.DoubleSide})
@@ -36,7 +36,7 @@ const halo=new T.MeshBasicMaterial({map,transparent:true,depthWrite:false,blendi
 
 const meters=[],cones=[]
 for(const [x,y,z,turn] of spots){
- const speaker=group(scene,x,y,z);speaker.rotation.y=turn
+ const speaker=place(x,y,z);speaker.rotation.y=turn
  box(speaker,rubber,0,.02,0,WIDTH-.08,.04,DEPTH-.06)
  const body=group(speaker,0,.04,0)
  obj(body,cabinet,shell,0,0,-DEPTH/2)
@@ -58,7 +58,7 @@ for(const [x,y,z,turn] of spots){
  for(let i=0;i<BARS;i++)bars.setMatrixAt(i,new T.Matrix4().makeTranslation((i-(BARS-1)/2)*.037,.07,.002))
  face.add(bars);meters.push(bars)
  for(const [atY,atZ,size,isFlat] of [[WOOFER,.03,.8,false],[-.02,.2,.85,true]]){
-  const o=flat(plane,halo,atY,atZ);o.scale.set(size,isFlat?.6:size,1);o.receiveShadow=false;if(isFlat)o.rotation.x=-pi/2
+  const o=flat(plane,halo,atY,atZ);o.scale.set(size,isFlat?.6:size,1);o.receiveShadow=false;o.raycast=()=>{};if(isFlat)o.rotation.x=-pi/2
  }
 }
 
@@ -68,6 +68,7 @@ const quiet={bass:.3,mid:.35,high:0,beat:0}
 const shown={power:0,bass:0,mid:0,high:0,beat:0}
 let hum=0
 // levels is null when no music is playing. While the office is paused the lights hold steady.
+// Returns the eased levels, which the headphones share.
 return function update(levels,isOn,delta,motionOn){
  const isPlaying=motionOn&&levels,ease=motionOn?1-Math.exp(-delta/.18):1
  shown.power+=((isOn?1:0)-shown.power)*ease
@@ -89,5 +90,6 @@ return function update(levels,isOn,delta,motionOn){
   for(const bars of meters)bars.setColorAt(i,tint)
  }
  for(const bars of meters)bars.instanceColor.needsUpdate=true
+ return shown
 }
 }

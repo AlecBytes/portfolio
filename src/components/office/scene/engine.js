@@ -13,7 +13,7 @@ const FRAME_MS = 30
 
 // Owns the only office renderer. React attaches its canvas to one host at a time: the
 // homepage hero, the overlay or the standalone page.
-export async function createEngine({ onSelect, onLost, onRestored, getMusicLevels }) {
+export async function createEngine({ onSelect, onMute, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
     const assets = new LoadingManager()
     const texturesLoaded = new Promise((resolve, reject) => {
         assets.onLoad = resolve
@@ -23,6 +23,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     const timeListeners = new Set()
     const room = createRoom({
         select: onSelect,
+        mute: onMute,
         assets,
         onTime: (next) => {
             time = next
@@ -55,7 +56,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     let sharpenTimer = null
 
     const draw = (delta = 0) => {
-        if (host && !isLost) room.render(sceneTime, agentTime, delta, !isPaused, getMusicLevels())
+        if (host && !isLost) room.render(sceneTime, agentTime, delta, !isPaused, getMusicLevels(), getHeadphoneLevels(agentTime - AGENT_START))
     }
 
     const tick = (now) => {
@@ -139,6 +140,17 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
         // While paused, the headphones and speaker lights change at once instead of in motion.
         setMuted(value) {
             room.setMuted(value)
+            if (!frame) draw()
+        },
+        // Only in December, when Alec has a Santa hat to take off.
+        hasHat: room.hasHat,
+        setHat(value) {
+            room.setHat(value)
+            if (!frame) draw()
+        },
+        // Which of the dog and the tortoise to draw, as { dog, tortoise }.
+        setPets(value) {
+            room.setPets(value)
             if (!frame) draw()
         },
         setDialogOpen(value) {
