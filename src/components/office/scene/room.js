@@ -1,5 +1,5 @@
 import {drawPython} from './algorithms.js'
-import {drawAgent} from './agent.js'
+import {ASKING,drawAgent} from './agent.js'
 import {isDaylit,isDecember,localHour} from '../time.js'
 import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
@@ -136,15 +136,36 @@ let screen=target(0,scene,-.67,2.01,-1.76)
 box(screen,black,0,-.46,-.09,.105,.85,.11)
 const [code,display]=texture(1024,384)
 display.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
-function write(t,m,clock){
- drawPython(code,t,clock)
- drawAgent(code,clock,m)
- display.map.needsUpdate=true}
+// Drawing the picture and sending it to the graphics card is slow, so it changes 12 times a second, in
+// every frame only while the pointer moves, and never while the monitor is out of view. Zoomed in, it
+// has twice the pixels in each direction. pixels is how many the screen shows for a unit of the room.
+const SCREEN_RATE=12,screenBox=new T.Box3(),inView=new T.Frustum(),toView=new T.Matrix4()
+let detail=1,drawnAt=null,drawnAway=null
+function write(m,clock,isAway,pixels){
+ cam.updateMatrixWorld()
+ if(!inView.setFromProjectionMatrix(toView.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(screenBox))return
+ // The picture has about 350 pixels a unit. The gap keeps a slow zoom from switching back and forth.
+ const sharper=pixels>(detail>1?330:400)?2:1
+ const isDue=m.phase<ASKING&&!isAway?clock!==drawnAt:Math.floor(clock*SCREEN_RATE)!==Math.floor(drawnAt*SCREEN_RATE)
+ if(drawnAt!==null&&sharper===detail&&isAway===drawnAway&&!isDue)return
+ if(sharper!==detail){
+  detail=sharper
+  code.canvas.width=1024*detail;code.canvas.height=384*detail
+  code.scale(detail,detail)
+  // The graphics card cannot resize a texture that it already holds.
+  display.map.dispose()
+ }
+ drawnAt=clock;drawnAway=isAway
+ drawPython(code,m.typing,clock)
+ drawAgent(code,clock,m,isAway)
+ display.map.needsUpdate=true
+}
 for(let i=0;i<15;i++){
  let a=(i-7)*.042,g=group(screen,Math.sin(a)*4.7,0,4.7*(1-Math.cos(a)));g.rotation.y=-a
  box(g,black,0,0,0,.206,1.15,.084)
  let geo=new T.PlaneGeometry(.199,1.06),uv=geo.attributes.uv;for(let k=0;k<4;k++)uv.setX(k,(i+uv.getX(k))/15);obj(g,geo,display,0,0,.046)
 }
+screenBox.setFromObject(screen)
 const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';let signX=46;for(const [mark,color] of [['<','#c685ff'],['/','#bbffb8'],['>','#c685ff']]){sign.fillStyle=color;sign.fillText(mark,signX,105);signX+=sign.measureText(mark).width}sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
 box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49),ink,-.77,3,-2.04)
 // The bookshelf stops short of hiding the sign below it.
@@ -442,7 +463,7 @@ function mouseBeat(t){
  const side=count%3===1?-1:1
  const travel=approach-returning
  const dx=.077*travel,dz=.046*travel
- return {side,reach,rest,dx,dz,click,phase:u,travel,typing:t-4*count-T.MathUtils.clamp(u,0,4)}
+ return {side,reach,rest,dx,dz,click,count,span:intervals[count%intervals.length],phase:u,travel,typing:t-4*count-T.MathUtils.clamp(u,0,4)}
 }
 // From the knee at the bottom to the ankle, with a turned-up end. Its height is stretched to fit.
 const ankleCut=new T.LatheGeometry([[.141,-.5],[.136,-.2],[.126,.15],[.119,.38],[.119,.43],[.131,.432],[.133,.5],[.11,.5]].map(([r,y])=>new T.Vector2(r,y)),20)
@@ -926,7 +947,8 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  const pose=stretch(u,golf),{up}=pose.reach
  if(active&&breakTime>=(putting?PUTT:STRETCH))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
- if(t!==old){write(beat.typing,beat,agentTime);old=t}
+ old=t
+ write(beat,agentTime,active,renderer.getPixelRatio()/unit)
  const wear=pose.wear=wearPose()
  torso.rotation.x-=.22*wear.lean;torso.rotation.z-=.3*wear.lean
  head.rotation.x=.164+.3*pose.lean+.2*up+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx

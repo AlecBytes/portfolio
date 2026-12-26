@@ -5,10 +5,28 @@ const tasks=[
  ['Make the dog blink','pup.js','eye.scale.y = 1','eye.scale.y = blink(t)','eyes reopen']
 ]
 const peach='#fab387',mint='#a6e3a1',lilac='#cba6f7',white='#f1eeff',blue='#89dceb'
-export function drawAgent(c,t,m){
- const [prompt,file,before,after,test]=tasks[Math.floor(t/18)%tasks.length]
- const u=t%18,done=u>=14.5,editing=u>=4,testing=u>=10
- const action=done?'All tests passed':testing?'Running tests':editing?'Editing '+file:'Reading '+file
+// Seconds that the question stays open, from the start of Alec's move to the mouse.
+export const ASKING=3.84
+// The agent works between two clicks. It asks before it applies an edit, runs the tests once Alec has
+// clicked, then reads and edits for the next task until he reaches for the mouse again.
+// progress runs from 0 to 14.5 over a task, and typed is the seconds since the edit began.
+function agentWork({count,phase,span}){
+ if(phase<ASKING)return {task:count,progress:10,typed:Infinity,asking:true}
+ const rest=span-ASKING,edit=span-rest*6/12.16,p=(phase-ASKING)/rest,typed=phase-edit
+ if(typed>=0)return {task:count+1,progress:4+6*typed/(span-edit),typed}
+ if(p<.29)return {task:count,progress:10+4.5*p/.29}
+ if(p<.41)return {task:count,progress:14.5}
+ return {task:count+1,progress:4*(p-.41)/((edit-ASKING)/rest-.41)}
+}
+// t moves the spinner and the robot. m is where Alec is between two clicks. While he is away from the
+// desk that stands still, so the agent waits for him.
+export function drawAgent(c,t,m,isAway){
+ const {task,progress:u,typed,asking}=agentWork(m)
+ const [prompt,file,before,after,test]=tasks[task%tasks.length]
+ const done=u>=14.5,editing=u>=4,testing=!asking&&u>=10
+ const age=m.phase-2.44,waiting=!done&&(isAway||asking&&age<0)
+ const action=done?'All tests passed':isAway?'Waiting for Alec':asking?(age<0?'Needs approval':'Applying edits'):
+  testing?'Running tests':editing?'Editing '+file:'Reading '+file
  c.save()
  c.translate(502,0)
  const rect=(x,y,w,h,color,r=0)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
@@ -28,28 +46,28 @@ export function drawAgent(c,t,m){
  rect(22,91,478,57,'#41345d',12)
  text('>',38,120,35,lilac);text(prompt,76,121,32,white,'monospace',409)
  if(done)text('✓',27,186,39,mint)
+ else if(waiting)text('?',31,186,39,peach)
  else{
   c.strokeStyle=blue;c.lineWidth=6;c.lineCap='round'
   c.beginPath();c.arc(43,185,14,5*t,5*t+4.6);c.stroke()
  }
- text(action,76,186,35,done?mint:blue,'sans-serif',419)
+ text(action,76,186,35,done?mint:waiting?peach:blue,'sans-serif',419)
  if(!editing){
   text('$ cat '+file,29,239,29)
   for(let i=0;i<3;i++)rect(31,271+20*i,[310,409,244][i],9,i===Math.floor(t*3)%3?lilac:'#5b5874',3)
  }else if(!testing){
   rect(22,218,478,47,'#462637',6);rect(22,270,478,47,'#1f4037',6)
   text('- '+before,34,242,27,'#f9a6be')
-  text('+ '+after.slice(0,Math.floor((u-4)*7))+(u<7.7?'▌':''),34,295,27,mint,'monospace',450)
+  text('+ '+after.slice(0,Math.floor(typed*7))+(typed<3.7?'▌':''),34,295,27,mint,'monospace',450)
  }else{
   text('$ npm test',30,236,30,white)
   text((u>11.4?'✓ ':'  ')+test,31,278,28,u>11.4?mint:lilac)
   text(done?'✓ ready for review':'checking changes' + '.'.repeat(Math.floor(t*3)%4),31,317,25,done?mint:lilac)
  }
  rect(22,351,478,11,'#353147',6);rect(22,351,478*Math.min(1,u/14.5),11,done?mint:lilac,6)
- if(m.phase>0&&m.phase<3.84){
+ if(m.phase>0&&asking){
   const smooth=x=>{x=Math.max(0,Math.min(1,x));return x*x*(3-2*x)}
-  const age=m.phase-2.44
-  const opacity=smooth(m.phase/.32)*smooth((3.84-m.phase)/.4)
+  const opacity=smooth(m.phase/.32)*smooth((ASKING-m.phase)/.4)
   const x=-98+221*m.travel,y=184+113*m.travel-22*Math.sin(Math.PI*m.travel)
   const hover=x>=34&&x<=176&&y>=267&&y<=327
   c.save()
