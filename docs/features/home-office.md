@@ -7,13 +7,13 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Change | File in [src/components/office](../../src/components/office) |
 | --- | --- |
 | Furniture, characters, camera and gestures | `scene/room.js` |
-| Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
+| Les Paul and violin on the wall, and the walnut they hang from | `scene/guitar.js`, `scene/violin.js`, `scene/hangers.js` |
 | Baseball and 8 ball on the shelves | `scene/baseball.js`, `scene/billiard.js` |
 | Books above the sign, their titles and sizes | `scene/books.js` |
 | Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Walnut desktop | `scene/desk.js` |
-| Walnut grain, the shape of a slab and the shade on it, for the desk, shelves and windowsill | `scene/walnut.js` |
+| Walnut grain, the shape of a slab and the shade on it, for the desk, shelves, windowsill and hangers | `scene/walnut.js` |
 | Floating shelves and the warm lights below them | `scene/shelves.js` |
 | Black window frame, its glass and the walnut sill | `scene/window.js` |
 | Soft shadows on the walls around the shelves and the window | `scene/softShade.js` |
@@ -93,7 +93,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - Clicking the headphones or a speaker turns the site music on, or off if it is playing, and he takes the headphones off or puts them on. It works like the sound button, and also brings volume 0 back to 50. They count only where they can be seen, so a click on Alec never reaches the ones behind him.
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
-- The desktop is a solid American black walnut slab. `walnut.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. The shelves and the windowsill are cut by the same code, each from a log of its own. The hangers of the instruments keep the plain `wood` color.
+- The desktop is a solid American black walnut slab. `walnut.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. The shelves, the windowsill and the hangers of the instruments are cut by the same code, each from a log of its own.
 - The soft shade under things on the desk is part of that picture, so it costs nothing to draw. If you move a speaker, the phone stand, the coffee, the monitor or the desk pad, update the list passed to `buildDesk` in `room.js`. Things on the pad have separate shades, set beside the other calls to `shadow`.
 - The two shelves on the left have warm lights in a groove below. Their light on the wall and the diploma is a picture, worked out once and added on top, so it costs one draw and no light. The small `shelf` light in `lighting.js` brightens the things on the shelves. Both follow `glow` in `daylight.js`. The bookshelf has none, because the sign hangs right under it. The room never turns far enough to show a shelf from below, so the grooves are not drawn.
 - If you move something on a shelf, update the lists passed to `buildShelves` in `room.js`, which place the shade under it. Keep the shelves no thicker. The lower one would hide the top of the diploma, and the bookshelf the sign.
