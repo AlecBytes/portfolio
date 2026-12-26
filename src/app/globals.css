@@ -359,8 +359,13 @@ main:has(> .home-hero){
 }
 
 .office-toolbar{
-  @apply absolute inset-x-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 min-[390px]:gap-x-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
+  @apply absolute inset-x-4 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 min-[360px]:gap-x-1.5 min-[410px]:gap-x-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
   bottom: var(--office-edge);
+}
+
+/* Six buttons in December. The gaps shrink where they would not fit on one row. */
+.office-buttons{
+  @apply flex gap-1 min-[360px]:gap-1.5 min-[410px]:gap-2 md:gap-1.5 lg:gap-2;
 }
 
 .office-hint{
