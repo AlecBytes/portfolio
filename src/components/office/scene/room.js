@@ -388,7 +388,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   })
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
-   putt.moveHand(side,hand,shoulder)
+   putt.moveHand(side,hand)
    palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
    fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+hand.bends[2*i]})
   }
@@ -806,7 +806,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice putting','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null

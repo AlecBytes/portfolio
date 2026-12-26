@@ -53,7 +53,7 @@ export const roomObjects = [
     { id: VIOLIN, label: "My musical background" },
     { id: 6, label: "Pet the Chi-Poo", isAction: true },
     { id: 9, label: "Take a stretch break", isAction: true },
-    { id: 10, label: "Practice a putt", isAction: true },
+    { id: 10, label: "Practice putting", isAction: true },
     { id: 12, label: "Turn the desk lamp on or off", isAction: true },
     { id: WATCH, label: "Set the time of day", isAction: true },
     { id: MUSIC, label: "Turn the music on or off", isAction: true },

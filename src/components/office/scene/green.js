@@ -44,7 +44,7 @@ function roll(stops){
   return stops.at(-1)[0]
  }}
 }
-const there=roll([[SPOT,2.7],[RAMP,2.05],[TOP,1.05],[LIP,.8]]),back=roll([[0,.4],[OUT,.8],[OFF,1.1],[total,0]])
+const there=roll([[SPOT,2.7],[RAMP,2.05],[TOP,1.05],[LIP,.8]]),back=roll([[0,.45],[OUT,.9],[OFF,1.25],[total,0]])
 // Seconds from the strike until it drops, and until it is back. It rests in the cup for a moment.
 const FALL=.23
 export const HOLED=there.time,RETURNED=HOLED+FALL+back.time
