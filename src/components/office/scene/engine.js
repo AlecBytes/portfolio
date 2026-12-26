@@ -148,6 +148,11 @@ export async function createEngine({ onSelect, onMute, onLost, onRestored, getMu
             room.setHat(value)
             if (!frame) draw()
         },
+        // Which of the dog and the tortoise to draw, as { dog, tortoise }.
+        setPets(value) {
+            room.setPets(value)
+            if (!frame) draw()
+        },
         setDialogOpen(value) {
             isDialogOpen = value
             updateLoop()

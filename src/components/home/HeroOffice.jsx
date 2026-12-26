@@ -16,7 +16,7 @@ const HeroOffice = () => {
                 sizes="(min-width: 1440px) 730px, (min-width: 560px) 52vw, 92vw"
                 className="home-hero-stage"
                 role="img"
-                aria-label="Animated 3D scene of Alec coding in his home office with his dog and tortoise nearby"
+                aria-label="Animated 3D scene of Alec coding in his home office"
             />
 
             <div className="home-hero-controls flex justify-center gap-3">

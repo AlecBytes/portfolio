@@ -41,17 +41,17 @@ export const objectDetails = {
     },
 }
 
-// Actions play out in the 3D scene. The rest open a dialog.
+// Actions play out in the 3D scene. The rest open a dialog. A pet is listed only while it is drawn.
 export const roomObjects = [
     { id: 0, label: "Portfolio" },
     { id: 1, label: "ROMnomicon" },
     { id: 2, label: "Aligner Tray Tracker" },
     { id: 3, label: "MinPoke" },
     { id: 4, label: "GitHub" },
-    { id: 5, label: "Red-footed tortoise" },
+    { id: 5, label: "Red-footed tortoise", pet: "tortoise" },
     { id: COOPER, label: "Cooper" },
     { id: VIOLIN, label: "My musical background" },
-    { id: 6, label: "Pet the Chi-Poo", isAction: true },
+    { id: 6, label: "Pet the Chi-Poo", isAction: true, pet: "dog" },
     { id: 9, label: "Take a stretch break", isAction: true },
     { id: 10, label: "Practice putting", isAction: true },
     { id: 12, label: "Turn the desk lamp on or off", isAction: true },

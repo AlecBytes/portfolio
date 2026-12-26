@@ -74,6 +74,8 @@ const OfficeProvider = ({children}) => {
     const [selection, setSelection] = useState(null)
     const [isClockOpen, setIsClockOpen] = useState(false)
     const [isHatOn, setIsHatOn] = useState(true)
+    // Not drawn until a visitor asks, so the homepage loads and runs faster.
+    const [pets, setPets] = useState({ dog: false, tortoise: false })
     const [storyStage, setStoryStage] = useState(null)
     const [isStarted, setIsStarted] = useState(false)
     const [isBackdropFailed, setIsBackdropFailed] = useState(false)
@@ -172,6 +174,10 @@ const OfficeProvider = ({children}) => {
     }, [engine, isHatOn])
 
     useLayoutEffect(() => {
+        engine?.setPets(pets)
+    }, [engine, pets])
+
+    useLayoutEffect(() => {
         engine?.setDialogOpen(selection !== null)
     }, [engine, selection])
 
@@ -229,13 +235,15 @@ const OfficeProvider = ({children}) => {
         hasHat: engine?.hasHat ?? false,
         isHatOn,
         toggleHat: () => setIsHatOn(!isHatOn),
+        pets,
+        togglePet: (name) => setPets({ ...pets, [name]: !pets[name] }),
         expandRef,
         togglePaused: () => setMotionChoice(!isPaused),
         select: setSelection,
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, pets, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }
