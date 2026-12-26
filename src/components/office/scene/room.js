@@ -63,7 +63,9 @@ for(let x of [-.76,.58,1.92])box(side,wood,x,2.21,.07,.09,2.38,.17)
 for(let y of [1.08,2.45,3.34])box(side,wood,.58,y,.07,2.83,.1,.23)
 const view=buildView(side,loader,Math.min(8,renderer.capabilities.getMaxAnisotropy()),{obj,texture})
 box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
-for(let x of [-2.53,1.48]){box(scene,brown,x,.5,-1.1275,.68,1,1.595);for(let i=0;i<3;i++){box(scene,dark,x,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,x,.24+.32*i,-.3,.25,.025,.04)}}
+// Drawers hold up the right end of the desk, and the computer the left.
+box(scene,brown,1.48,.5,-1.1275,.68,1,1.595)
+for(let i=0;i<3;i++){box(scene,dark,1.48,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,1.48,.24+.32*i,-.3,.25,.025,.04)}
 // Under-desk hanger and wireless over-ear headphones on the right. They hang here while music
 // plays, and Alec wears them while it is muted.
 const headset=group(scene,.67,.637,-.445),headsetHook=headset.position.clone()
@@ -160,8 +162,7 @@ obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)
 const deskLamp=target(12,scene,.42,3.43,-1.56)
 rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
 const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
-// The computer stands under the desk between the drawers and the chair.
-const pc=target(4,scene,-1.62,.023,-.36)
+const pc=target(4,scene,-2.53,.023,-.33)
 const spinFans=buildComputer(pc,{obj,box,cyl,group,texture})
 // Hung by their necks on the wall beside the monitor.
 const violin=target(11,scene,2.345,2.67,-2.16)
