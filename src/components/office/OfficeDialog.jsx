@@ -5,7 +5,8 @@ import Link from "next/link"
 import { X } from "lucide-react"
 import ViolinStory from "./ViolinStory"
 import { useOffice } from "./OfficeProvider"
-import { COOPER, VIOLIN, objectDetails } from "./content"
+import { DIPLOMA, VIOLIN, objectDetails } from "./content"
+import diploma from "../../../public/diploma.webp"
 
 const DetailLink = ({href, children}) => {
     const className = "block py-4 border-t border-foreground/15 font-semibold text-accent hover:underline underline-offset-4"
@@ -16,19 +17,17 @@ const DetailLink = ({href, children}) => {
 }
 
 const titles = {
-    [COOPER]: "Cooper",
+    [DIPLOMA]: "My diploma",
     [VIOLIN]: "Music has always been part of my life",
 }
 
 const DialogContent = ({selection}) => {
-    if (selection === COOPER) {
+    if (selection === DIPLOMA) {
         return (
             <Image
-                src="/office/cooper.webp"
-                width={1152}
-                height={1536}
+                src={diploma}
                 sizes="(min-width: 480px) 400px, 85vw"
-                alt="Cooper, my black dog with floppy ears and a white chest patch"
+                alt="Bachelor of Science in Computer Science diploma, University of Florida, December 2024"
                 className="w-full h-auto max-h-[62dvh] object-contain rounded-lg"
             />
         )
