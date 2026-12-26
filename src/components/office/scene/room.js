@@ -69,7 +69,7 @@ for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08
 const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 // The oak floor and its foundation. The walls, the rug, the green, the computer and the drawers each leave a
 // soft shade there, so move it here too.
-buildFloor(scene,[[0,-2.3,6.4,.11,0],[3,0,.13,4.7,0],[-.63,.7,3.55,2.36,.01],[2.39,.02,.7,3.8,.01],[-2.53,-1.11,.68,1.56,.035],[1.48,-1.1275,.68,1.595,.01]],{obj,texture,anisotropy})
+buildFloor(scene,[[0,-2.3,6.4,.11,0],[3,0,.13,4.7,0],[-.63,.7,3.55,2.36,.01],[2.39,.206,.7,3.93,.03],[2.83,-.09,.17,2.9,.08],[-2.53,-1.11,.68,1.56,.035],[1.48,-1.1275,.68,1.595,.01]],{obj,texture,anisotropy})
 // The view is set back behind the glass, so the window has some depth.
 const view=buildView(group(side,0,0,-.035),loader,anisotropy,{obj,texture})
 const glaze=buildWindow(side,{obj,texture,anisotropy})
@@ -538,11 +538,11 @@ shadow(scene,-.542,padTop+.002,-.593,1.2,.62);shadow(scene,.16,padTop+.002,-1.57
 for(const mouse of [leftMouse,rightMouse])shadow(mouse,0,padTop+.002-1.18,0,.36,.48)
 // A practice green parallel to the window wall, with the cups at the desk and the ball at the open edge.
 const green=group(scene,2.39,.024,.42);green.rotation.y=pi
-const {ball:golfBall,shade:ballShade}=buildGreen(green,{obj,box,cyl,group,material,shadow})
+const {ball:golfBall,shade:ballShade}=buildGreen(green,{obj,group,shadow,texture,anisotropy})
 // The putter leans on the window wall beside the green.
 const club=target(10,scene,2.805,.028,1.72),clubShade=shadow(scene,2.805,.027,1.74,.24,.44)
 club.rotation.z=-.077
-buildPutter(club,{obj,box,rod,group})
+buildPutter(club,{obj,box,rod,group,texture,anisotropy})
 // The dog and the tortoise. They are costly to build and draw, so each waits until a visitor asks for
 // it in the expanded view. setPets builds a pet once, and takes it out of the scene while it is hidden.
 const pets={

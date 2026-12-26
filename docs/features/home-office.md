@@ -14,7 +14,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Latte, its cup and steam | `scene/latte.js` |
 | Oak floor, and the foundation below it | `scene/floor.js` |
 | Walnut desktop | `scene/desk.js` |
-| Walnut grain, the shape of a slab and the shade on it, for the desk, shelves, windowsill and hangers | `scene/walnut.js` |
+| Walnut grain, the shape of a slab and the shade on it, for the desk, shelves, windowsill, hangers and the frame of the green | `scene/walnut.js` |
 | Floating shelves and the warm lights below them | `scene/shelves.js` |
 | Black window frame, its glass and the walnut sill | `scene/window.js` |
 | Soft shadows on the walls around the shelves and the window | `scene/softShade.js` |
@@ -32,7 +32,8 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | How Alec gets up, stretches and sits down | `scene/stretch.js` |
 | His walk to the putter and back | `scene/walk.js` |
 | His putt and the putter | `scene/putt.js`, `scene/putter.js` |
-| The green, the ball and the wood track that returns it | `scene/green.js` |
+| The green, its walnut frame, the cups, the ball and the track that returns it | `scene/green.js` |
+| Joining parts that never move into one draw for each material | `scene/join.js` |
 | Santa hat in December | `scene/santaHat.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Chi-Poo, and how it reacts to being petted | `scene/pup.js` |
@@ -115,7 +116,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - To get up he first pushes the chair back, with his palms on the desk and his feet planted until his arms and legs are nearly straight. Then he tucks his feet in, pushes off his thighs and stands close to the desk. He sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. For a putt the chair also rolls a little further, so that his hands clear its arms as he walks past. The walk starts and ends where he stands, so moving `STAND_Z` or the chair needs new footprints. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.
 - His walk to the putter is planned as footprints in `walk.js`. A planted foot never slides, and his hips, shoulders and arms follow his feet. He walks between the desk and the chair, and back on a wider route with steps of their own. Both ends must match the pose at the chair and at the ball.
 - He putts three times in a row, set by `PUTTS` in `putt.js`. Each putt is one pendulum. His shoulders and the putter swing around the same point, and his head stays down until the ball is away. The ball leaves when the face reaches it, slows on the ramp and drops into the cup. He follows the ball back with his eyes and putts again, and after the last putt he leans the putter on the wall. The putter is sized to his arms, so a longer one bends his elbows and wrists. He holds it in his fingers, never in a fist. `wrap` in `hand.js` bends each finger until it rests on the grip, with the thumbs down the front. The forearm ends at the wrist, and the hand turns around it. The times after the strike, and when he walks off, follow from the ball's speed.
-- The ball comes out of the side of the cup by the wall and rolls down a wood track to the spot it was hit from. `green.js` draws the track along the same straights and bends that the ball follows, so they cannot drift apart. The ball stops at the angle it started from, so the next putt begins without a jump. The putter's head must stay clear of the end of the track, on the wall and in the swing.
+- The ball comes out of the side of the cup by the wall and rolls down a walnut track lined with turf to the spot it was hit from. `green.js` draws the track along the same straights and bends that the ball follows, so they cannot drift apart. The turf must stay at the height that `surface` gives, because the ball rolls on it. The ball stops at the angle it started from, so the next putt begins without a jump. The putter's head must stay clear of the end of the track, on the wall and in the swing.
+- The turf, the lining of the track and the inside of the cups are one shape with one picture, and all the walnut around them is another. The numbers on the turf count the feet to the cup at the scale of the desk, so change `FOOT` with that scale. The turf's color is far over 1, so that `lighting.js` brightens it at night, when violet light would turn it almost black.
 - Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
 - The dog and the tortoise are not drawn at first, because together they were about a fifth of the room's draw calls. Show dog and Show tortoise in the expanded view build each one the first time it is asked for, in `setPets` in `room.js`. A pet stays, also in the hero, until the visitor hides it or reloads the page. While hidden it cannot be clicked and is not in the object list. The still never shows them. Never build them while the page loads.
 - The buttons in the expanded view stay on one row at every width. Where space is short they show only their icons.
