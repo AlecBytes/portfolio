@@ -1,4 +1,5 @@
 import * as T from 'three-office'
+import {LEFT,RIGHT,buildPicture,place,shape} from './pondside.js'
 
 // A pair of sandhill cranes that crosses the grass outside by day, about two thirds of the way to the
 // water, and passes behind the oak. view.js asks for this file when the first pair is due.
@@ -10,11 +11,6 @@ const STRIDE=.5,STANCE=.62
 const REST=4.6,EASE=.5
 // The picture that follows them, and how many pixels a height gets.
 const WIDE=3.2,TALL=1.4,PIXELS=230,GROUND=.12
-// The view behind the window in the room's units, and the size of the painting it shows.
-const LEFT=-.785,RIGHT=1.945,TOP=3.36,PAINTING=[1448,1086]
-const place=([x,y])=>[LEFT+x/PAINTING[0]*(RIGHT-LEFT),TOP-y/PAINTING[1]*2.3]
-// Where the oak's right edge is in the painting. Its roots reach the ground in front of the cranes.
-const oak=[[110,640],[109,790],[111,830],[112,860],[115,885],[118,905],[121,920],[131,950],[155,970],[185,985],[205,992]].map(place)
 // The nearer crane leads. gap is how far it is ahead, and lag how many seconds sooner it stops.
 const pair=[
  {size:.91,gap:-.62,lag:.55,ground:place([0,958])[1],feeds:1},
@@ -24,13 +20,9 @@ const BODY='#94928f',LIGHT='#b9b6af',SHADE='#6b696d',RUST='#a07a58',LEG='#29272a
 
 const {lerp,smoothstep}=T.MathUtils
 const blend=(a,b,k)=>a.map(([x,y],i)=>[lerp(x,b[i][0],k),lerp(y,b[i][1],k)])
-function shape(ctx,color,points){
- ctx.fillStyle=color;ctx.beginPath()
- for(const [x,y] of points)ctx.lineTo(x,y)
- ctx.fill()
-}
 
-// phase counts strides, and stride is how long one is for this crane. feed is 1 with the bill in the grass, and look turns to 1 with the neck stretched.
+// phase counts strides, and stride is how long one is for this crane. feed is 1 with the bill in the
+// grass, and look is 1 with the neck stretched.
 function drawCrane(ctx,phase,stride,feed,look){
  const hip=[-.01,.465+.008*Math.cos(phase*4*Math.PI)]
  function leg(offset,color){
@@ -96,16 +88,9 @@ function follow({legs},time){
  return {walked:from+distance*SPEED,stop:at,rest:at<legs.length-1?Math.max(0,time-start-seconds):0}
 }
 
-export function buildCranes(side,{obj,texture}){
- const width=WIDE*HEIGHT,height=TALL*HEIGHT
- const [ctx,material]=texture(WIDE*PIXELS,TALL*PIXELS),{map}=material
- material.transparent=true;material.depthWrite=false;material.toneMapped=false
- // Between the view and the layer of rain and glints.
- const mesh=obj(side,new T.PlaneGeometry(width,height),material,0,0,-.016)
- mesh.renderOrder=-1;mesh.raycast=()=>{};mesh.receiveShadow=false
- mesh.removeFromParent()
+export function build(side,tools){
+ const picture=buildPicture(side,tools,{width:WIDE*HEIGHT,height:TALL*HEIGHT,pixels:PIXELS/HEIGHT,order:-1}),{material}=picture
  const bottom=pair[1].ground-GROUND*HEIGHT
- mesh.position.y=bottom+height/2
  // They start just outside the window, and leave when the second one is past the other side.
  const outside=.5+pair[1].gap,across=(RIGHT-LEFT)/HEIGHT+2*outside
  let trip=null,elapsed=0,wait=0,way=1
@@ -115,37 +100,26 @@ export function buildCranes(side,{obj,texture}){
   way=-way;elapsed=0
   const first=8+Math.floor(3*Math.random()),second=6+Math.floor(3*Math.random())
   trip=plan([first,second,Math.ceil(across/STRIDE)-first-second])
-  side.add(mesh)
+  picture.show()
  }
  function stop(seconds){
-  trip=null;wait=seconds;mesh.removeFromParent()
+  trip=null;wait=seconds;picture.hide()
  }
  function draw(){
   const cranes=pair.map(bird=>({...bird,...follow(trip,elapsed-bird.lag)}))
   const lead=cranes[1].walked-outside
   const middle=way>0?LEFT+lead*HEIGHT:RIGHT-lead*HEIGHT
-  mesh.position.x=middle
-  ctx.setTransform(1,0,0,1,0,0);ctx.clearRect(0,0,WIDE*PIXELS,TALL*PIXELS)
-  // From here on, the canvas is in the room's units.
-  const scale=PIXELS/HEIGHT
-  ctx.setTransform(scale,0,0,-scale,(width/2-middle)*scale,(height+bottom)*scale)
-  ctx.save()
-  // The oak and the edge of the view hide them.
-  ctx.beginPath()
-  for(const [x,y] of oak)ctx.lineTo(x,y)
-  ctx.lineTo(oak.at(-1)[0],bottom);ctx.lineTo(RIGHT,bottom);ctx.lineTo(RIGHT,oak[0][1]);ctx.clip()
-  ctx.lineCap=ctx.lineJoin='round'
-  for(const {size,gap,ground,feeds,walked,stop,rest} of cranes){
-   ctx.save()
-   ctx.translate(middle+way*(gap+walked-cranes[1].walked)*HEIGHT,ground);ctx.scale(way*size*HEIGHT,size*HEIGHT)
-   ctx.fillStyle='rgba(12,26,14,.42)';ctx.beginPath();ctx.ellipse(-.02,-.004,.3,.026,0,0,2*Math.PI);ctx.fill()
-   // One feeds while the other keeps watch, and at the next stop they change over.
-   const still=smoothstep(rest,0,.9)*(1-smoothstep(rest,REST-1.1,REST-.1)),isFeeding=stop%2===feeds
-   drawCrane(ctx,walked/STRIDE,STRIDE/size,isFeeding?still*(.93+.07*Math.sin(rest*7)):0,isFeeding?0:still)
-   ctx.restore()
-  }
-  ctx.restore()
-  map.needsUpdate=true
+  picture.paint(middle,bottom,ctx=>{
+   for(const {size,gap,ground,feeds,walked,stop,rest} of cranes){
+    ctx.save()
+    ctx.translate(middle+way*(gap+walked-cranes[1].walked)*HEIGHT,ground);ctx.scale(way*size*HEIGHT,size*HEIGHT)
+    ctx.fillStyle='rgba(12,26,14,.42)';ctx.beginPath();ctx.ellipse(-.02,-.004,.3,.026,0,0,2*Math.PI);ctx.fill()
+    // One feeds while the other keeps watch, and at the next stop they change over.
+    const still=smoothstep(rest,0,.9)*(1-smoothstep(rest,REST-1.1,REST-.1)),isFeeding=stop%2===feeds
+    drawCrane(ctx,walked/STRIDE,STRIDE/size,isFeeding?still*(.93+.07*Math.sin(rest*7)):0,isFeeding?0:still)
+    ctx.restore()
+   }
+  })
  }
  return {
   // land is the color of the daylight on the grass, and shown how far the day picture has faded in.
@@ -161,6 +135,6 @@ export function buildCranes(side,{obj,texture}){
    if(elapsed>trip.legs.at(-1).start+trip.legs.at(-1).seconds+pair[0].lag)stop(50+40*Math.random())
    else draw()
   },
-  dispose(){mesh.geometry.dispose();map.dispose();material.dispose()},
+  dispose:picture.dispose,
  }
 }
