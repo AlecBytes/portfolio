@@ -10,7 +10,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Les Paul and violin on the wall | `scene/guitar.js`, `scene/violin.js` |
 | Baseball and 8 ball on the shelves | `scene/baseball.js`, `scene/billiard.js` |
 | Books above the sign, their titles and sizes | `scene/books.js` |
-| Computer under the desk, its parts, lights and fans | `scene/computer.js` |
+| Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Desk pad and its print | `scene/deskPad.js` |
 | Purple GKD Pixel 2, which opens ROMnomicon | `scene/handheld.js` |
@@ -66,6 +66,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Clicking the watch or the wall clock, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
 - The wall clock shows the same time as the watch. Its numerals, marks and hands light up as the sun goes down and fade at sunrise, following `glow` in `daylight.js`. They glow without a light of their own, so the clock costs almost nothing to draw.
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
+- The computer is the left leg of the desk, so keep its top against the underside. Two intake fans fill its front and its left side is glass. Fans cool the graphics card. A pump, a reservoir with rising bubbles, tubes and a radiator cool the processor. The opening view looks down through the glass, so parts placed high on the wall hide behind the desk.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
 - The view outside resembles Alec's real office window. Keep its tree, lake, tree line and houses as they are. The sun and moon are drawn live in `view.js`, behind the leaves, with a path of light on the water below them. Never paint a sun, a moon or its reflection into a picture.

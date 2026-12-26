@@ -42,7 +42,7 @@ const screen=spot()
 shape(screen,{color:0x9fb4ff,from:new T.Vector3(-.67,2,-1.55),to:new T.Vector3(-.62,1.55,.6),angle:1.15,softness:1,reach:4,map:null})
 const small=[
  [point(0xd654ff,0,2.1,-.8,3,-1.8),levels.sign],
- [point(0x9b5cff,0,1.7,-1.45,.5,.05),levels.computer],
+ [point(0x9b5cff,0,1.7,-2.3,.5,.1),levels.computer],
  [point(0xffd4ad,0,2.4,-2.45,3,-1.05),levels.shelf],
  [point(0xffbd84,0,2.4,1.9,3.45,-1.35),levels.picture],
  [screen,levels.screen],
