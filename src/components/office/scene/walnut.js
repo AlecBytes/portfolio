@@ -11,7 +11,8 @@ import * as T from 'three-office'
 //  at is the middle of its top. left and top are its corner in the picture, and wide its width there.
 //  Both ends share one drawing, which meets the edges at the left end, or at the right with isRight.
 const MARGIN=.025
-const TONES=['#1f100b','#3d2217','#5d3722','#7b4d30','#99683f'].map(color=>new T.Color(color).convertLinearToSRGB())
+export const shades=colors=>colors.map(color=>new T.Color(color).convertLinearToSRGB())
+const TONES=shades(['#1f100b','#3d2217','#5d3722','#7b4d30','#99683f'])
 
 // The same grain every time, so the poster matches the live scene.
 let seed=73
@@ -19,7 +20,7 @@ const random=()=>(seed=seed*16807%2147483647)/2147483647
 const table=Float32Array.from({length:4096},random),pores=seed
 
 // Smooth noise from 0 to 1.
-function noise(x,y){
+export function noise(x,y){
  const i=Math.floor(x),j=Math.floor(y),u=x-i,v=y-j,a=u*u*(3-2*u),b=v*v*(3-2*v)
  const left=i&63,right=i+1&63,high=(j&63)<<6,low=(j+1&63)<<6
  return (table[left+high]*(1-a)+table[right+high]*a)*(1-b)+(table[left+low]*(1-a)+table[right+low]*a)*b
@@ -41,11 +42,11 @@ function grain({length,boards,log},x,z,y,bite){
  return .57+tone-bold*line+.42*streak+.13*fiber
 }
 // Works out the tones at w by h points and stretches them over part of the picture.
-function fill(paint,left,top,wide,tall,w,h,light){
+export function fill(paint,left,top,wide,tall,w,h,light,tones=TONES){
  const small=document.createElement('canvas');small.width=w;small.height=h
  const ink=small.getContext('2d',{willReadFrequently:true}),image=ink.createImageData(w,h),{data}=image
  for(let j=0,i=0;j<h;j++)for(let k=0;k<w;k++,i+=4){
-  const place=T.MathUtils.clamp(light((k+.5)/w,(j+.5)/h),0,.999)*(TONES.length-1),n=Math.floor(place),mix=place-n,from=TONES[n],to=TONES[n+1]
+  const place=T.MathUtils.clamp(light((k+.5)/w,(j+.5)/h),0,.999)*(tones.length-1),n=Math.floor(place),mix=place-n,from=tones[n],to=tones[n+1]
   data[i]=255*(from.r+(to.r-from.r)*mix);data[i+1]=255*(from.g+(to.g-from.g)*mix);data[i+2]=255*(from.b+(to.b-from.b)*mix);data[i+3]=255
  }
  ink.putImageData(image,0,0)
@@ -55,7 +56,7 @@ function fill(paint,left,top,wide,tall,w,h,light){
 // end grain with a margin above and below. px and end are pixels per unit in the two.
 export function layOut(plank){
  const {length,depth,thick,wide}=plank,px=wide/length,flat=Math.floor((depth+2*thick)*px),end=Math.min(wide/depth,px*2.6)
- return {left:0,top:0,log:0,at:[0,0,0],...plank,px,flat,end,tall:flat+Math.ceil((thick+2*MARGIN)*end)}
+ return {left:0,top:0,log:0,at:[0,0,0],margin:MARGIN,...plank,px,flat,end,tall:flat+Math.ceil((thick+2*MARGIN)*end)}
 }
 export function drawWalnut(paint,plank){
  const {length,depth,thick,corner,round,left,top,wide,px,flat,end,tall,log,isRight}=plank,near=isRight?length-corner*.3:corner*.3

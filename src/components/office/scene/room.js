@@ -29,6 +29,7 @@ import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
+import {buildFloor} from './floor.js'
 import {buildDesk} from './desk.js'
 import {buildShelves} from './shelves.js'
 import {buildHangers} from './hangers.js'
@@ -62,12 +63,13 @@ function texture(w,h,settings){let a=document.createElement('canvas');a.width=w;
 const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
 const dark='#241f32',black='#151524',silver='#9792a7',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
 const skin=new T.MeshStandardMaterial({color:'#dc9166',roughness:.86})
-box(scene,brown,0,-.13,0,6.2,.24,4.7)
-for(let i=0;i<20;i++)box(scene,['#ae6245','#a45841','#ba7050'][i%3],0,0,i*.232-2.2,6.16,.046,.226)
 box(scene,wall,0,1.89,-2.31,6.2,3.8,.13)
 const side=group(scene,3,0,0);side.rotation.y=-pi/2
 for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08],[.58,3.57,2.68,.46]])box(side,wall,x,y,0,w,h,.13)
 const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+// The oak floor and its foundation. The walls, the rug, the green, the computer and the drawers each leave a
+// soft shade there, so move it here too.
+buildFloor(scene,[[0,-2.3,6.4,.11,0],[3,0,.13,4.7,0],[-.63,.7,3.55,2.36,.01],[2.39,.02,.7,3.8,.01],[-2.53,-1.11,.68,1.56,.035],[1.48,-1.1275,.68,1.595,.01]],{obj,texture,anisotropy})
 // The view is set back behind the glass, so the window has some depth.
 const view=buildView(group(side,0,0,-.035),loader,anisotropy,{obj,texture})
 const glaze=buildWindow(side,{obj,texture,anisotropy})
