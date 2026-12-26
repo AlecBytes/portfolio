@@ -55,7 +55,7 @@ function plan(path,from,to,isBack,first,last,steps){
 // clear the chair and his hands clear the desk. Check all three again if you move one.
 const OUT=plan(route(.38,.23,1,.72),2.73,5.95,false,0,-90,[[1,.13,-70],[-1,.4,-110,.31],[1,.59],[-1,.79],[1,1],[-1,1]])
 // He sets off as he lets go of the putter.
-const LEAVE=14.95
+const LEAVE=16.15
 const BACK=plan(route(.36,.2,.57,.87),LEAVE,LEAVE+4,true,-90,0,[[-1,.12,15],[1,.12,20],[-1,.32,63],[1,.5],[-1,.74,40],[1,.76,37],[-1,1],[1,1]])
 export const WALK_START=OUT.from,WALK_END=BACK.to
 

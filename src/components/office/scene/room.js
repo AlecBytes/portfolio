@@ -22,7 +22,8 @@ import {buildShirt} from './shirt.js'
 import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildPutter} from './putter.js'
-import {BALL,LANE,SPOT,buildPutt} from './putt.js'
+import {buildGreen} from './green.js'
+import {buildPutt} from './putt.js'
 import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
@@ -506,45 +507,11 @@ shadow(chair,-.01,.034,.24,2.12,1.61)
 shadow(scene,-.66,.037,-.33,4.6,1.13)
 for(let i of [-2.53,1.48])shadow(scene,i,.035,-.99,1.86,2.63)
 let turtleShade=shadow(scene,1,.036,1,.94,.68)
-let green,golfBall,ballShade
-// Two-cup practice green parallel to the window wall.
-{
- const mat=green=group(scene,2.39,.024,.42)
- mat.rotation.y=pi // Cups at the desk, ball at the open edge.
- const turf='#338e53',edge='#125337',line='#e4f1ce'
- const lane=.35, rise=.19, run=.72, slope=Math.atan2(rise,run)
- const length=Math.hypot(run,rise)
- box(mat,edge,0,.013,.21,.7,.026,3.92)
- box(mat,turf,0,.029,-.38,.7,.014,2.74)
- const ramp=group(mat,0,.036,.99)
- ramp.rotation.x=-slope
- box(ramp,turf,0,-.007,length/2,.7,.014,length)
- const wedge=new T.Shape()
- wedge.moveTo(0,0);wedge.lineTo(-run,0);wedge.lineTo(-run,rise);wedge.closePath()
- obj(mat,new T.ExtrudeGeometry(wedge,{depth:.696,bevelEnabled:false}),edge,-.348,.021,.99).rotation.y=pi/2
- const deck=new T.Shape()
- deck.moveTo(-lane,0);deck.lineTo(lane,0);deck.lineTo(lane,-.46);deck.lineTo(-lane,-.46);deck.closePath()
- for(const x of [-.15,.15]){
-  const hole=new T.Path(),radius=x<0?.102:.082
-  hole.absarc(x,-.217,radius,0,2*pi,true);deck.holes.push(hole)
-  cyl(mat,'#081d18',x,.19,1.927,radius,.012)
-  box(mat,line,x,.038,-.185,.012,.003,2.35)
-  box(ramp,line,x,.002,length/2,.012,.003,length)
-  box(mat,line,x,.228,1.76,.012,.003,.10)
- }
- const platform=obj(mat,new T.ExtrudeGeometry(deck,{depth:.202,bevelEnabled:false}),turf,0,.024,1.71)
- platform.material=[material(turf),material(edge)]
- platform.rotation.x=-pi/2
- box(mat,edge,0,.263,2.17,.71,.125,.036)
- for(let i=0;i<9;i++)box(mat,line,.35-(i%2?.026:.05),.038,-1.32+i*.28,i%2?.052:.1,.003,.014)
- ballShade=shadow(mat,LANE,.04,SPOT,.18,.17)
- golfBall=group(mat,LANE,.038+BALL,SPOT)
- obj(golfBall,new T.SphereGeometry(BALL,24,16),new T.MeshStandardMaterial({color:'#fffaf0',roughness:.4}),0,0,0)
- // A line to aim with, which shows how the ball rolls.
- obj(golfBall,new T.TorusGeometry(BALL-.001,.003,6,32),purple,0,0,0).rotation.y=pi/2
-}
+// A practice green parallel to the window wall, with the cups at the desk and the ball at the open edge.
+const green=group(scene,2.39,.024,.42);green.rotation.y=pi
+const {ball:golfBall,shade:ballShade}=buildGreen(green,{obj,box,cyl,group,material,shadow})
 // The putter leans on the window wall beside the green.
-const club=target(10,scene,2.805,.028,1.67),clubShade=shadow(scene,2.805,.027,1.69,.24,.44)
+const club=target(10,scene,2.805,.028,1.72),clubShade=shadow(scene,2.805,.027,1.74,.24,.44)
 club.rotation.z=-.077
 buildPutter(club,{obj,box,rod,group})
 // Apricot Chi-Poo. Locks taper toward the ends of the coat.
@@ -681,7 +648,7 @@ function placeHeadset({out,lift,over,fit,spread}){
 // One complete break. The work clock stops while the hands are away.
 // He gets up, walks over, putts, puts the club back and walks home.
 const PUTT=WALK_END+WALK_START
-const putt=buildPutt({man,torso,head,hips,green,club,clubShade,ball:golfBall,ballShade})
+const putt=buildPutt({man,torso,head,green,club,clubShade,ball:golfBall,ballShade})
 const stepCurve=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 function golfPose(u){
  const ready=stepCurve(Math.min(u,PUTT-u),2.14,2.78)
@@ -1020,10 +987,10 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  // His eyes stay on the way ahead while the shoulders swing.
  if(golf?.walk)head.rotation.y+=golf.walk.look-torso.rotation.y
  head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
+ putt.moveBall()
  if(golf)putt.moveHead()
  placeHeadset(wear)
  for(const {move} of arms)move(work,beat,pose)
- putt.moveBall(arms[0].palm)
  // He blinks, and closes his eyes for the best part of a stretch.
  lids.forEach(l=>l.scale.y=(1-.96*Math.max(0,Math.cos(t*1.45+1))**260)*(1-.9*T.MathUtils.smoothstep(up,.6,1)))
  // The lap starts with the tortoise's head toward the opening view.
