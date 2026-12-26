@@ -30,6 +30,8 @@ import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildDesk} from './desk.js'
+import {buildShelves} from './shelves.js'
+import {buildWindow} from './window.js'
 import {buildDeskPad} from './deskPad.js'
 import {buildHandheld} from './handheld.js'
 import {buildKeyboard} from './keyboard.js'
@@ -64,12 +66,13 @@ for(let i=0;i<20;i++)box(scene,['#ae6245','#a45841','#ba7050'][i%3],0,0,i*.232-2
 box(scene,wall,0,1.89,-2.31,6.2,3.8,.13)
 const side=group(scene,3,0,0);side.rotation.y=-pi/2
 for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08],[.58,3.57,2.68,.46]])box(side,wall,x,y,0,w,h,.13)
-for(let x of [-.76,.58,1.92])box(side,wood,x,2.21,.07,.09,2.38,.17)
-for(let y of [1.08,2.45,3.34])box(side,wood,.58,y,.07,2.83,.1,.23)
-const view=buildView(side,loader,Math.min(8,renderer.capabilities.getMaxAnisotropy()),{obj,texture})
+const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+// The view is set back behind the glass, so the window has some depth.
+const view=buildView(group(side,0,0,-.035),loader,anisotropy,{obj,texture})
+const glaze=buildWindow(side,{obj,texture,anisotropy})
 // The walnut desktop, and what stands on it: the desk pad, both speakers, the monitor, the phone stand
 // and the coaster. Each leaves a soft shade there, so move it here too.
-const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()),speakerSpots=[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]]
+const speakerSpots=[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]]
 buildDesk(scene,-.55,1.125,-1.12,[[-.55,-.98,2.574,1.459,.045],...speakerSpots.map(([x,,z,turn])=>[x,z,.46,.32,.02,turn]),[-.67,-1.85,.105,.11,.004],[-2.06,-1.2,.4,.4,.2],[-2.67,-.55,.42,.42,.21]],{obj,texture,anisotropy})
 // Drawers hold up the right end of the desk, and the computer the left.
 box(scene,brown,1.48,.5,-1.1275,.68,1,1.595)
@@ -168,12 +171,11 @@ for(let i=0;i<15;i++){
 screenBox.setFromObject(screen)
 const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';let signX=46;for(const [mark,color] of [['<','#c685ff'],['/','#bbffb8'],['>','#c685ff']]){sign.fillStyle=color;sign.fillText(mark,signX,105);signX+=sign.measureText(mark).width}sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
 box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49),ink,-.77,3,-2.04)
-// The bookshelf stops short of hiding the sign below it.
-box(scene,wood,-1.41,3.355,-2.06,1.32,.05,.33)
+// Two floating shelves beside the sign, and one for the books above it, which stops short of hiding it.
+// Things on them leave a soft shade, so move it here too.
+const lightShelves=buildShelves(scene,[[[-2.6,-1.99,.132,.132,.066]],[[-2.4,-1.99,.102,.102,.051],[-2.77,-2.026,.137,.109,.004,-.44]],[[-1.488,-2.075,.93,.27,.004]]],{obj,texture,anisotropy})
 buildBooks(scene,-1.95,3.38,-2.075,{group,obj,box,texture})
-// Two floating walnut shelves beside the sign.
 const shelves=group(scene,-2.6,0,-2.02)
-for(const y of [3.46,2.94])box(shelves,wood,0,y,0,.8,.059,.45)
 buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
 // The handheld is on the left, where the 8 ball does not hide it in the opening view.
 buildBilliard(shelves,.2,2.9695,{group,obj,cyl,wood:brown,texture})
@@ -863,7 +865,7 @@ function dispose(){
   if(o.isLight){resources.add(o);if(o.map)resources.add(o.map)}
   if(!o.isMesh&&!o.isPoints)return
   resources.add(o.geometry)
-  for(const m of [o.material].flat()){resources.add(m);if(m.map)resources.add(m.map);if(m.envMap)resources.add(m.envMap)}
+  for(const m of [o.material].flat()){resources.add(m);for(const map of [m.map,m.envMap,m.bumpMap])if(map)resources.add(map)}
  })
  for(const resource of resources)resource.dispose()
  view.dispose()
@@ -972,6 +974,8 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  // The clock lights up as the sun goes down.
  showClock(hour,second,T.MathUtils.smoothstep(look.glow,.42,.92))
  view.update(look,t,delta,motionOn,yaw,pitch)
+ glaze(look,yaw,pitch,renderer.getPixelRatio()/unit)
+ lightShelves(look.glow)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  const aside=golf?stepCurve(Math.min(u,PUTT-u),0,3.3):0
  for(const pet of Object.values(builtPets))if(isShown(pet))pet.move(t,aside)

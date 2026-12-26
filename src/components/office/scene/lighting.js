@@ -1,11 +1,10 @@
 import * as T from 'three-office'
 import {buildSunbeams} from './sunbeams.js'
+import {panes} from './window.js'
 // Every light in the room, and how surfaces respond to it. daylight.js says what the sky, sun and
 // moon are like at each hour. The lights below belong to the room. At night the general light stays
 // low, so that the lamp, monitor, sign, computer and moon do the work.
-const levels={lamp:30,wallWash:2.6,screen:12,sign:2.6,computer:.8,shelf:1.3,picture:1.4,moon:220}
-// The window's four openings on the right wall: front, back, low and high edges.
-const panes=[[-.7,.52],[.64,1.86]].flatMap(([front,back])=>[[1.14,2.39],[2.51,3.28]].map(([low,high])=>[front,back,low,high]))
+const levels={lamp:30,wallWash:2.6,screen:12,sign:2.6,computer:.8,shelf:1,picture:1.4,moon:220}
 const windowMiddle=new T.Vector3(3,2.2,.58)
 // Call this after everything else is in the scene, and adopt for anything added later. bulb is the
 // glowing disk under the lamp's shade.
@@ -44,7 +43,7 @@ shape(screen,{color:0x9fb4ff,from:new T.Vector3(-.67,2,-1.55),to:new T.Vector3(-
 const small=[
  [point(0xd654ff,0,2.1,-.8,3,-1.8),levels.sign],
  [point(0x9b5cff,0,1.7,-2.3,.5,.1),levels.computer],
- [point(0xffd4ad,0,2.4,-2.45,3,-1.05),levels.shelf],
+ [point(0xffb878,0,1.9,-2.5,3.16,-1.2),levels.shelf],
  [point(0xffbd84,0,2.4,1.9,3.45,-1.35),levels.picture],
  [screen,levels.screen],
 ]
