@@ -13,7 +13,7 @@ const FRAME_MS = 30
 
 // Owns the only office renderer. React attaches its canvas to one host at a time: the
 // homepage hero, the overlay or the standalone page.
-export async function createEngine({ onSelect, onMute, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
+export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
     const assets = new LoadingManager()
     const texturesLoaded = new Promise((resolve, reject) => {
         assets.onLoad = resolve
@@ -24,6 +24,7 @@ export async function createEngine({ onSelect, onMute, onLost, onRestored, getMu
     const room = createRoom({
         select: onSelect,
         mute: onMute,
+        onPlay,
         assets,
         onTime: (next) => {
             time = next
@@ -167,6 +168,8 @@ export async function createEngine({ onSelect, onMute, onLost, onRestored, getMu
         showLocalTime: room.showLocalTime,
         playDay: room.playDay,
         activate: room.activate,
+        // Starts or stops a game, and moves the camera to it and back.
+        playGame: room.playGame,
         orbit: room.orbit,
         zoomBy: room.zoomBy,
         resetView: room.resetView,

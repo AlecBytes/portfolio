@@ -1,6 +1,6 @@
 "use client"
 import clsx from "clsx"
-import { Clock, Pause, Play, Turtle } from "lucide-react"
+import { Clock, Gamepad2, Pause, Play, Turtle } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
@@ -45,7 +45,9 @@ const ShowButton = ({name, isShown, onClick, children}) => {
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, pets, togglePet } = useOffice()
+    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, isPlaying, toggleGame, pets, togglePet } = useOffice()
+
+    const gameLabel = isPlaying ? "Stop game" : "Play game"
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -85,9 +87,9 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             <div className="office-toolbar">
                 <div className="flex gap-1.5 min-[390px]:gap-2">
                     {(status !== "failed" || !isBackdropFailed) &&
-                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card max-[389px]:px-3">
+                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card max-[413px]:px-3">
                             {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                            <span className="max-[389px]:sr-only">{isPaused ? "Resume" : "Pause"}</span><span className="sr-only"> animation</span>
+                            <span className="max-[413px]:sr-only">{isPaused ? "Resume" : "Pause"}</span><span className="sr-only"> animation</span>
                         </button>
                     }
                     {status !== "failed" &&
@@ -100,6 +102,18 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                         >
                             <Clock aria-hidden="true" />
                             <span className="max-[479px]:sr-only">Set time</span>
+                        </button>
+                    }
+                    {status !== "failed" &&
+                        <button
+                            type="button"
+                            title={gameLabel}
+                            disabled={status !== "ready"}
+                            onClick={toggleGame}
+                            className={clsx("office-button office-button-compact custom-bg project-card", isPlaying && "text-accent")}
+                        >
+                            <Gamepad2 aria-hidden="true" />
+                            <span>{gameLabel}</span>
                         </button>
                     }
                     {/* December only. */}

@@ -8,6 +8,7 @@ export const VIOLIN = 11
 export const DIPLOMA = 8
 export const WATCH = 13
 export const MUSIC = 14
+export const PLAY = 15
 
 export const objectDetails = {
     0: {
@@ -19,6 +20,8 @@ export const objectDetails = {
         title: "ROMnomicon",
         description: "Curate a retro game library and sync it to SD cards.",
         link: { label: "Try the demo", href: projectLink("romnomicon", "Live demo") },
+        // The controller used to open MinPoke. It is made for handhelds too.
+        more: { label: "See also MinPoke", href: projectLink("minpoke", "Details") },
     },
     2: {
         title: "Aligner Tray Tracker",
@@ -52,6 +55,7 @@ export const roomObjects = [
     { id: DIPLOMA, label: "My diploma" },
     { id: VIOLIN, label: "My musical background" },
     { id: 6, label: "Pet the Chi-Poo", isAction: true, pet: "dog" },
+    { id: PLAY, label: "Start or stop playing a game", isAction: true },
     { id: 9, label: "Take a stretch break", isAction: true },
     { id: 10, label: "Practice putting", isAction: true },
     { id: 12, label: "Turn the desk lamp on or off", isAction: true },

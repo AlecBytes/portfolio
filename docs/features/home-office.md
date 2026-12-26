@@ -10,6 +10,8 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Les Paul and violin on the wall, and the walnut they hang from | `scene/guitar.js`, `scene/violin.js`, `scene/hangers.js` |
 | Baseball and 8 ball on the shelves | `scene/baseball.js`, `scene/billiard.js` |
 | Books above the sign, their titles and sizes | `scene/books.js` |
+| How Alec picks up the controller, plays and puts it back | `scene/gaming.js` |
+| Games on the monitor, and what a new one needs | `scene/games/index.js`, with one file for each game. `racing.js` is Neon Coast. |
 | Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Oak floor, and the foundation below it | `scene/floor.js` |
@@ -19,7 +21,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Black window frame, its glass and the walnut sill | `scene/window.js` |
 | Soft shadows on the walls around the shelves and the window | `scene/softShade.js` |
 | Desk pad and its print | `scene/deskPad.js` |
-| Purple GKD Pixel 2, which opens ROMnomicon | `scene/handheld.js` |
+| Purple GKD Pixel 2, which opens ROMnomicon and links to MinPoke | `scene/handheld.js` |
 | Keyboard, its key colors and legends | `scene/keyboard.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
 | Colors, brightness and sun position for each hour | `scene/daylight.js` |
@@ -107,6 +109,13 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - The desk pad is Alec's LTT Northern Lights pad, 900 mm wide at the same scale as the keyboard and mice. `deskPad.js` draws its print in code from a photo, so there is no picture to download. Place anything that stands on it from `padTop`.
 - The watch lies in the back right corner of the pad, along its right edge, with its bracelet open and 12 o'clock toward the monitor. It is 40 mm wide at the same scale, so an invisible box around it makes it easier to click.
 - The controller stands at the back of the pad, below the monitor. Its dock is charcoal so that the purple controller stands out.
+- Clicking the controller makes Alec stop coding and play. He rises over the desk with his left palm on the pad, lifts the controller out of its dock, takes it in both hands, rolls back and starts a race. Another click plays the same moves backward, also halfway through, and he goes on coding where he stopped. `time` in `gaming.js` runs from 0 at the keyboard to `TAKEN` in his chair. If you move the controller, the monitor, the desk or the chair, check that his right hand still reaches the dock.
+- He finishes a stretch, a putt or his headphones before he picks up the controller, and puts it back before a stretch or a putt. If the music changes while he plays, he lays the controller in his lap and the game waits until his hands are back. No other break starts while he plays.
+- By himself he takes breaks in turn, set by `ROUTINE` in `room.js`: a stretch, a game and a putt, with work in between. The game he chooses is one lap, and he puts the controller back after the result. It waits while the room is paused. A click on the controller ends it.
+- Play game in the expanded view starts a game and moves the camera over his shoulder, to `GAME_VIEW` in `room.js`. If he is already playing by himself, his race goes on and he stays for more. Stop game, or a click on the controller, moves the camera back to where it was, unless the visitor has moved it since. With reduced motion the camera jumps instead.
+- Each game drives itself through a `pad`, the state of the controller. The car follows only that pad, and so do his thumbs, trigger fingers, shoulders and head, so what he does always matches the screen. Keep that rule in a new game. `games/index.js` says what a game must return and how to add one. With more than one, he takes the next each time.
+- A game downloads only when he is about to play it for the first time, about a minute into a visit or after a click, so it never slows the page's first load. If it cannot load, he puts the controller back and the next click or break tries again. While he plays the monitor is drawn in every frame, and the light on him turns pink. Pause freezes the race and shows PAUSED. With reduced motion a click still moves him, but the game waits on its title until Resume.
+- Neon Coast is fictional and silent. Keep any part of a game's picture under three flashes a second. Cars are placed by their true distance, never by interpolating between strips on the screen, or they hop as they pass. Average whole areas of the picture to measure that, because single pixels flicker as things pass.
 - The purple GKD Pixel 2 stands on the middle shelf, left of the 8 ball so that the ball does not hide it in the opening view. It is 81 by 63 by 17 mm at the scale of the desk, drawn from the maker's picture of it, and has the same kind of box around it. Its back and bottom are bare, because the room never turns far enough to show them.
 - The keyboard is Alec's Keychron K2 Wireless with 84 keys, at the same scale as the mice. In `keyboard.js`, a star marks a black key.
 - The coding agent on the monitor follows Alec's mouse. It asks before it applies an edit, runs the tests once he has clicked and then starts the next task. While he is away on a break it waits for him. `agentWork` in `agent.js` fits each task between two clicks, so check every interval after changing `mouseBeat`.
