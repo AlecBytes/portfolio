@@ -12,6 +12,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Books above the sign, their titles and sizes | `scene/books.js` |
 | Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
+| Walnut desktop, its grain and the shade on it | `scene/desk.js` |
 | Desk pad and its print | `scene/deskPad.js` |
 | Purple GKD Pixel 2, which opens ROMnomicon | `scene/handheld.js` |
 | Keyboard, its key colors and legends | `scene/keyboard.js` |
@@ -80,6 +81,9 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - Clicking the headphones or a speaker turns the site music on, or off if it is playing, and he takes the headphones off or puts them on. It works like the sound button, and also brings volume 0 back to 50. They count only where they can be seen, so a click on Alec never reaches the ones behind him.
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
+- The desktop is a solid American black walnut slab. `desk.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. It has its own material, because the shelves and window frames share the plain `wood` color.
+- The soft shade under things on the desk is part of that picture, so it costs nothing to draw. If you move a speaker, the phone stand, the coffee, the monitor or the desk pad, update the list passed to `buildDesk` in `room.js`. Things on the pad have separate shades, set beside the other calls to `shadow`.
+- Keep the desktop's roughness above .35. Below that, `lighting.js` adds drawn reflections, which turn the whole top gray.
 - The desk pad is Alec's LTT Northern Lights pad, 900 mm wide at the same scale as the keyboard and mice. `deskPad.js` draws its print in code from a photo, so there is no picture to download. Place anything that stands on it from `padTop`.
 - The watch lies in the back right corner of the pad, along its right edge, with its bracelet open and 12 o'clock toward the monitor. It is 40 mm wide at the same scale, so an invisible box around it makes it easier to click.
 - The controller stands at the back of the pad, below the monitor. Its dock is charcoal so that the purple controller stands out.
