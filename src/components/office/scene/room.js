@@ -228,8 +228,8 @@ buildMasterMouse(rightMouse,{obj,group,texture})
  obj(device,new T.ShapeGeometry(rounded(.264,.549,.048)),'!#040405',0,0,.0175)
  obj(device,panel,face,0,0,.018)
 }
-// Along the back edge of the pad, clear of the phone in the opening view. 12 o'clock is on the right.
-const watch=target(13,scene,-.98,padTop,-1.595);watch.rotation.y=-pi/2
+// In the back right corner of the pad, as far from both edges, with 12 o'clock toward the monitor.
+const watch=target(13,scene,.62,padTop,-1.43)
 const showTime=buildWatch(watch,{obj,box,cyl,group,texture,printed})
 // At the back of the desk pad, turned slightly toward the opening view.
 const pad=target(3,scene,.16,padTop,-1.57);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
