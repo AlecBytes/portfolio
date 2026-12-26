@@ -1,4 +1,5 @@
 import * as T from 'three-office'
+import {joinParts} from './join.js'
 // A long tower that holds up the left end of the desk. Fans in the front pull air in, and the whole left
 // side is glass. The parts hang on the right wall, because the opening view looks at it through the glass.
 // Air cools the graphics card, and liquid from a reservoir cools the processor.
@@ -245,24 +246,7 @@ parent.add(vents)
  part(parent,plane,glass,.008-WIDTH/2,middle,-.11-(DEPTH-.15)/2,DEPTH-.15,tall,1).rotation.y=-pi/2
 }
 
-// Every mesh costs a draw call per frame, so parts that never move are joined, one per material.
-parent.updateMatrixWorld(true)
-const moving=new Set([arc,...rotors.flatMap(rotor=>rotor.children)]),still=new Map(),home=parent.matrixWorld.clone().invert()
-parent.traverse(o=>{
- if(!o.isMesh||o.isInstancedMesh||o.material.transparent||moving.has(o))return
- const key=o.material.uuid+o.castShadow
- if(!still.has(key))still.set(key,[]);still.get(key).push(o)
-})
-for(const meshes of still.values()){
- const joined=new T.BufferGeometry(),pieces=meshes.map(o=>(o.geometry.index?o.geometry.toNonIndexed():o.geometry.clone()).applyMatrix4(o.matrixWorld.clone().premultiply(home)))
- for(const [name,size] of [['position',3],['normal',3],['uv',2]]){
-  const values=new Float32Array(pieces.reduce((n,g)=>n+g.attributes[name].array.length,0));let start=0
-  for(const {attributes} of pieces){values.set(attributes[name].array,start);start+=attributes[name].array.length}
-  joined.setAttribute(name,new T.BufferAttribute(values,size))
- }
- obj(parent,joined,meshes[0].material,0,0,0).castShadow=meshes[0].castShadow
- for(const o of meshes)o.removeFromParent()
-}
+joinParts(parent,obj,new Set([arc,...rotors.flatMap(rotor=>rotor.children)]))
 
 return function spin(t){
  rotors.forEach((rotor,i)=>{rotor.rotation.z=i*.39-t*(4.6+i*.23)})
