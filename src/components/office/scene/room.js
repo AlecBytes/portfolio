@@ -22,6 +22,7 @@ import {buildShirt} from './shirt.js'
 import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildShoe} from './shoe.js'
+import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildDeskPad} from './deskPad.js'
@@ -235,9 +236,7 @@ const drawSteam=buildLatte(scene,-2.67,1.125,-.55,{group,obj,texture,wood:brown,
 // Seated figure facing the keyboard
 const man=group(scene,-.61,0,.32)
 const chair=target(9,scene,-.61,0,.32)
-cyl(chair,black,0,.37,.2,.065,.64)
-for(let i=0;i<5;i++){let x=.52*Math.sin(i*1.257),z=.2+.52*Math.cos(i*1.257);rod(chair,dark,[0,.24,.2],[x,.13,z],.05);ball(chair,black,x,.1,z,.087,.095,.086)}
-box(chair,dark,0,.69,.19,.94,.17,.84);box(chair,black,0,1.34,.63,.87,1.34,.16).rotation.x=.16;box(chair,dark,0,2.01,.73,.58,.27,.22)
+buildChair(chair,{obj,box,cyl,group})
 const hips=group(man,0,.87,.14),trousers='#1d1c30'
 // Keep the trouser front inside the shirt hem. Round only the seat and
 // the two thigh attachments so the legs can pivot independently.
@@ -754,7 +753,7 @@ function finishBreak(){
 }
 // The chair, body and legs for a break. The arms follow the pose that this returns.
 function stretch(u,g){
- const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u)),reach=g?noReach:reachMoves(u)
+ const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u),!!g),reach=g?noReach:reachMoves(u)
  const {rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up
  const walk=g?.walk,pace=walk?.pace??0,twist=(walk?.twist??0)*pace,weight=(walk?.shift??0)*pace
  chair.position.z=moves.chair
