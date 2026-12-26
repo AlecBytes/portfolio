@@ -23,8 +23,8 @@ import {buildShirt} from './shirt.js'
 import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildPutter} from './putter.js'
-import {buildGreen} from './green.js'
-import {buildPutt} from './putt.js'
+import {LANE,SPOT,buildGreen} from './green.js'
+import {LEAVE,buildPutt} from './putt.js'
 import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
@@ -614,7 +614,7 @@ function setMuted(value){isMuted=value;wearGoal=value?WEAR:0}
 function advanceHeadset(delta,motionOn){
  if(!motionOn)wearTime=wearGoal
  else if(isWearing()&&gaming.areHandsFree())wearTime+=T.MathUtils.clamp(wearGoal-wearTime,-delta,delta)
- if(queuedBreak!==null&&wearTime===wearGoal&&!gaming.isOut()){const next=queuedBreak;queuedBreak=null;startBreak(next)}
+ if(queuedBreak!==null&&wearTime===wearGoal&&breakTime===null&&!gaming.isOut()){const next=queuedBreak;queuedBreak=null;startBreak(next)}
 }
 function wearPose(){
  const step=(a,b)=>T.MathUtils.smoothstep(wearTime,a,b)
@@ -676,6 +676,15 @@ function startBreak(index,auto=false){
  putting=index===10
  breakTime=0
 }
+// Until he has leaned the putter back on the wall.
+const isPutting=()=>putting&&breakTime<LEAVE
+// A putt that a visitor asked to watch. It replaces a game, and waits for a stretch or the walk back to end.
+function requestPutt(){
+ if(gaming.isOut())gaming.setPlaying(false)
+ if(isPutting())automatic=false
+ else if(breakTime!==null)queuedBreak=10
+ else startBreak(10)
+}
 function advanceBreak(delta,motionOn){
  if(breakTime===null&&motionOn&&delta>0&&!gaming.isOut()){
   deskSeconds-=delta
@@ -730,9 +739,12 @@ function stretch(u,g){
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
 const framed={0:new T.Vector3(-.67,2.01,-1.76),6:new T.Vector3(-2.07,.55,1.26)}
 let zoomTarget=null
+const OPENING={yaw:-.96,pitch:.29,zoom:1,panX:0,panY:0,zoomTarget:null}
+// Straight behind the ball, looking along its way to the cup. nearAt is the zoom that centers the target.
+const BEHIND_BALL={yaw:0,pitch:.3,zoom:2.1,panX:0,panY:0,zoomTarget:Object.assign(green.localToWorld(new T.Vector3(LANE,.95,SPOT+1.2)),{nearAt:2.1})}
 // Over his shoulder, with the whole monitor and the controller in view.
 const GAME_VIEW={yaw:-.86,pitch:.4,zoom:2.6,panX:0,panY:0,zoomTarget:new T.Vector3(-.78,1.84,-.8)}
-let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
+let {yaw,pitch,zoom}=OPENING,start,drag,ray=new T.Raycaster(),w=0,h=0
 let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
 const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,8)
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam)
@@ -767,62 +779,89 @@ const contacts=new Map()
 let panX=0,panY=0,pendingTap=null,isTouch=false
 // A returning visitor's first touch may start their music before the click arrives.
 let mutedAtPress=true
-// A move of the camera to a game and back. viewBefore is where to go back to, until a visitor moves the
-// camera themselves.
-const FLIGHT=1.5,middle=new T.Vector3(0,1.78,0)
-let flight=null,viewBefore=null,isGliding=true
+// The middle of the view, relative to where the opening view looks. Zooming in moves it to the target.
+const center=new T.Vector3(),offCenter=new T.Vector3()
+function findCenter(){
+ center.set(0,0,0)
+ if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(T.MathUtils.smoothstep(zoom,1,zoomTarget.nearAt??2.5))
+ if(settling)center.addScaledVector(offCenter,settling.curve(settling.left))
+ return center
+}
+// Eases from the view that a visitor left to another one. left runs from 1 to 0, and curve shapes it.
+// With 0 seconds the camera cuts.
+let settling=null
+const slowDown=left=>left**3,glide=left=>T.MathUtils.smootherstep(left,0,1)
 const currentView=()=>({yaw,pitch,zoom,panX,panY,zoomTarget})
-function fly(to){
+function settleTo(to,seconds,curve){
+ const before=findCenter().clone()
+ // Zooming all the way out, the target of a close-up stays until the zoom has left it.
+ if(to.zoomTarget||to.zoom>1)zoomTarget=to.zoomTarget
  settling=null
- flight={from:currentView(),to,left:isGliding?1:0}
+ offCenter.subVectors(before,findCenter())
+ settling={from:currentView(),to,seconds,curve,left:1,isTurned:false,isZoomed:false}
 }
-function advanceFlight(delta){
- if(!flight)return
- const {from,to}=flight,left=flight.left=Math.max(0,flight.left-delta/FLIGHT),k=T.MathUtils.smootherstep(1-left,0,1),mix=name=>T.MathUtils.lerp(from[name],to[name],k)
- yaw=mix('yaw');pitch=mix('pitch');panX=mix('panX');panY=mix('panY')
- zoom=from.zoom*(to.zoom/from.zoom)**k
- zoomTarget=left?new T.Vector3().lerpVectors(from.zoomTarget??middle,to.zoomTarget??middle,k):to.zoomTarget
- if(!left)flight=null
+function settle(delta){
+ if(!settling)return
+ const {from,to,seconds,curve,isTurned,isZoomed}=settling,left=seconds?Math.max(0,settling.left-delta/seconds):0,k=curve(left),mix=name=>T.MathUtils.lerp(to[name],from[name],k)
+ settling.left=left
+ // A visitor who turns or zooms the room meanwhile keeps that.
+ if(!isTurned){yaw=mix('yaw');pitch=mix('pitch')}
+ // In proportion, so a close-up shrinks into the hero quickly instead of filling its box.
+ if(!isZoomed){zoom=to.zoom*(from.zoom/to.zoom)**k;panX=mix('panX');panY=mix('panY')}
+ if(left)return
+ if(!isZoomed)zoomTarget=to.zoomTarget
+ settling=null
 }
-function takeCamera(){flight=viewBefore=null}
+// The buttons in the expanded view that move the camera. Each says whether it may glide, which it may not
+// for visitors with reduced motion.
+let isGliding=true
+const glideTo=(to,seconds)=>settleTo(to,isGliding?seconds:0,glide)
+// Where to go back to after a game, until a visitor moves the camera themselves.
+let viewBefore=null
 function leaveGame(){
- if(viewBefore)fly(viewBefore)
+ if(viewBefore)glideTo(viewBefore,1.5)
  viewBefore=null
 }
-// The button in the expanded view. isAnimated is false for visitors with reduced motion.
 function playGame(value,isAnimated){
  isGliding=isAnimated
  if(value){
-  viewBefore??=flight?.to??currentView()
-  fly(GAME_VIEW)
+  // The view behind the ball was not the visitor's choice, nor is one that the camera is passing through.
+  viewBefore??=isWatching?OPENING:settling&&!settling.isTurned&&!settling.isZoomed?settling.to:currentView()
+  isWatching=false
+  glideTo(GAME_VIEW,1.5)
  }
  setPlaying(value)
  onInput()
 }
-// The view that a visitor left, easing back to the opening view in the hero.
-let settling=null
-function settle(delta){
- if(!settling)return
- const {view,isTurned}=settling,left=Math.max(0,settling.left-delta/.7),k=left**3,angle=[yaw,pitch]
- resetView()
- // A visitor who turns the room meanwhile keeps that angle.
- if(isTurned)[yaw,pitch]=angle
- else{yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k}
- // In proportion, so a close-up shrinks into the hero quickly instead of filling its box.
- zoom=view.zoom**k;panX=view.panX*k;panY=view.panY*k
- if(left){zoomTarget=view.zoomTarget;settling={view,left,isTurned}}
+// The golf flag. The camera goes behind the ball for the putts, and back to the opening view once he has
+// put the putter away.
+let isWatching=false
+function watchPutt(isAnimated){
+ isGliding=isAnimated
+ viewBefore=null
+ requestPutt()
+ isWatching=true
+ glideTo(BEHIND_BALL,2.6)
+ onInput()
+}
+function followPutt(){
+ // It never pulls the room out of a visitor's hand.
+ if(!isWatching||isPutting()||queuedBreak===10||contacts.size)return
+ isWatching=false
+ glideTo(OPENING,2.6)
 }
 function resetView(){
- yaw=-.96;pitch=.29;zoom=1;zoomTarget=null;panX=panY=0;settling=null;takeCamera()
+ ({yaw,pitch,zoom,panX,panY,zoomTarget}=OPENING);settling=viewBefore=null;isWatching=false
 }
 function turnTo(toYaw,toPitch){
- takeCamera()
- yaw=clampYaw(toYaw);pitch=clampPitch(toPitch)
+ yaw=clampYaw(toYaw);pitch=clampPitch(toPitch);viewBefore=null
  if(settling)settling.isTurned=true
 }
-function zoomBy(factor){
- zoom=clampZoom(zoom*factor);settling=null;takeCamera()
+function zoomTo(next){
+ zoom=clampZoom(next);viewBefore=null
+ if(settling)settling.isZoomed=true
 }
+const zoomBy=factor=>zoomTo(zoom*factor)
 // mutedBefore is whether the site was silent when the visitor pressed.
 function activate(i,mutedBefore=isMuted){
  if(i===9||i===10){
@@ -873,7 +912,7 @@ canvas.onpointermove=e=>{
   const scale=next/zoom
   panX=(panX-before.x)*scale+after.x
   panY=(panY-before.y)*scale+after.y
-  zoom=next;settling=null;takeCamera()
+  zoomTo(next)
   return
  }
  if(contacts.size!==1)return
@@ -934,9 +973,9 @@ function attach(node,isLarge,isAnimated){
  cancelTap();contacts.clear();drag=false
  // Expanding keeps the angle a visitor left the hero at. The hero returns to the opening view.
  if(!isExpanded){
-  const view=currentView()
-  resetView()
-  if(isAnimated)settling={view,left:1,isTurned:false}
+  viewBefore=null;isWatching=false
+  if(isAnimated)settleTo(OPENING,.7,slowDown)
+  else resetView()
  }
  host.append(canvas)
 }
@@ -1008,7 +1047,7 @@ function advanceClock(delta,motionOn){
 let old=-1
 function render(t,agentTime,delta,motionOn,music,inHeadphones){
  if(!host?.clientHeight)return
- settle(delta);advanceFlight(delta)
+ settle(delta)
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
  const offsetX=(inset.left-inset.right)/2,offsetY=(inset.top-inset.bottom)/2
  const unit=Math.max((7.05+Math.max(0,pitch-.37)*2.8)/Math.max(1,h-inset.top-inset.bottom),8.25/Math.max(1,w-inset.left-inset.right))/zoom
@@ -1017,13 +1056,13 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  panX=T.MathUtils.clamp(panX,-limitX,limitX)
  panY=T.MathUtils.clamp(panY,-limitY,limitY)
  Object.assign(cam,{left:(-w/2-panX-offsetX)*unit,right:(w/2-panX-offsetX)*unit,top:(h/2+panY+offsetY)*unit,bottom:(-h/2+panY+offsetY)*unit});cam.updateProjectionMatrix()
- cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch));const focus=T.MathUtils.smoothstep(zoom,1,2.5)
- const center=new T.Vector3()
- if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(focus)
+ cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch))
+ findCenter()
  cam.position.add(center);cam.lookAt(center.x,1.78+center.y,center.z)
  advanceClock(delta,motionOn)
  advanceBreak(delta,motionOn)
  advanceHeadset(delta,motionOn)
+ followPutt()
  const active=breakTime!==null
  gaming.advance(delta,motionOn,{isFree:!active&&!isWearing(),needsHands:isWearing()})
  const isAway=active||gaming.isBusy()
@@ -1079,10 +1118,10 @@ lighting.update(daylightAt(hour),0)
 if(isDaylit(hour))loadDay()
 const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,playGame,resetView,setMuted,hasHat,setHat,setPets,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
+ canvas,attach,render,activate,playGame,watchPutt,resetView,setMuted,hasHat,setHat,setPets,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.
- isBusy:()=>contacts.size>0||settling!==null||flight!==null||queuedBreak!==null||gaming.isMoving()||(breakTime!==null&&!automatic)
+ isBusy:()=>contacts.size>0||settling!==null||queuedBreak!==null||gaming.isMoving()||(breakTime!==null&&!automatic)
 }
 }

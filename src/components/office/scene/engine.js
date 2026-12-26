@@ -170,6 +170,8 @@ export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestore
         activate: room.activate,
         // Starts or stops a game, and moves the camera to it and back.
         playGame: room.playGame,
+        // Plays a putt and shows it from behind the ball.
+        watchPutt: room.watchPutt,
         orbit: room.orbit,
         zoomBy: room.zoomBy,
         resetView: room.resetView,

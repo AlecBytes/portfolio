@@ -359,8 +359,13 @@ main:has(> .home-hero){
 }
 
 .office-toolbar{
-  @apply absolute inset-x-4 flex flex-wrap items-center justify-center gap-x-1.5 gap-y-2 min-[390px]:gap-x-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
+  @apply absolute inset-x-2 min-[390px]:inset-x-4 flex flex-wrap items-center justify-center gap-x-1 gap-y-2 min-[390px]:gap-x-1.5 md:gap-x-2 md:grid md:grid-cols-[1fr_auto_1fr] md:justify-items-start pointer-events-none;
   bottom: var(--office-edge);
+}
+
+/* The gaps leave room for seven buttons in December. */
+.office-buttons{
+  @apply flex gap-1 min-[390px]:gap-1.5 lg:gap-2;
 }
 
 .office-hint{
@@ -372,7 +377,7 @@ main:has(> .home-hero){
 }
 
 /* Only the icon until there is room for the label, so the toolbar stays on one row. */
-@media (max-width: 1099px){
+@media (max-width: 1199px){
   .office-button-compact{
     @apply px-3;
   }
@@ -382,10 +387,10 @@ main:has(> .home-hero){
   }
 }
 
-/* Room for six buttons in December. */
+/* Room for seven buttons in December. */
 @media (max-width: 359px){
   .office-toolbar .office-button{
-    @apply px-2.5;
+    @apply px-[9px];
   }
 }
 
