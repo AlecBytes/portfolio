@@ -382,6 +382,13 @@ main:has(> .home-hero){
   }
 }
 
+/* Room for six buttons in December. */
+@media (max-width: 359px){
+  .office-toolbar .office-button{
+    @apply px-2.5;
+  }
+}
+
 .office-button svg,
 .office-close svg{
   @apply w-[1.125rem] h-[1.125rem] shrink-0;

@@ -35,11 +35,12 @@ const DialogContent = ({selection}) => {
 
     if (selection === VIOLIN) return <ViolinStory />
 
-    const { description, link } = objectDetails[selection]
+    const { description, link, more } = objectDetails[selection]
     return (
         <>
             <p className="font-light pb-4">{description}</p>
             {link && <DetailLink href={link.href}>{link.label}</DetailLink>}
+            {more && <DetailLink href={more.href}>{more.label}</DetailLink>}
         </>
     )
 }

@@ -1,7 +1,8 @@
 import * as T from 'three-office'
 // A purple 8BitDo Ultimate 2 Wireless on its charging dock, facing +Z. The origin is the middle of
 // the dock's underside. Positions follow a front view 875 units wide, centered on x=478, with the
-// desk at y=685.
+// desk at y=685. Returns the parts that move: the body, which lifts out of the dock, its sticks, its face
+// buttons by letter, and at, which gives a point on its face in the units of the body.
 export function buildController(pad,{obj,box,ball,cyl,group,texture}){
 const pi=Math.PI,S=.52/875,FACE=.036,X=x=>(x-478)*S,Y=y=>(685-y)*S
 const shell=new T.MeshStandardMaterial({color:'#4c32a8',roughness:.42}),gloss=new T.MeshStandardMaterial({color:'#121017',roughness:.2})
@@ -13,7 +14,7 @@ const plain=mesh=>{mesh.castShadow=false;return mesh}
 const disc=(parent,color,x,y,z,r,depth,r2)=>{const o=plain(cyl(parent,color,x,y,z,r*S,depth,(r2??r)*S));o.rotation.x=pi/2;return o}
 
 box(pad,charcoal,0,.015,.004,668*S,.03,.142)
-const body=group(pad,0,.004,0);body.rotation.x=-.3
+const dock=group(pad,0,.004,0),body=group(pad,0,.004,0),sticks=[],buttons={};dock.rotation.x=body.rotation.x=-.3
 
 // Right half, from the top edge around the grip to the arch over the dock.
 const half=new T.Path();half.moveTo(X(478),Y(57))
@@ -62,9 +63,9 @@ map.needsUpdate=true;map.anisotropy=8
 for(const x of [232,724])ball(body,gloss,X(x),Y(86),-.022,96*S,36*S,.03)
 
 for(const [x,y] of [[227,155],[597,277]]){
- const stick=group(body,X(x),Y(y),FACE)
- plain(obj(stick,new T.TorusGeometry(62*S,6.5*S,8,40),glow,0,0,.001))
- disc(stick,gloss,0,0,.002,57,.005)
+ const well=group(body,X(x),Y(y),FACE),stick=group(well);sticks.push(stick)
+ plain(obj(well,new T.TorusGeometry(62*S,6.5*S,8,40),glow,0,0,.001))
+ disc(well,gloss,0,0,.002,57,.005)
  disc(stick,gloss,0,0,.014,34,.026,42)
  const cap=disc(stick,rubber,0,0,.03,51,.012,46);cap.castShadow=true
  plain(obj(stick,new T.TorusGeometry(43*S,8*S,8,32),rubber,0,0,.036))
@@ -82,10 +83,11 @@ for(const [x,y] of [[227,155],[597,277]]){
  letters.font='bold 54px sans-serif';letters.textAlign='center';letters.textBaseline='middle'
  ;[['Y','#ffd21f',734,112],['B','#ff3b45',796,167],['X','#35b4ff',671,162],['A','#45e04f',732,220]].forEach(([letter,color,x,y],i)=>{
   letters.fillStyle=color;letters.fillText(letter,32+i*64,35)
-  disc(body,gloss,X(x),Y(y),FACE+.004,28,.01,31)
+  const button=buttons[letter.toLowerCase()]=group(body,X(x),Y(y),FACE)
+  disc(button,gloss,0,0,.004,28,.01,31)
   const plane=new T.PlaneGeometry(46*S,46*S),uv=plane.attributes.uv
   for(let k=0;k<4;k++)uv.setX(k,(i+uv.getX(k))/4)
-  plain(obj(body,plane,ink,X(x),Y(y),FACE+.0096))
+  plain(obj(button,plane,ink,0,0,.0096))
  })
  ink.transparent=true;ink.depthWrite=false;ink.map.needsUpdate=true;ink.map.anisotropy=8
 }
@@ -98,12 +100,13 @@ const plate=(grow,x=0,y=685)=>{
  shape.lineTo(X(638),Y(402)+a);shape.quadraticCurveTo(X(694)+a*.7,Y(402)+a,X(718)+a,Y(452));shape.lineTo(X(816-x)+a,Y(y))
  return shape
 }
-plain(obj(body,new T.ExtrudeGeometry(plate(9,24,628),{depth:.03,bevelEnabled:false}),gloss,0,0,.01))
-obj(body,new T.ExtrudeGeometry(plate(0),{depth:.04,bevelSize:.007,bevelThickness:.009,bevelOffset:-.007,bevelSegments:4}),charcoal,0,0,.012)
+plain(obj(dock,new T.ExtrudeGeometry(plate(9,24,628),{depth:.03,bevelEnabled:false}),gloss,0,0,.01))
+obj(dock,new T.ExtrudeGeometry(plate(0),{depth:.04,bevelSize:.007,bevelThickness:.009,bevelOffset:-.007,bevelSegments:4}),charcoal,0,0,.012)
 {
  const [stamp,logo]=texture(256,64);stamp.clearRect(0,0,256,64)
  stamp.fillStyle='#8f8c9c';stamp.font='bold 46px Georgia, serif';stamp.textAlign='center';stamp.textBaseline='middle';stamp.fillText('8BitDo',128,34)
  logo.transparent=true;logo.depthWrite=false;logo.map.needsUpdate=true
- plain(obj(body,new T.PlaneGeometry(112*S,28*S),logo,X(478),Y(530),.0615))
+ plain(obj(dock,new T.PlaneGeometry(112*S,28*S),logo,X(478),Y(530),.0615))
 }
+return {body,sticks,buttons,at:(x,y)=>[X(x),Y(y),FACE]}
 }
