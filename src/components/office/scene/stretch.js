@@ -35,14 +35,15 @@ const RAISE=new T.CatmullRomCurve3([[0,-.66,-.42],[0,-.2,-.52],[0,.34,-.62],[0,.
 // The desk's front edge in the room, and how high a palm rests on it.
 const EDGE=-.185,DESK_TOP=1.18
 
-// A palm's place, its turn, the way its elbow points and how far its fingers bend.
-const newPose=()=>({at:new V(),turn:new T.Quaternion(),elbow:new V(),curl:0})
-function mix(pose,other,k){
- pose.at.lerp(other.at,k);pose.turn.slerp(other.turn,k);pose.elbow.lerp(other.elbow,k);pose.curl=lerp(pose.curl,other.curl,k)
+// A palm's place, its turn, the way its elbow points and how far its fingers bend. bends adds to
+// that for each knuckle and middle joint in turn.
+export const newPose=()=>({at:new V(),turn:new T.Quaternion(),elbow:new V(),curl:0,bends:new Array(8).fill(0)})
+export function mix(pose,other,k){
+ pose.at.lerp(other.at,k);pose.turn.slerp(other.turn,k);pose.elbow.lerp(other.elbow,k);pose.curl=lerp(pose.curl,other.curl,k);other.bends.forEach((bend,i)=>{pose.bends[i]=lerp(pose.bends[i],bend,k)});
 }
 const x=new V(),y=new V(),z=new V(),basis=new T.Matrix4()
 // Turn a palm by where its fingers point and which way it faces.
-function face(pose,fingers,facing){
+export function face(pose,fingers,facing){
  z.copy(fingers).normalize().negate()
  y.copy(facing).negate().projectOnPlane(z).normalize()
  pose.turn.setFromRotationMatrix(basis.makeBasis(x.crossVectors(y,z),y,z))
@@ -54,7 +55,7 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
  const fingers=new V(),facing=new V(),along=new V()
  // Starts from the pose at the keyboard and returns the new one.
  return (palm,elbow,shoulder,{free,off,stand,reach,g})=>{
-  hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=0
+  hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=0;hand.bends.fill(0)
   if(!free)return hand
   // The desk stays put while the chair rolls away from it.
   desk.at.set(side*.43,DESK_TOP,EDGE-.085-man.position.z)
