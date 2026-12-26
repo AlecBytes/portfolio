@@ -1,6 +1,6 @@
 "use client"
 import clsx from "clsx"
-import { Clock, Pause, Play, Turtle } from "lucide-react"
+import { Clock, Gamepad2, Pause, Play, Turtle } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
@@ -52,7 +52,9 @@ const ShowButton = ({name, isShown, onClick, children}) => {
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, reduceMotion, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, pets, togglePet } = useOffice()
+    const { engine, status, isPaused, reduceMotion, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, isPlaying, toggleGame, pets, togglePet } = useOffice()
+
+    const gameLabel = isPlaying ? "Stop game" : "Play game"
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -92,9 +94,9 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             <div className="office-toolbar">
                 <div className="office-buttons">
                     {(status !== "failed" || !isBackdropFailed) &&
-                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card max-[409px]:px-3">
+                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card max-[447px]:px-3">
                             {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                            <span className="max-[389px]:sr-only">{isPaused ? "Resume" : "Pause"}</span><span className="sr-only"> animation</span>
+                            <span className="max-[447px]:sr-only">{isPaused ? "Resume" : "Pause"}</span><span className="sr-only"> animation</span>
                         </button>
                     }
                     {status !== "failed" &&
@@ -103,10 +105,22 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                             disabled={status !== "ready"}
                             aria-expanded={isClockOpen}
                             onClick={toggleClock}
-                            className="office-button custom-bg project-card max-[479px]:px-3"
+                            className="office-button custom-bg project-card max-[859px]:px-3"
                         >
                             <Clock aria-hidden="true" />
-                            <span className="max-[479px]:sr-only">Set time</span>
+                            <span className="max-[859px]:sr-only">Set time</span>
+                        </button>
+                    }
+                    {status !== "failed" &&
+                        <button
+                            type="button"
+                            title={gameLabel}
+                            disabled={status !== "ready"}
+                            onClick={toggleGame}
+                            className={clsx("office-button office-button-compact custom-bg project-card", isPlaying && "text-accent")}
+                        >
+                            <Gamepad2 aria-hidden="true" />
+                            <span>{gameLabel}</span>
                         </button>
                     }
                     {/* December only. */}
@@ -128,9 +142,9 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
 
                 {status === "ready" &&
                     <div className="office-buttons md:col-start-3 md:justify-self-end">
-                        <button type="button" title="Practice putting" onClick={() => engine.watchPutt(!reduceMotion)} className="office-button custom-bg project-card max-xl:px-3">
+                        <button type="button" title="Practice putting" onClick={() => engine.watchPutt(!reduceMotion)} className="office-button custom-bg project-card max-[1359px]:px-3">
                             <GolfFlag />
-                            <span className="max-xl:sr-only">Practice putting</span>
+                            <span className="max-[1359px]:sr-only">Practice putting</span>
                         </button>
                         {PETS.map(({name, Icon}) => (
                             <ShowButton key={name} name={name} isShown={pets[name]} onClick={() => togglePet(name)}>

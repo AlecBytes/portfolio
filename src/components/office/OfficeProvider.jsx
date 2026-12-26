@@ -74,6 +74,7 @@ const OfficeProvider = ({children}) => {
     const [selection, setSelection] = useState(null)
     const [isClockOpen, setIsClockOpen] = useState(false)
     const [isHatOn, setIsHatOn] = useState(true)
+    const [isPlaying, setIsPlaying] = useState(false)
     // Not drawn until a visitor asks, so the homepage loads and runs faster.
     const [pets, setPets] = useState({ dog: false, tortoise: false })
     const [storyStage, setStoryStage] = useState(null)
@@ -125,6 +126,7 @@ const OfficeProvider = ({children}) => {
                     // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
                     onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
                     onMute: setIsMuted,
+                    onPlay: setIsPlaying,
                     getMusicLevels,
                     getHeadphoneLevels,
                     onLost: () => setStatus("failed"),
@@ -150,6 +152,7 @@ const OfficeProvider = ({children}) => {
             cancelIdle()
             created?.dispose()
             setEngine(null)
+            setIsPlaying(false)
             setStatus("loading")
         }
     }, [isStarted])
@@ -235,6 +238,8 @@ const OfficeProvider = ({children}) => {
         hasHat: engine?.hasHat ?? false,
         isHatOn,
         toggleHat: () => setIsHatOn(!isHatOn),
+        isPlaying,
+        toggleGame: () => engine.playGame(!isPlaying, !reduceMotion),
         pets,
         togglePet: (name) => setPets({ ...pets, [name]: !pets[name] }),
         expandRef,
@@ -243,7 +248,7 @@ const OfficeProvider = ({children}) => {
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, pets, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, isPlaying, pets, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }
