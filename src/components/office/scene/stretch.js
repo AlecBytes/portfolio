@@ -105,3 +105,20 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
   return hand
  }
 }
+
+// A smooth line through [time, value] pairs that never overshoots and stops at both ends.
+export function track(keys){
+ const slope=keys.slice(1).map(([t,v],i)=>(v-keys[i][1])/(t-keys[i][0]))
+ const speed=keys.map((_,i)=>{const a=slope[i-1]??0,b=slope[i]??0;return a*b>0?2*a*b/(a+b):0})
+ return u=>{
+  if(u<=keys[0][0])return keys[0][1]
+  for(let i=1;i<keys.length;i++){
+   const [t0,a]=keys[i-1],[t1,b]=keys[i],span=t1-t0
+   if(u<t1){
+    const f=(u-t0)/span,g=1-f
+    return (1+2*f)*g*g*a+f*g*g*span*speed[i-1]+f*f*(3-2*f)*b-f*f*g*span*speed[i]
+   }
+  }
+  return keys.at(-1)[1]
+ }
+}

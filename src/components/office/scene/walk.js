@@ -1,5 +1,6 @@
 import * as T from 'three-office'
-import {STAND_Z} from './stretch.js'
+import {STAND_Z,track} from './stretch.js'
+import {LEAVE} from './putt.js'
 
 // Alec's walk from the chair to the putter and back. It is planned as footprints. A foot stays where it
 // lands until its next step, and the body, hips and arms follow the feet.
@@ -11,22 +12,6 @@ const route=(x1,z1,x2,z2)=>new T.CubicBezierCurve(new V(-.61,STAND_Z),new V(x1,z
 // Half the distance between the feet, standing and walking.
 const STAND=.28,WALK=.15
 
-// A smooth line through [time, value] pairs that never overshoots and stops at both ends.
-export function track(keys){
- const slope=keys.slice(1).map(([t,v],i)=>(v-keys[i][1])/(t-keys[i][0]))
- const speed=keys.map((_,i)=>{const a=slope[i-1]??0,b=slope[i]??0;return a*b>0?2*a*b/(a+b):0})
- return u=>{
-  if(u<=keys[0][0])return keys[0][1]
-  for(let i=1;i<keys.length;i++){
-   const [t0,a]=keys[i-1],[t1,b]=keys[i],span=t1-t0
-   if(u<t1){
-    const f=(u-t0)/span,g=1-f
-    return (1+2*f)*g*g*a+f*g*g*span*speed[i-1]+f*f*(3-2*f)*b-f*f*g*span*speed[i]
-   }
-  }
-  return keys.at(-1)[1]
- }
-}
 // Each step is a foot, -1 for left and 1 for right, how far along the way it lands and, where it does not
 // follow the path, the way it points in degrees. bulge swings it out around the other foot.
 function plan(path,from,to,isBack,first,last,steps){
@@ -55,7 +40,6 @@ function plan(path,from,to,isBack,first,last,steps){
 // clear the chair and his hands clear the desk. Check all three again if you move one.
 const OUT=plan(route(.38,.23,1,.72),2.73,5.95,false,0,-90,[[1,.13,-70],[-1,.4,-110,.31],[1,.59],[-1,.79],[1,1],[-1,1]])
 // He sets off as he lets go of the putter.
-const LEAVE=14.95
 const BACK=plan(route(.36,.2,.57,.87),LEAVE,LEAVE+4,true,-90,0,[[-1,.12,15],[1,.12,20],[-1,.32,63],[1,.5],[-1,.74,40],[1,.76,37],[-1,1],[1,1]])
 export const WALK_START=OUT.from,WALK_END=BACK.to
 
