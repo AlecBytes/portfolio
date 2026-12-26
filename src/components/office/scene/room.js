@@ -150,23 +150,22 @@ box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49)
 // The bookshelf stops short of hiding the sign below it.
 box(scene,wood,-1.41,3.355,-2.06,1.32,.05,.33)
 buildBooks(scene,-1.95,3.38,-2.075,{group,obj,box,texture})
-// Three floating walnut shelves beside the sign.
+// Two floating walnut shelves beside the sign.
 const shelves=group(scene,-2.6,0,-2.02)
-for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
+for(const y of [3.46,2.94])box(shelves,wood,0,y,0,.8,.059,.45)
 buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
 // The handheld is on the left, where the 8 ball does not hide it in the opening view.
 buildBilliard(shelves,.2,2.9695,{group,obj,cyl,wood:brown,texture})
 const handheld=target(1,shelves,-.17,2.9695,-.01);handheld.rotation.y=-.44
 buildHandheld(handheld,{obj,box,group,texture,wood:brown})
-const cooper=target(8,shelves,0,2.446,.025)
-cooper.rotation.set(-.09,-.44,0,'YXZ')
-box(cooper,brown,0,0,0,.6,.67,.05)
-box(cooper,gold,0,0,.026,.566,.636,.009)
-box(cooper,cream,0,0,.032,.546,.616,.006)
-const dogPhoto=loader.load(pictures.cooper.small)
-dogPhoto.colorSpace=T.SRGBColorSpace
-dogPhoto.repeat.set(.57,.485);dogPhoto.offset.set(.18,.35)
-obj(cooper,new T.PlaneGeometry(.5,.57),printed(dogPhoto,new T.Color(2.6,2.6,2.6)),0,0,.037)
+// His diploma hangs below them, low enough that the shelf does not hide its top in the opening view.
+const diploma=target(8,scene,-2.6,2.33,-2.245)
+box(diploma,brown,0,0,.02,.88,.68,.04)
+box(diploma,gold,0,0,.041,.83,.63,.009)
+box(diploma,cream,0,0,.047,.81,.61,.006)
+const degree=loader.load(pictures.diploma.small)
+degree.colorSpace=T.SRGBColorSpace;degree.anisotropy=anisotropy
+obj(diploma,new T.PlaneGeometry(.75,.55),printed(degree),0,0,.052)
 const deskLamp=target(12,scene,.42,3.43,-1.56)
 rod(deskLamp,dark,[0,-.22,-.69],[0,.13,0],.035);cyl(deskLamp,dark,0,0,0,.09,.22,.28)
 const bulb=cyl(deskLamp,new T.MeshBasicMaterial(),0,-.115,0,.25,.02)
@@ -756,7 +755,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice putting','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'My diploma','Take a stretch break','Practice putting','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -859,7 +858,7 @@ const redraw=()=>{if(host)onInput()}
 const loadDay=()=>dayPicture??=view.loadDay().then(redraw)
 // The expanded room can be zoomed, so it gets the full pictures.
 function sharpenPictures(){
- for(const done of [sharpen(dogPhoto,pictures.cooper.full),sharpen(print,pictures.family.full),view.sharpen(dayPicture)])done.then(redraw)
+ for(const done of [sharpen(degree,pictures.diploma.full),sharpen(print,pictures.family.full),view.sharpen(dayPicture)])done.then(redraw)
 }
 function tellTime(){
  const minutes=Math.floor((trip?.isDirect?trip.to:hour)*60+1e-6)%1440,isPlaying=dayLeft>0,key=minutes+' '+isPlaying

@@ -1,5 +1,5 @@
-import cooper from "../../../public/office/cooper.webp"
-import cooperSmall from "../../../public/office/small/cooper.webp"
+import diploma from "../../../public/diploma.webp"
+import diplomaSmall from "../../../public/office/small/diploma.webp"
 import family from "../../../public/office/family-portrait.webp"
 import familySmall from "../../../public/office/small/family-portrait.webp"
 import pond from "../../../public/office/pond.webp"
@@ -12,7 +12,7 @@ import { isDaylit, localHour } from "./time"
 // expanded office replaces them with the full ones. Importing them gives each a URL that browsers
 // can cache for good. Keep Three.js out of this file, which is part of the page.
 export const pictures = {
-    cooper: { small: cooperSmall.src, full: cooper.src },
+    diploma: { small: diplomaSmall.src, full: diploma.src },
     family: { small: familySmall.src, full: family.src },
     pond: { small: pondSmall.src, full: pond.src },
     pondDay: { small: pondDaySmall.src, full: pondDay.src },
@@ -20,8 +20,8 @@ export const pictures = {
 
 // Starts the downloads that the room asks for once it is built.
 export const requestPictures = () => {
-    const { cooper, family, pond, pondDay } = pictures
-    const needed = [pond, cooper, family]
+    const { diploma, family, pond, pondDay } = pictures
+    const needed = [pond, diploma, family]
     if (isDaylit(localHour())) needed.push(pondDay)
     needed.forEach(({ small }) => {
         const image = new Image()
