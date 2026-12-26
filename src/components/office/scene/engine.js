@@ -167,6 +167,8 @@ export async function createEngine({ onSelect, onMute, onLost, onRestored, getMu
         showLocalTime: room.showLocalTime,
         playDay: room.playDay,
         activate: room.activate,
+        // Plays a putt and shows it from behind the ball.
+        watchPutt: room.watchPutt,
         orbit: room.orbit,
         zoomBy: room.zoomBy,
         resetView: room.resetView,
