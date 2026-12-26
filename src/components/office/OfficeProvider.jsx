@@ -2,7 +2,7 @@
 import { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react"
 import { hasWebGL } from "@/components/hasWebGL"
 import { whenIdle } from "@/components/whenIdle"
-import { getHeadphoneLevels, getMusicLevels, loadHeadphoneLevels, useIsMuted } from "@/components/Sound"
+import { getHeadphoneLevels, getMusicLevels, loadHeadphoneLevels, setIsMuted, useIsMuted } from "@/components/Sound"
 import { WATCH } from "./content"
 import { requestPictures } from "./pictures"
 import { TRANSITION_MS } from "./transition"
@@ -122,6 +122,7 @@ const OfficeProvider = ({children}) => {
                 const nextEngine = await createEngine({
                     // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
                     onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
+                    onMute: setIsMuted,
                     getMusicLevels,
                     getHeadphoneLevels,
                     onLost: () => setStatus("failed"),

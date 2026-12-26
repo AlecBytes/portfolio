@@ -31,9 +31,10 @@ import {buildLighting} from './lighting.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
+// mute turns the site music off, or on when it receives false.
 // onInput runs when a visitor changes the room, which may not be drawing at the time.
 // onTime receives the time to show in minutes, and whether a whole day is playing.
-export function createRoom({select,assets,onInput,onTime}){
+export function createRoom({select,mute,assets,onInput,onTime}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 // Reading shader errors makes the page wait for the graphics card, so only development does it.
@@ -115,6 +116,9 @@ function flexHeadset(fit,spread){
 box(scene,dark,-.55,1.13,-.76,2.6,.025,.98)
 const targets=[]
 function target(n,p,x,y,z){let g=group(p,x,y,z);g.userData.id=n;targets.push(g);return g}
+// The headphones and both speakers turn the music on and off.
+const MUSIC=14
+headset.userData.id=MUSIC;targets.push(headset)
 let screen=target(0,scene,-.67,2.01,-1.76)
 box(screen,black,0,-.46,-.09,.105,.85,.11)
 const [code,display]=texture(1024,384)
@@ -165,7 +169,7 @@ const lesPaul=group(scene,1.78,2.36,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
-const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
+const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 // The letters are left of the middle, so the keyboard stands a little to his right.
 const tapKey=buildKeyboard(scene,-.542,1.1425,-.593,{obj,group,texture})
 const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
@@ -774,7 +778,20 @@ let zoomTarget=null
 let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
 let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
 const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,8)
-function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
+function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam)
+ let clear=null
+ for(const {object,distance} of ray.intersectObjects(targets,true)){
+  let o=object;while(o.userData.id===undefined)o=o.parent
+  // Alec often sits in front of the headphones and speakers. A click on him should not start music.
+  if(o.userData.id===MUSIC&&distance>(clear??=clearDistance()))continue
+  return o.userData.id
+ }
+}
+// How far the ray gets before something solid stops it.
+function clearDistance(){
+ const isSolid=o=>{if(!o.isMesh||o.material.transparent||o.material.visible===false)return false;while(o?.visible)o=o.parent;return !o}
+ return (ray.intersectObjects(scene.children,true).find(({object})=>isSolid(object))?.distance??Infinity)+.01
+}
 // Small objects are hard to tap, so a finger that misses gets the nearest one around it.
 function hitNear(e){
  let index=hit(e)
@@ -791,6 +808,8 @@ function isOnRoom(e){
 }
 const contacts=new Map()
 let panX=0,panY=0,pendingTap=null,isTouch=false
+// A returning visitor's first touch may start their music before the click arrives.
+let mutedAtPress=true
 // The view that a visitor left, easing back to the opening view in the hero.
 let settling=null
 function settle(delta){
@@ -814,12 +833,14 @@ function turnTo(toYaw,toPitch){
 function zoomBy(factor){
  zoom=clampZoom(zoom*factor);settling=null
 }
-function activate(i){
+// mutedBefore is whether the site was silent when the visitor pressed.
+function activate(i,mutedBefore=isMuted){
  if(i===9||i===10){
   startBreak(i)
  }
  else if(i===6)affection=clock
  else if(i===12)lighting.toggleLamp()
+ else if(i===MUSIC)mute(!mutedBefore)
  else if(i!=null)select(i)
  onInput()
 }
@@ -837,7 +858,7 @@ function beginOrbit(e){
  start=[e.clientX,e.clientY,yaw,pitch]
 }
 canvas.onpointerdown=e=>{
- isTouch=e.pointerType!=='mouse'
+ isTouch=e.pointerType!=='mouse';mutedAtPress=isMuted
  drag=contacts.size>0
  // In the hero, swipes and pinches belong to the page. Only a mouse turns the room.
  if(!isExpanded&&(isTouch||e.button))return
@@ -850,7 +871,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -873,7 +894,7 @@ function release(e){
  if(!contacts.delete(e.pointerId))return
  if(contacts.size===1)beginOrbit(contacts.values().next().value)
  if(!isExpanded||contacts.size||drag||e.type!=='pointerup')return
- if(e.pointerType!=='touch'){activate(hit(e));return}
+ if(e.pointerType!=='touch'){activate(hit(e),mutedAtPress);return}
  const x=e.clientX,y=e.clientY
  if(pendingTap&&Math.hypot(x-pendingTap.x,y-pendingTap.y)<32){
   cancelTap();resetView();return
@@ -881,7 +902,7 @@ function release(e){
  cancelTap()
  const index=hitNear(e)
  // Preserve the direct touch gesture for mobile audio autoplay.
- if(index===11){activate(index);return}
+ if(index===11||index===MUSIC){activate(index,mutedAtPress);return}
  pendingTap={x,y,timer:setTimeout(()=>{
   pendingTap=null
   if(isExpanded&&!contacts.size)activate(index)
@@ -894,7 +915,7 @@ canvas.onclick=e=>{
  if(isExpanded)return
  const index=drag?undefined:isTouch?hitNear(e):hit(e)
  if(drag||index!==undefined||isOnRoom(e))e.preventDefault()
- if(index!==undefined)activate(index)
+ if(index!==undefined)activate(index,mutedAtPress)
 }
 function zoomWheel(e){
  e.preventDefault()

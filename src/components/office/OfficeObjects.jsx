@@ -1,6 +1,6 @@
 "use client"
 import { useOffice } from "./OfficeProvider"
-import { roomObjects } from "./content"
+import { MUSIC, roomObjects } from "./content"
 
 // Keyboard and screen reader access to the objects in the room. Visible on focus.
 const OfficeObjects = () => {
@@ -13,6 +13,7 @@ const OfficeObjects = () => {
                     <button
                         type="button"
                         disabled={isAction && status !== "ready"}
+                        data-music-toggle={id === MUSIC || undefined}
                         onClick={() => isAction ? engine.activate(id) : select(id)}
                     >
                         {label}

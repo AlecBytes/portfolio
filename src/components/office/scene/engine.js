@@ -13,7 +13,7 @@ const FRAME_MS = 30
 
 // Owns the only office renderer. React attaches its canvas to one host at a time: the
 // homepage hero, the overlay or the standalone page.
-export async function createEngine({ onSelect, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
+export async function createEngine({ onSelect, onMute, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
     const assets = new LoadingManager()
     const texturesLoaded = new Promise((resolve, reject) => {
         assets.onLoad = resolve
@@ -23,6 +23,7 @@ export async function createEngine({ onSelect, onLost, onRestored, getMusicLevel
     const timeListeners = new Set()
     const room = createRoom({
         select: onSelect,
+        mute: onMute,
         assets,
         onTime: (next) => {
             time = next

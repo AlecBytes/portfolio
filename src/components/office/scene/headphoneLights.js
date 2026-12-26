@@ -23,7 +23,8 @@ export function buildHeadphoneLights({band,cups},{obj,texture}){
   for(const [shape,light,x] of [[ring,ringLight,.041],[dot,dotLight,.08]]){
    const o=obj(cup,shape,light,s*x,0,0,1,1.2,1);o.rotation.y=pi/2
   }
-  halos.push(obj(cup,plane,halo,s*.05,0,0,.62,.7,1))
+  const o=obj(cup,plane,halo,s*.05,0,0,.62,.7,1)
+  o.raycast=()=>{};halos.push(o)
  }
 
  // Resting colors, for a still room and until the levels have loaded.
