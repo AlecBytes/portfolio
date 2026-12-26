@@ -1,5 +1,6 @@
 "use client"
-import { Clock, Pause, Play } from "lucide-react"
+import clsx from "clsx"
+import { Clock, Pause, Play, Turtle } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
@@ -18,9 +19,33 @@ const SantaHat = () => (
     </svg>
 )
 
+// Lucide's bone is diagonal and its dog is hard to recognize at this size.
+const Bone = () => (
+    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M7.5 9.5h9a3 3 0 1 1 4.5 2.5 3 3 0 1 1-4.5 2.5h-9A3 3 0 1 1 3 12a3 3 0 1 1 4.5-2.5z" />
+    </svg>
+)
+
+const PETS = [
+    { name: "dog", Icon: Bone },
+    { name: "tortoise", Icon: Turtle },
+]
+
+// Shows or hides something in the room.
+const ShowButton = ({name, isShown, onClick, children}) => {
+    const label = `${isShown ? "Hide" : "Show"} ${name}`
+
+    return (
+        <button type="button" title={label} onClick={onClick} className={clsx("office-button office-button-compact custom-bg project-card", isShown && "text-accent")}>
+            {children}
+            <span>{label}</span>
+        </button>
+    )
+}
+
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat } = useOffice()
+    const { engine, status, isPaused, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, pets, togglePet } = useOffice()
 
     const handleKeyDown = (event) => {
         if (!engine || event.ctrlKey || event.metaKey || event.altKey) return
@@ -60,9 +85,9 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             <div className="office-toolbar">
                 <div className="flex gap-1.5 min-[390px]:gap-2">
                     {(status !== "failed" || !isBackdropFailed) &&
-                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card">
+                        <button type="button" onClick={togglePaused} className="office-button custom-bg project-card max-[389px]:px-3">
                             {isPaused ? <Play aria-hidden="true" /> : <Pause aria-hidden="true" />}
-                            {isPaused ? "Resume" : "Pause"}<span className="sr-only"> animation</span>
+                            <span className="max-[389px]:sr-only">{isPaused ? "Resume" : "Pause"}</span><span className="sr-only"> animation</span>
                         </button>
                     }
                     {status !== "failed" &&
@@ -71,18 +96,15 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                             disabled={status !== "ready"}
                             aria-expanded={isClockOpen}
                             onClick={toggleClock}
-                            className="office-button custom-bg project-card"
+                            className="office-button custom-bg project-card max-[479px]:px-3"
                         >
                             <Clock aria-hidden="true" />
-                            Set time
+                            <span className="max-[479px]:sr-only">Set time</span>
                         </button>
                     }
-                    {/* December only. Narrow phones show just the icon, so the buttons stay on one row. */}
+                    {/* December only. */}
                     {status === "ready" && hasHat &&
-                        <button type="button" onClick={toggleHat} className="office-button custom-bg project-card justify-center max-[389px]:!w-11 max-[389px]:!px-0">
-                            <SantaHat />
-                            <span className="max-[389px]:sr-only">{isHatOn ? "Hide hat" : "Show hat"}</span>
-                        </button>
+                        <ShowButton name="hat" isShown={isHatOn} onClick={toggleHat}><SantaHat /></ShowButton>
                     }
                 </div>
 
@@ -96,6 +118,16 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                         </span>
                     }
                 </p>
+
+                {status === "ready" &&
+                    <div className="flex gap-1.5 min-[390px]:gap-2 md:col-start-3 md:justify-self-end">
+                        {PETS.map(({name, Icon}) => (
+                            <ShowButton key={name} name={name} isShown={pets[name]} onClick={() => togglePet(name)}>
+                                <Icon aria-hidden="true" />
+                            </ShowButton>
+                        ))}
+                    </div>
+                }
             </div>
 
             {children}
