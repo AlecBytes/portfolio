@@ -28,6 +28,7 @@ import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
+import {buildDesk} from './desk.js'
 import {buildDeskPad} from './deskPad.js'
 import {buildHandheld} from './handheld.js'
 import {buildKeyboard} from './keyboard.js'
@@ -65,7 +66,10 @@ for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08
 for(let x of [-.76,.58,1.92])box(side,wood,x,2.21,.07,.09,2.38,.17)
 for(let y of [1.08,2.45,3.34])box(side,wood,.58,y,.07,2.83,.1,.23)
 const view=buildView(side,loader,Math.min(8,renderer.capabilities.getMaxAnisotropy()),{obj,texture})
-box(scene,wood,-.55,1.05,-1.12,4.76,.15,1.87)
+// The walnut desktop, and what stands on it: the desk pad, both speakers, the monitor, the phone stand
+// and the coaster. Each leaves a soft shade there, so move it here too.
+const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy()),speakerSpots=[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]]
+buildDesk(scene,-.55,1.125,-1.12,[[-.55,-.98,2.574,1.459,.045],...speakerSpots.map(([x,,z,turn])=>[x,z,.46,.32,.02,turn]),[-.67,-1.85,.105,.11,.004],[-2.06,-1.2,.4,.4,.2],[-2.67,-.55,.42,.42,.21]],{obj,texture,anisotropy})
 // Drawers hold up the right end of the desk, and the computer the left.
 box(scene,brown,1.48,.5,-1.1275,.68,1,1.595)
 for(let i=0;i<3;i++){box(scene,dark,1.48,.19+.32*i,-.34,.65,.30,.05);box(scene,silver,1.48,.24+.32*i,-.3,.25,.025,.04)}
@@ -121,7 +125,7 @@ function flexHeadset(fit,spread){
   cup.rotation.z=-s*(.15-.1*fit)
  }
 }
-const padTop=buildDeskPad(scene,-.55,1.125,-.98,{group,obj,texture,printed,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy())})
+const padTop=buildDeskPad(scene,-.55,1.125,-.98,{group,obj,texture,printed,anisotropy})
 const targets=[]
 function target(n,p,x,y,z){let g=group(p,x,y,z);g.userData.id=n;targets.push(g);return g}
 // The headphones and both speakers turn the music on and off.
@@ -179,7 +183,7 @@ const lesPaul=group(scene,1.78,2.36,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
-const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
+const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),speakerSpots,{obj,box,cyl,group})
 // The letters are left of the middle, so the keyboard stands a little to his right.
 const tapKey=buildKeyboard(scene,-.542,padTop,-.593,{obj,group,texture})
 const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
@@ -506,6 +510,9 @@ obj(scene,new T.PlaneGeometry(3.55,2.36),printed(rug.map,new T.Color(1.5,1.5,1.5
 shadow(chair,-.01,.034,.24,2.12,1.61)
 shadow(scene,-.66,.037,-.33,4.6,1.13)
 for(let i of [-2.53,1.48])shadow(scene,i,.035,-.99,1.86,2.63)
+// Under the keyboard, the controller and the watch, and under each mouse, which carries its own.
+shadow(scene,-.542,padTop+.002,-.593,1.2,.62);shadow(scene,.16,padTop+.002,-1.57,.52,.4);shadow(scene,.62,padTop+.002,-1.43,.24,.5)
+for(const mouse of [leftMouse,rightMouse])shadow(mouse,0,padTop+.002-1.18,0,.36,.48)
 let turtleShade=shadow(scene,1,.036,1,.94,.68)
 // A practice green parallel to the window wall, with the cups at the desk and the ball at the open edge.
 const green=group(scene,2.39,.024,.42);green.rotation.y=pi

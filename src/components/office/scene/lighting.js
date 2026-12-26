@@ -91,7 +91,7 @@ scene.traverse(({material})=>{
  if(material?.isMeshBasicMaterial)material.toneMapped=false
  if(!material?.isMeshStandardMaterial)return
  if(material.roughness<=.35){material.envMap=reflection;glossy.add(material)}
- // Photos and the rug are brightened to show up at night. Daylight does that by itself.
+ // Photos, the rug and the desk are brightened to show up at night. Daylight does that by itself.
  const {r,g,b}=material.color,most=Math.max(r,g,b)
  if(most>1.05)boosted.set(material,{night:material.color.clone(),day:material.color.clone().multiplyScalar(1.05/most)})
 })
