@@ -12,7 +12,11 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Books above the sign, their titles and sizes | `scene/books.js` |
 | Computer that holds up the left of the desk, its fans, cooling loop and lights | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
-| Walnut desktop, its grain and the shade on it | `scene/desk.js` |
+| Walnut desktop | `scene/desk.js` |
+| Walnut grain, the shape of a slab and the shade on it, for the desk, shelves and windowsill | `scene/walnut.js` |
+| Floating shelves and the warm lights below them | `scene/shelves.js` |
+| Black window frame, its glass and the walnut sill | `scene/window.js` |
+| Soft shadows on the walls around the shelves and the window | `scene/softShade.js` |
 | Desk pad and its print | `scene/deskPad.js` |
 | Purple GKD Pixel 2, which opens ROMnomicon | `scene/handheld.js` |
 | Keyboard, its key colors and legends | `scene/keyboard.js` |
@@ -75,7 +79,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
 - The computer is the left leg of the desk, so keep its top against the underside. Two intake fans fill its front and its left side is glass. Fans cool the graphics card. A pump, a reservoir with rising bubbles, tubes and a radiator cool the processor. The opening view looks down through the glass, so parts placed high on the wall hide behind the desk.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
-- The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
+- The sun and moon shine a picture of the window panes into the room. It uses `panes` from `window.js`, so it follows the window if that moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
 - The view outside resembles Alec's real office window. Keep its tree, lake, tree line and houses as they are. The sun and moon are drawn live in `view.js`, behind the leaves, with a path of light on the water below them. Never paint a sun, a moon or its reflection into a picture.
 - The moon rises about 7:25 PM and sets about 6:35 AM every night, large and golden near the trees and paler higher up. Its phase is the real one for the visitor's date, worked out in `moon.js`, except that a thin crescent stays at new moon. The time panel shows the same phase and names it. `moonFace.js` draws its seas and craters.
 - In December, by the visitor's calendar when the room loads, Santa's sleigh crosses the night sky. It first sets off after full night has shown for 30 seconds, then again every two minutes. It flies from right to left in front of the moon and behind the leaves, and takes 12 seconds. Daylight restarts the 30-second wait. The timing stops while paused, so visitors with reduced motion do not see it.
@@ -89,9 +93,14 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
 - Clicking the headphones or a speaker turns the site music on, or off if it is playing, and he takes the headphones off or puts them on. It works like the sound button, and also brings volume 0 back to 50. They count only where they can be seen, so a click on Alec never reaches the ones behind him.
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
-- The desktop is a solid American black walnut slab. `desk.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. It has its own material, because the shelves and window frames share the plain `wood` color.
+- The desktop is a solid American black walnut slab. `walnut.js` works out its grain from the growth rings of four boards, so the top, edges and ends line up, and draws it once into a single picture. The shelves and the windowsill are cut by the same code, each from a log of its own. The hangers of the instruments keep the plain `wood` color.
 - The soft shade under things on the desk is part of that picture, so it costs nothing to draw. If you move a speaker, the phone stand, the coffee, the monitor or the desk pad, update the list passed to `buildDesk` in `room.js`. Things on the pad have separate shades, set beside the other calls to `shadow`.
-- Keep the desktop's roughness above .35. Below that, `lighting.js` adds drawn reflections, which turn the whole top gray.
+- The two shelves on the left have warm lights in a groove below. Their light on the wall and the diploma is a picture, worked out once and added on top, so it costs one draw and no light. The small `shelf` light in `lighting.js` brightens the things on the shelves. Both follow `glow` in `daylight.js`. The bookshelf has none, because the sign hangs right under it. The room never turns far enough to show a shelf from below, so the grooves are not drawn.
+- If you move something on a shelf, update the lists passed to `buildShelves` in `room.js`, which place the shade under it. Keep the shelves no thicker. The lower one would hide the top of the diploma, and the bookshelf the sign.
+- The window frame is one shape, and the glass another. At the size of the hero its edges and grooves are thinner than a pixel and would break up into dashes, so the shader fades them in between 140 and 420 pixels a unit. Check the frame at both sizes after changing it.
+- The glass follows the view back into the room to the monitor, the sign and the shelf lights, and adds a trace of each. Keep it faint, so the view outside stays clear.
+- The right end of the windowsill stops just short of the leaning putter. Keep that gap if you change either one, and watch a whole putt.
+- Keep the walnut's roughness above .35. Below that, `lighting.js` adds drawn reflections, which turn every flat top gray.
 - The desk pad is Alec's LTT Northern Lights pad, 900 mm wide at the same scale as the keyboard and mice. `deskPad.js` draws its print in code from a photo, so there is no picture to download. Place anything that stands on it from `padTop`.
 - The watch lies in the back right corner of the pad, along its right edge, with its bracelet open and 12 o'clock toward the monitor. It is 40 mm wide at the same scale, so an invisible box around it makes it easier to click.
 - The controller stands at the back of the pad, below the monitor. Its dock is charcoal so that the purple controller stands out.
