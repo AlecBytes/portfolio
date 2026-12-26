@@ -17,9 +17,9 @@ import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildSantaHat} from './santaHat.js'
 import {buildHair} from './hair.js'
-import {buildHand} from './hand.js'
+import {WRIST,buildHand} from './hand.js'
 import {buildShirt} from './shirt.js'
-import {AHEAD,STAND_Z,STRETCH,WRIST,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
+import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildPutter} from './putter.js'
 import {BALL,LANE,SPOT,buildPutt} from './putt.js'
@@ -356,12 +356,12 @@ function mouseArm(sleeve,side,mouse,hip,knee){
  const home=mouse.position.x,keyX=side*.195
  // The right mouse is taller and slopes down toward its buttons.
  const [rise,tip]=side>0?[.036,.2]:[.006,0]
- const V=T.Vector3,shoulder=sleeve.position,upper=.51,ARM=.714,gripPoint=new V()
+ const V=T.Vector3,shoulder=sleeve.position,upper=.51,lower=.604,gripPoint=new V()
  obj(sleeve,strand([[0,-.24,0],[0,-.37,0],[0,-upper,0]],[.101,.096,.086,.077],16),skin,0,0,0)
  const fore=group(man),palm=group(man)
  palm.scale.x=side
  obj(fore,joint,skin,0,0,0,.077,.077,.077)
- obj(fore,strand([[0,0,0],[0,0,-.33],[0,0,-.66]],[.077,.082,.081,.073,.062,.053,.046,.04],16),skin,0,0,0)
+ obj(fore,strand([[0,0,0],[0,0,-.302],[0,0,-lower]],[.077,.082,.081,.074,.064,.055,.048,.041],16),skin,0,0,0)
  const fingers=buildHand(palm,{group,obj,sculpt,strand,joint,skin})
  const down=new V(0,-1,0),forward=new V(0,0,-1),axis=new V(),bend=new V(),elbow=new V()
  const breakHand=buildBreakHand(side,{man,torso,hip,knee})
@@ -389,9 +389,9 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   if(pose.g){
    putt.moveHand(side,hand,shoulder)
    palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
-   for(const digit of fingers)digit.rotation.x=hand.curl
+   fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+hand.bends[2*i]})
   }
-  for(const digit of fingers)digit.userData.tip.rotation.x=-1.35*hand.fist
+  fingers.forEach((digit,i)=>{digit.userData.tip.rotation.x=hand.bends[2*i+1]})
   const {away,grab,join,cups,release}=pose.wear
   const hold=(side>0?grab:join)*(1-release),raised=(side>0?cups:join)*(1-release)
   if(side>0)palm.position.lerp(gripPoint.set(.86,1.25,-.17),away*(1-release))
@@ -407,9 +407,8 @@ function mouseArm(sleeve,side,mouse,hip,knee){
    palm.rotation.z=-side*1.45*raised
    for(const digit of fingers)digit.rotation.x=-.75*(hold-raised)+.25*raised
   }
-  // The forearm ends in the palm, or at the wrist when the hand bends there.
-  const heel=WRIST*hand.wrist,lower=ARM-heel
-  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),heel)
+  // The arm carries the wrist, and the hand turns around it.
+  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),WRIST)
   axis.subVectors(palm.position,shoulder)
   // A palm out of reach comes as close as the arm allows. It slows down first, or the elbow would snap.
   const longest=upper+lower-.004,distance=longest-.012*Math.log1p(Math.exp((longest-axis.length())/.012)),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
@@ -421,7 +420,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   sleeve.quaternion.setFromUnitVectors(down,axis.subVectors(elbow,shoulder).normalize())
   fore.position.copy(elbow)
   fore.quaternion.setFromUnitVectors(forward,axis.subVectors(palm.position,elbow).normalize())
-  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),-heel)
+  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),-WRIST)
  }}
 }
 // Stagger the pauses, keeping motion tied to the room's pause-aware clock.

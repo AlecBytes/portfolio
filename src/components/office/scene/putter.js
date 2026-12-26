@@ -2,7 +2,7 @@ import * as T from 'three-office'
 
 // A blade putter in Alec's colors, drawn as it stands behind the ball. The face looks along -x, the toe is
 // at -z, and the shaft rises from the heel toward his hands. It is sized to his arms, which are long.
-const BASE=new T.Vector3(-.018,.17,.078),RISE=new T.Vector3(0,1,.35)
+const BASE=new T.Vector3(-.018,.17,.078),RISE=new T.Vector3(0,.94,.35)
 // How far the face is in front of the middle.
 export const FACE=.05
 // The way down the shaft, and a point on it from 0 at the neck to 1 at the butt.
@@ -33,9 +33,9 @@ export function buildPutter(club,{obj,box,rod,group}){
  const grip=group(club,...at(.6)),length=RISE.length()*.4
  grip.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),DOWN.clone().negate())
  const turned=(color,rows)=>obj(grip,new T.LatheGeometry(rows.map(([y,r])=>new T.Vector2(r,y*length)),18),color,0,0,0)
- turned(rubber,[[0,.014],[.02,.024],[.3,.028],[.62,.034],[.86,.038],[.97,.038]])
- turned(purple,[[.05,.0255],[.075,.026]])
- turned(purple,[[.93,.0385],[.98,.0385],[1.005,.03],[1.005,0]])
+ turned(rubber,[[0,.014],[.02,.02],[.3,.022],[.62,.025],[.86,.028],[.97,.028]])
+ turned(purple,[[.05,.0212],[.075,.0215]])
+ turned(purple,[[.93,.0288],[.98,.0288],[1.005,.022],[1.005,0]])
  // Easier to click than the thin shaft.
  const hitArea=rod(club,new T.MeshBasicMaterial({visible:false}),at(-.1),at(1.02),.115)
  hitArea.castShadow=hitArea.receiveShadow=false

@@ -35,15 +35,13 @@ const RAISE=new T.CatmullRomCurve3([[0,-.66,-.42],[0,-.2,-.52],[0,.34,-.62],[0,.
 // The desk's front edge in the room, and how high a palm rests on it.
 const EDGE=-.185,DESK_TOP=1.18
 
-// A palm's place, its turn, the way its elbow points and how far its fingers bend. fist closes the ends
-// of the fingers, and wrist lets the hand bend there instead of in the palm. Both are from 0 to 1.
-export const newPose=()=>({at:new V(),turn:new T.Quaternion(),elbow:new V(),curl:0,fist:0,wrist:0})
+// A palm's place, its turn, the way its elbow points and how far its fingers bend. bends adds to
+// that for each knuckle and middle joint in turn.
+export const newPose=()=>({at:new V(),turn:new T.Quaternion(),elbow:new V(),curl:0,bends:new Array(8).fill(0)})
 export function mix(pose,other,k){
- pose.at.lerp(other.at,k);pose.turn.slerp(other.turn,k);pose.elbow.lerp(other.elbow,k);pose.curl=lerp(pose.curl,other.curl,k);pose.fist=lerp(pose.fist,other.fist,k);pose.wrist=lerp(pose.wrist,other.wrist,k)
+ pose.at.lerp(other.at,k);pose.turn.slerp(other.turn,k);pose.elbow.lerp(other.elbow,k);pose.curl=lerp(pose.curl,other.curl,k);other.bends.forEach((bend,i)=>{pose.bends[i]=lerp(pose.bends[i],bend,k)});
 }
 const x=new V(),y=new V(),z=new V(),basis=new T.Matrix4()
-// How far the wrist is behind the middle of the palm.
-export const WRIST=.11
 // Turn a palm by where its fingers point and which way it faces.
 export function face(pose,fingers,facing){
  z.copy(fingers).normalize().negate()
@@ -57,7 +55,7 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
  const fingers=new V(),facing=new V(),along=new V()
  // Starts from the pose at the keyboard and returns the new one.
  return (palm,elbow,shoulder,{free,off,stand,reach,g})=>{
-  hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=hand.fist=hand.wrist=0
+  hand.at.copy(palm.position);hand.turn.copy(palm.quaternion);hand.elbow.copy(elbow);hand.curl=0;hand.bends.fill(0)
   if(!free)return hand
   // The desk stays put while the chair rolls away from it.
   desk.at.set(side*.43,DESK_TOP,EDGE-.085-man.position.z)
@@ -80,7 +78,7 @@ export function buildBreakHand(side,{man,torso,hip,knee}){
    const angle=.15+(swing>0?.52:.4)*swing,length=1.133-.1*ahead,wrist=angle+.35*ahead
    hang.at.set(shoulder.x+side*(.135-.05*ahead),shoulder.y-length*Math.cos(angle),shoulder.z-length*Math.sin(angle))
    face(hang,fingers.set(-side*.12*ahead,-Math.cos(wrist),-Math.sin(wrist)),facing.set(-side,0,.4))
-   hang.elbow.set(side*.3,0,1);hang.curl=-.32;hang.wrist=1
+   hang.elbow.set(side*.3,0,1);hang.curl=-.32
    mix(hand,hang,stand)
   }
   const {join,lift,part,open,drop}=reach

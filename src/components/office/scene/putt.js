@@ -1,7 +1,8 @@
 import * as T from 'three-office'
-import {WRIST,face,mix,newPose} from './stretch.js'
+import {face,mix,newPose} from './stretch.js'
 import {track} from './walk.js'
 import {DOWN,FACE,onShaft} from './putter.js'
+import {HELD,wrap} from './hand.js'
 
 // Alec's putt, from the moment he reaches for the club until he lets go of it. He looks at the cup, rocks
 // his shoulders and the club as one pendulum, watches the ball drop, raises a fist, drops the next ball on
@@ -26,6 +27,10 @@ function rollTo(t){
  return LIP+Math.min(.8*t,.09)
 }
 
+// The angle between his fingers and the shaft, to fetch the club with his thumb up and to putt with it down
+// the front of the grip, and how the fingers bend for each. A fist is only for the cheer.
+const FETCH=-1.05,PUTT=.8,FETCHING=wrap(FETCH),PUTTING=wrap(PUTT),FIST=[0,-1.35,0,-1.35,0,-1.35,0,-1.35],OPEN=new Array(8).fill(0)
+
 // The swing is an angle around a point between his shoulders. Back is slow and through is quick.
 const BACK=[9,9.74],THROUGH=[9.74,10.44],FAR=.17,FINISH=.25,GAP=.014,RADIUS=1.94
 const stroke=u=>(FAR+FINISH)*ease(u,...THROUGH)-FAR*ease(u,...BACK)
@@ -36,8 +41,8 @@ const HOLED=hit+legs.reduce((sum,{time})=>sum+time,0)
 // When he takes the next ball out of his pocket and lets it fall. It bounces twice.
 const POCKET=HOLED+1.6,DROP=HOLED+2.1,GRAVITY=15,BOUNCES=[.17,.035]
 
-const lean=track([[5.65,0],[6.4,.72],[6.85,.72],[7.55,.68],[HOLED-.75,.68],[HOLED+.1,.3],[HOLED+1.1,.3],[DROP-.1,.74],[DROP+.5,.74],[DROP+1.4,0]])
-const crouch=track([[5.75,0],[6.5,1],[HOLED-.75,1],[HOLED+.1,.35],[HOLED+1.1,.35],[DROP-.1,1],[DROP+.5,1],[DROP+1.4,0]])
+const lean=track([[5.65,0],[6.4,.72],[6.85,.72],[7.55,.63],[HOLED-.75,.63],[HOLED+.1,.3],[HOLED+1.1,.3],[DROP-.1,.74],[DROP+.5,.74],[DROP+1.4,0]])
+const crouch=track([[5.75,0],[6.5,1],[7,1],[7.6,.6],[HOLED-.75,.6],[HOLED+.1,.35],[HOLED+1.1,.35],[DROP-.1,1],[DROP+.5,1],[DROP+1.4,0]])
 
 export function buildPutt({man,torso,head,hips,green,club,clubShade,ball,ballShade}){
  const restAt=club.position.clone(),restTurn=club.quaternion.clone()
@@ -66,72 +71,58 @@ export function buildPutt({man,torso,head,hips,green,club,clubShade,ball,ballSha
  }
 
  const pose=newPose(),next=newPose(),grip=new V(),offset=new V(),down=new V(),ahead=new V(),fingers=new V(),facing=new V(),turnBack=new T.Quaternion()
- const wrist=new V(),along=new V(),elbow=new V()
- // The way a forearm points when its hand is at pose. Its bones are as long as in room.js.
- function forearm(pose,shoulder,out){
-  wrist.set(0,0,WRIST).applyQuaternion(pose.turn).add(pose.at)
-  const upper=.51,lower=.714-WRIST,length=Math.min(along.subVectors(wrist,shoulder).length(),upper+lower-.01),reach=(upper*upper-lower*lower+length*length)/(2*length)
-  along.normalize()
-  elbow.copy(pose.elbow).projectOnPlane(along).normalize().multiplyScalar(Math.sqrt(Math.max(0,upper*upper-reach*reach))).addScaledVector(along,reach).add(shoulder)
-  return out.subVectors(wrist,elbow).normalize()
- }
- // A hand around the grip, palm to the side, in line with its forearm. tilt turns the fingers forward,
- // and closed is from 0 for an open hand to 1.
- function hold(pose,side,t,tilt,shoulder,closed){
+ // A hand on the grip, palm to the side, with the club across its fingers. putting goes from 0 to fetch
+ // the club to 1 to putt, and closed from 0 for an open hand to 1.
+ function hold(pose,side,t,putting,closed){
   man.worldToLocal(club.localToWorld(onShaft(t,grip)))
   down.copy(DOWN).applyQuaternion(club.quaternion).applyQuaternion(turnBack.copy(man.quaternion).invert())
   facing.set(-side,0,0).projectOnPlane(down).normalize()
   ahead.set(0,0,-1).projectOnPlane(down).projectOnPlane(facing).normalize()
-  pose.elbow.set(side*.8,-.5,.6);pose.curl=-.25-1.1*closed;pose.fist=closed;pose.wrist=1
-  // Turning the hand moves the forearm, so settle the two in a few steps.
-  fingers.subVectors(grip,shoulder).normalize()
-  for(let i=0;i<4;i++){
-   if(i)forearm(pose,shoulder,fingers)
-   face(pose,fingers.addScaledVector(ahead,tilt).normalize(),facing)
-   // The grip lies against the palm, just behind the knuckles.
-   pose.at.copy(grip).add(offset.set(0,.066,.022).applyQuaternion(pose.turn))
-  }
+  const angle=T.MathUtils.lerp(FETCH,PUTT,putting)
+  face(pose,fingers.copy(down).multiplyScalar(Math.cos(angle)).addScaledVector(ahead,-Math.sin(angle)),facing)
+  pose.at.copy(grip).sub(offset.fromArray(HELD).applyQuaternion(pose.turn))
+  pose.elbow.set(side*.8,-.5,.6);pose.curl=-.2*(1-closed)
+  pose.bends.forEach((_,i)=>{pose.bends[i]=T.MathUtils.lerp(FETCHING[i],PUTTING[i],putting)*closed})
  }
  // The right hand fetches the club, holds it to putt and puts it back.
- function moveRight(hand,shoulder){
-  const holding=ease(u,5.72,6.42)-ease(u,DROP+.38,DROP+.9),putting=ease(u,7.4,7.95)-ease(u,HOLED-.1,HOLED+.4)
+ function moveRight(hand){
+  const holding=ease(u,5.72,6.42)-ease(u,DROP+.38,DROP+.9),putting=ease(u,6.75,7.45)-ease(u,DROP-.5,DROP+.1)
   if(!holding)return
-  // It slides down to make room for the left hand, and loosens to do so.
-  hold(pose,1,.84-.08*putting,.2-.5*putting,shoulder,ease(u,6.24,6.46)-ease(u,DROP+.36,DROP+.54))
-  pose.curl+=.35*Math.sin(pi*putting)
+  // It slides down to make room for the left hand, and opens to turn around the shaft.
+  hold(pose,1,.86-.11*putting,putting,(ease(u,6.24,6.46)-ease(u,DROP+.36,DROP+.54))*(1-.6*Math.sin(pi*putting)))
   mix(hand,pose,holding)
  }
  // The left hand joins it, then raises a fist, finds a ball in his pocket and drops it.
  function moveLeft(hand,shoulder){
   const joined=ease(u,6.9,7.55),cheer=ease(u,HOLED+.08,HOLED+.6),dig=ease(u,HOLED+1.04,POCKET-.03),reach=ease(u,POCKET+.02,DROP-.06),away=ease(u,DROP+.12,DROP+.7)
   if(!joined||away===1)return
-  if(cheer<1)hold(pose,-1,.92,-.3,shoulder,ease(u,7.32,7.58))
+  if(cheer<1)hold(pose,-1,.89,1,ease(u,7.32,7.58))
   if(cheer){
    // Beside his head, pulled down twice.
    const v=u-HOLED-.46,pump=v>0&&v<.72?Math.sin(v*pi/.36)**2:0
    next.at.set(-.27,.2-.17*pump,-.3).add(shoulder)
-   face(next,fingers.set(.1,1,-.1),facing.set(.6,0,1));next.elbow.set(-.9,-1,.1);next.curl=-1.45;next.fist=next.wrist=1
+   face(next,fingers.set(.1,1,-.1),facing.set(.6,0,1));next.elbow.set(-.9,-1,.1);next.curl=-1.45;next.bends=FIST
    mix(pose,next,cheer)
    // Out in front, because the elbow would snap if his hand came close to the shoulder.
    const out=Math.sin(pi*cheer);pose.at.x-=.12*out;pose.at.z-=.3*out
   }
   if(dig){
    next.at.set(-.35,.02,-.03).applyQuaternion(hips.quaternion).add(hips.position)
-   face(next,fingers.set(.12,-1,-.12),facing.set(1,0,0));next.elbow.set(-.8,0,1);next.curl=-.2;next.fist=0;next.wrist=1
+   face(next,fingers.set(.12,-1,-.12),facing.set(1,0,0));next.elbow.set(-.8,0,1);next.curl=-.2;next.bends=OPEN
    mix(pose,next,dig)
    const out=Math.sin(pi*dig);pose.at.x-=.3*out;pose.at.z-=.3*out
   }
   if(reach){
    // Palm down over the spot, with the ball below it.
    man.worldToLocal(next.at.copy(spot).setY(1.12))
-   face(next,fingers.set(.15,-.45,-1),facing.set(0,-1,.45));next.elbow.set(-.8,-.5,.6);next.curl=-.75*(1-ease(u,DROP-.05,DROP+.08))-.1;next.fist=.3*(1-ease(u,DROP-.05,DROP+.08));next.wrist=1
+   face(next,fingers.set(.15,-.45,-1),facing.set(0,-1,.45));next.elbow.set(-.8,-.5,.6);next.curl=-.75*(1-ease(u,DROP-.05,DROP+.08))-.1;next.bends=OPEN
    mix(pose,next,reach)
   }
   mix(hand,pose,joined*(1-away))
  }
  // Takes over a hand from the walk. shoulder and hand are relative to the man.
  function moveHand(side,hand,shoulder){
-  if(side>0)moveRight(hand,shoulder)
+  if(side>0)moveRight(hand)
   else moveLeft(hand,shoulder)
  }
 
