@@ -6,14 +6,16 @@ export const STRETCH=9.7
 // How far he pushes the chair back, how much further it rolls as he leaves the seat, and where he
 // stands between it and the desk. AHEAD is how far that is in front of the chair he pushed.
 const SEAT=.32,PUSH=.5,SLIP=.2
+// For a putt it rolls on, so that his hands clear its arms as he walks past.
+const CLEAR=.22
 export const STAND_Z=.44,AHEAD=SEAT+PUSH-STAND_Z
 const V=T.Vector3,ease=T.MathUtils.smoothstep,lerp=T.MathUtils.lerp,pi=Math.PI
 
 // Getting out of the chair takes 2.73 seconds. v counts from the nearer end of the break, so sitting
-// down plays it backward. A putt starts and ends with the same moves.
-export function chairMoves(v){
+// down plays it backward. A putt starts and ends with the same moves, but for the chair.
+export function chairMoves(v,isPutt){
  const shift=ease(v,1.5,2.55),seat=SEAT+PUSH*ease(v,.36,1.5)
- return {free:ease(v,0,.42),seat,chair:seat+SLIP*ease(v,1.55,2.05),off:ease(v,1.06,1.62),rise:ease(v,1.68,2.73),shift,lean:4*shift*(1-shift),stand:ease(v,2.02,2.73),
+ return {free:ease(v,0,.42),seat,chair:seat+SLIP*ease(v,1.55,2.05)+(isPutt?CLEAR*ease(v,1.75,2.6):0),off:ease(v,1.06,1.62),rise:ease(v,1.68,2.73),shift,lean:4*shift*(1-shift),stand:ease(v,2.02,2.73),
   // His back presses into the chair as he pushes.
   press:ease(v,.3,.7)-ease(v,1.1,1.6),
   // His feet stay down until his legs are nearly straight. Then he tucks in the right and the left.
