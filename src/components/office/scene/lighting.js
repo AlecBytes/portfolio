@@ -105,7 +105,10 @@ function showLamp(look){
  bulb.material.color.set(isLampOn?'#ffe599':'#4b3d3a')
 }
 let last=null,lastTime=0,lastPixels=0,look=null
+const codeGlow=screen.color.clone(),gameGlow=new T.Color(0xff86b8)
 return {
+ // The monitor lights him in the colors of a game, from 0 to 1.
+ tintScreen(k){screen.color.lerpColors(codeGlow,gameGlow,k)},
  // Gives something built later the same reflections and exact colors as the rest of the room.
  adopt(root){
   root.traverse(respond)

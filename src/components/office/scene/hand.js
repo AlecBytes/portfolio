@@ -26,13 +26,17 @@ export function wrap(angle){
   })
  })
 }
-// Returns the four fingers, which bend at the knuckle. The end of each, in userData.tip, bends too.
+// Where the thumb starts and ends. It turns around its start.
+export const THUMB=[[-.036,-.002,.045],[-.097,-.043,-.07]]
+// Returns the four fingers, which bend at the knuckle. The end of each, in userData.tip, bends too. The
+// thumb is in fingers.thumb.
 export function buildHand(palm,{group,obj,sculpt,strand,joint,skin}){
  sculpt(palm,skin,PALM.map(([forward,width,under,top])=>[forward,width,under,top,0,.85]),18).rotation.x=-Math.PI/2
- obj(palm,strand([[-.036,-.002,.045],[-.078,-.013,.008],[-.098,-.027,-.034],[-.097,-.043,-.07]],[.026,.028,.021,.018,.015],10),skin,0,0,0)
- obj(palm,joint,skin,-.097,-.043,-.07,.015,.015,.015)
+ const [root,end]=THUMB,thumb=group(palm,...root),fromRoot=point=>point.map((v,i)=>v-root[i])
+ obj(thumb,strand([root,[-.078,-.013,.008],[-.098,-.027,-.034],end].map(fromRoot),[.026,.028,.021,.018,.015],10),skin,0,0,0)
+ obj(thumb,joint,skin,...fromRoot(end),.015,.015,.015)
  obj(palm,joint,skin,0,0,WRIST,.041,.036,.041)
- return FINGERS.map(([x,length,thickness])=>{
+ const fingers=FINGERS.map(([x,length,thickness])=>{
   const finger=group(palm,x,.004,KNUCKLE)
   finger.rotation.y=-x*1.6
   const at=(y,z)=>[0,y,z*length],end=at(-.06,-.1)
@@ -43,4 +47,6 @@ export function buildHand(palm,{group,obj,sculpt,strand,joint,skin}){
   obj(tip,joint,skin,...fromBend(end),.0145*thickness,.0145*thickness,.0145*thickness)
   return finger
  })
+ fingers.thumb=thumb
+ return fingers
 }

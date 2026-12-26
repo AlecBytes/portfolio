@@ -23,11 +23,12 @@ import {buildShirt} from './shirt.js'
 import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildPutter} from './putter.js'
-import {buildGreen} from './green.js'
-import {buildPutt} from './putt.js'
+import {LANE,SPOT,buildGreen} from './green.js'
+import {LEAVE,buildPutt} from './putt.js'
 import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
+import {buildGaming} from './gaming.js'
 import {buildLatte} from './latte.js'
 import {buildFloor} from './floor.js'
 import {buildDesk} from './desk.js'
@@ -47,7 +48,8 @@ import * as T from 'three-office'
 // mute turns the site music off, or on when it receives false.
 // onInput runs when a visitor changes the room, which may not be drawing at the time.
 // onTime receives the time to show in minutes, and whether a whole day is playing.
-export function createRoom({select,mute,assets,onInput,onTime}){
+// onPlay receives whether Alec is playing a game that a visitor asked for.
+export function createRoom({select,mute,assets,onInput,onTime,onPlay}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 // Reading shader errors makes the page wait for the graphics card, so only development does it.
@@ -168,14 +170,16 @@ display.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 // every frame only while the pointer moves, and never while the monitor is out of view. Zoomed in, it
 // has twice the pixels in each direction. pixels is how many the screen shows for a unit of the room.
 const SCREEN_RATE=12,screenBox=new T.Box3(),inView=new T.Frustum(),toView=new T.Matrix4()
-let detail=1,drawnAt=null,drawnAway=null
-function write(m,clock,isAway,pixels){
+// While he plays, it shows the game instead, in every frame.
+let detail=1,drawnAt=null,drawnAway=null,drawnGame=null
+function write(m,clock,isAway,pixels,isPaused){
  cam.updateMatrixWorld()
  if(!inView.setFromProjectionMatrix(toView.multiplyMatrices(cam.projectionMatrix,cam.matrixWorldInverse)).intersectsBox(screenBox))return
  // The picture has about 350 pixels a unit. The gap keeps a slow zoom from switching back and forth.
  const sharper=pixels>(detail>1?330:400)?2:1
  const isDue=m.phase<ASKING&&!isAway?clock!==drawnAt:Math.floor(clock*SCREEN_RATE)!==Math.floor(drawnAt*SCREEN_RATE)
- if(drawnAt!==null&&sharper===detail&&isAway===drawnAway&&!isDue)return
+ const shown=gaming.shown(),picture=shown?gaming.version()+' '+isPaused:null
+ if(drawnAt!==null&&sharper===detail&&picture===drawnGame&&(shown===1||isAway===drawnAway&&!isDue))return
  if(sharper!==detail){
   detail=sharper
   code.canvas.width=1024*detail;code.canvas.height=384*detail
@@ -183,9 +187,19 @@ function write(m,clock,isAway,pixels){
   // The graphics card cannot resize a texture that it already holds.
   display.map.dispose()
  }
- drawnAt=clock;drawnAway=isAway
- drawPython(code,m.typing,clock)
- drawAgent(code,clock,m,isAway)
+ drawnAt=clock;drawnAway=isAway;drawnGame=picture
+ if(shown<1){
+  drawPython(code,m.typing,clock)
+  drawAgent(code,clock,m,isAway)
+ }
+ if(shown){
+  // The game opens from a line across the middle, like an old television.
+  const half=192*shown
+  code.save();code.beginPath();code.rect(0,192-half,1024,2*half);code.clip()
+  gaming.draw(code,isPaused)
+  code.restore()
+  if(shown<1){code.fillStyle='#ffb3dc';for(const y of [192-half,190+half])code.fillRect(0,y,1024,2)}
+ }
  display.map.needsUpdate=true
 }
 for(let i=0;i<15;i++){
@@ -283,9 +297,14 @@ buildMasterMouse(rightMouse,{obj,group,texture})
 // In the back right corner of the pad, as far from both edges, with 12 o'clock toward the monitor.
 const watch=target(13,scene,.62,padTop,-1.43)
 const showTime=buildWatch(watch,{obj,box,cyl,group,texture,printed})
-// At the back of the desk pad, turned slightly toward the opening view.
-const pad=target(3,scene,.16,padTop,-1.57);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
-buildController(pad,{obj,box,ball,cyl,group,texture})
+// At the back of the desk pad, turned slightly toward the opening view. Alec picks it up to play a game.
+const PLAY=15
+const pad=target(PLAY,scene,.16,padTop,-1.57);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
+const controller=buildController(pad,{obj,box,ball,cyl,group,texture})
+controller.body.userData.id=PLAY;targets.push(controller.body)
+// His hands cover much of it, so a larger invisible box makes it easier to click.
+const controllerHit=box(controller.body,new T.MeshBasicMaterial({visible:false}),0,.2,0,.66,.48,.24)
+controllerHit.castShadow=controllerHit.receiveShadow=false
 // Latte at the near left corner of the desk.
 const drawSteam=buildLatte(scene,-2.67,1.125,-.55,{group,obj,texture,wood:brown,brass:gold})
 // Seated figure facing the keyboard
@@ -417,7 +436,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
  const fingers=buildHand(palm,{group,obj,sculpt,strand,joint,skin})
  const down=new V(0,-1,0),forward=new V(0,0,-1),axis=new V(),bend=new V(),elbow=new V()
  const breakHand=buildBreakHand(side,{man,torso,hip,knee})
- return {palm,move(t,m,pose){
+ return {palm,move(t,m,pose,delta){
   const {rest}=m
   const {reach,dx,dz,click}=m.side===side?m:idleMouse
   mouse.position.set(home+dx,1.18,-.56+dz)
@@ -428,23 +447,24 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   shoulder.set(side*.355,.79+.05*up,0).applyQuaternion(torso.quaternion).add(torso.position);shoulder.z+=.003
   palm.rotation.set(-tip*reach,side*(.19*(1-reach)-.04*reach),0)
   bend.set(side*(.26+reach*.24),-1,.2)
-  const typing=(1-rest)*(1-reach)*(1-free)
+  const {away,grab,join,cups,release}=pose.wear,letGo=away*(1-release),off=Math.max(free,pose.play.busy)
+  const typing=(1-rest)*(1-reach)*(1-off)
   palm.position.x+=.012*Math.sin(m.typing*1.7+side)*typing
   const hand=breakHand(palm,bend,shoulder,pose)
+  gaming.moveHand(side,hand,letGo);gaming.moveThumb(side,fingers.thumb,delta,letGo)
   palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
   fingers.forEach((digit,i)=>{
    const finger=side>0?i:i+4,press=keyPress(m.typing,finger)
-   digit.rotation.x=hand.curl+typing*(.13-.27*press)
+   digit.rotation.x=hand.curl+hand.bends[2*i]+typing*(.13-.27*press)
    tapKey(finger,typing*press)
   })
-  fingers[0].rotation.x-=.101*click*(1-free)
+  fingers[0].rotation.x-=.101*click*(1-off)
   if(pose.g){
    putt.moveHand(side,hand)
    palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
    fingers.forEach((digit,i)=>{digit.rotation.x=hand.curl+hand.bends[2*i]})
   }
   fingers.forEach((digit,i)=>{digit.userData.tip.rotation.x=hand.bends[2*i+1]})
-  const {away,grab,join,cups,release}=pose.wear
   const hold=(side>0?grab:join)*(1-release),raised=(side>0?cups:join)*(1-release)
   if(side>0)palm.position.lerp(gripPoint.set(.86,1.25,-.17),away*(1-release))
   if(hold){
@@ -615,8 +635,8 @@ const isWearing=()=>wearTime!==wearGoal&&breakTime===null
 function setMuted(value){isMuted=value;wearGoal=value?WEAR:0}
 function advanceHeadset(delta,motionOn){
  if(!motionOn)wearTime=wearGoal
- else if(isWearing())wearTime+=T.MathUtils.clamp(wearGoal-wearTime,-delta,delta)
- if(queuedBreak!==null&&wearTime===wearGoal){const next=queuedBreak;queuedBreak=null;startBreak(next)}
+ else if(isWearing()&&gaming.areHandsFree())wearTime+=T.MathUtils.clamp(wearGoal-wearTime,-delta,delta)
+ if(queuedBreak!==null&&wearTime===wearGoal&&breakTime===null&&!gaming.isOut()){const next=queuedBreak;queuedBreak=null;startBreak(next)}
 }
 function wearPose(){
  const step=(a,b)=>T.MathUtils.smoothstep(wearTime,a,b)
@@ -656,40 +676,75 @@ function golfPose(u){
  return Object.assign(putt.moveClub(u),{ready,walk})
 }
 
+// A click on the controller. He finishes a stretch or a putt first.
+const gaming=buildGaming({man,torso,head,dock:pad,controller,onChange:()=>{if(host)onInput()},onEnd:()=>planBreak(PLAY),onChoice(isPlaying){
+ if(!isPlaying)leaveGame()
+ onPlay(isPlaying)
+}})
+function setPlaying(value){
+ queuedBreak=null
+ gaming.setPlaying(value)
+}
+
 let putting=false,breakTime=null,workOffset=0
-let nextBreak=9,deskSeconds=20,automatic=false,firstBreak=true
+// What he does by himself between stretches of work, in turn: he gets up, plays a short game and putts.
+const ROUTINE=[9,PLAY,10]
+let nextBreak=ROUTINE[0],deskSeconds=20,automatic=false,firstBreak=true,isFetching=false
 function startBreak(index,auto=false){
  if(breakTime!==null)return
- if(isWearing()){queuedBreak=index;return}
+ if(gaming.isOut())gaming.setPlaying(false)
+ if(isWearing()||gaming.isOut()){queuedBreak=index;return}
  automatic=auto
  putting=index===10
  breakTime=0
 }
+// Until he has leaned the putter back on the wall.
+const isPutting=()=>putting&&breakTime<LEAVE
+// A putt that a visitor asked to watch. It replaces a game, and waits for a stretch or the walk back to end.
+function requestPutt(){
+ if(gaming.isOut())gaming.setPlaying(false)
+ if(isPutting())automatic=false
+ else if(breakTime!==null)queuedBreak=10
+ else startBreak(10)
+}
 function advanceBreak(delta,motionOn){
- if(breakTime===null&&motionOn&&delta>0){
+ if(breakTime===null&&motionOn&&delta>0&&!gaming.isOut()){
   deskSeconds-=delta
-  if(deskSeconds<=0&&!contacts.size&&!pendingTap&&!isWearing())startBreak(nextBreak,true)
+  if(deskSeconds<=0&&!contacts.size&&!pendingTap&&!isWearing()){
+   if(nextBreak!==PLAY)startBreak(nextBreak,true)
+   else if(gaming.isReady())gaming.setPlaying(true,true)
+   else fetchGame()
+  }
  }
  if(breakTime!==null&&(!automatic||motionOn))breakTime+=delta
 }
-function finishBreak(){
- nextBreak=putting?9:10
+// The game downloads when its turn comes. If it cannot, he works on until the next break.
+function fetchGame(){
+ if(isFetching)return
+ isFetching=true
+ gaming.load().then(isLoaded=>{isFetching=false;if(!isLoaded)planBreak(PLAY)})
+}
+function planBreak(last){
+ nextBreak=ROUTINE[(ROUTINE.indexOf(last)+1)%ROUTINE.length]
  // Show both early, then leave longer stretches of uninterrupted desk time.
- deskSeconds=firstBreak&&!putting?30+Math.random()*6:45+Math.random()*10
+ deskSeconds=firstBreak&&last===9?30+Math.random()*6:45+Math.random()*10
  firstBreak=false
+}
+function finishBreak(){
+ planBreak(putting?10:9)
  breakTime=null
  putting=false
 }
 // The chair, body and legs for a break. The arms follow the pose that this returns.
 function stretch(u,g){
  const moves=chairMoves(Math.min(u,(g?PUTT:STRETCH)-u),!!g),reach=g?noReach:reachMoves(u)
- const {rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up
+ const {rise,shift,lean}=moves,{up,sway}=reach,tiptoe=.24*up,play=gaming.moveBody()
  const walk=g?.walk,pace=walk?.pace??0,twist=(walk?.twist??0)*pace,weight=(walk?.shift??0)*pace
- chair.position.z=moves.chair
- if(!walk){man.position.set(-.61,0,moves.seat);man.rotation.y=0}
+ chair.position.z=moves.chair+play.back
+ if(!walk){man.position.set(-.61,0,moves.seat+play.back);man.rotation.y=0}
  // Walking, the hips turn with the leading leg and drop on the side of the raised foot. The
  // shoulders turn the other way.
- hips.position.set(.035*weight,.87+.622*rise+.066*up-.12*(g?.crouch??0),.14-(AHEAD+.16)*shift-.05*up+.05*(g?.crouch??0))
+ hips.position.set(.035*weight+play.side,.87+.622*rise+.066*up-.12*(g?.crouch??0)+play.up,.14-(AHEAD+.16)*shift-.05*up+.05*(g?.crouch??0)-play.ahead)
  hips.rotation.set(0,.16*twist,.05*weight)
  man.updateMatrix()
  const [left,right]=legs.map(leg=>leg.plant(moves.tuck,walk,tiptoe))
@@ -700,13 +755,18 @@ function stretch(u,g){
  }
  for(const leg of legs)leg.bendLeg(walk)
  torso.position.set(hips.position.x,hips.position.y+.03,hips.position.z+.05)
- torso.rotation.set(-.18+.1*moves.press+.16*rise-.5*lean+.1*up-(g?.lean??0)-.05*pace,1.1*(g?.swing??0)-.15*twist,.13*sway-.025*weight)
- return {...moves,reach,g}
+ torso.rotation.set(-.18+.1*moves.press+.16*rise-.5*lean+.1*up-(g?.lean??0)-.05*pace-play.lean,1.1*(g?.swing??0)-.15*twist+play.twist,.13*sway-.025*weight+play.roll)
+ return {...moves,reach,g,play}
 }
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
 const framed={0:new T.Vector3(-.67,2.01,-1.76),6:new T.Vector3(-2.07,.55,1.26)}
 let zoomTarget=null
-let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
+const OPENING={yaw:-.96,pitch:.29,zoom:1,panX:0,panY:0,zoomTarget:null}
+// Straight behind the ball, looking along its way to the cup. nearAt is the zoom that centers the target.
+const BEHIND_BALL={yaw:0,pitch:.3,zoom:2.1,panX:0,panY:0,zoomTarget:Object.assign(green.localToWorld(new T.Vector3(LANE,.95,SPOT+1.2)),{nearAt:2.1})}
+// Over his shoulder, with the whole monitor and the controller in view.
+const GAME_VIEW={yaw:-.86,pitch:.4,zoom:2.6,panX:0,panY:0,zoomTarget:new T.Vector3(-.78,1.84,-.8)}
+let {yaw,pitch,zoom}=OPENING,start,drag,ray=new T.Raycaster(),w=0,h=0
 let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
 const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,8)
 function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam)
@@ -741,29 +801,89 @@ const contacts=new Map()
 let panX=0,panY=0,pendingTap=null,isTouch=false
 // A returning visitor's first touch may start their music before the click arrives.
 let mutedAtPress=true
-// The view that a visitor left, easing back to the opening view in the hero.
+// The middle of the view, relative to where the opening view looks. Zooming in moves it to the target.
+const center=new T.Vector3(),offCenter=new T.Vector3()
+function findCenter(){
+ center.set(0,0,0)
+ if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(T.MathUtils.smoothstep(zoom,1,zoomTarget.nearAt??2.5))
+ if(settling)center.addScaledVector(offCenter,settling.curve(settling.left))
+ return center
+}
+// Eases from the view that a visitor left to another one. left runs from 1 to 0, and curve shapes it.
+// With 0 seconds the camera cuts.
 let settling=null
+const slowDown=left=>left**3,glide=left=>T.MathUtils.smootherstep(left,0,1)
+const currentView=()=>({yaw,pitch,zoom,panX,panY,zoomTarget})
+function settleTo(to,seconds,curve){
+ const before=findCenter().clone()
+ // Zooming all the way out, the target of a close-up stays until the zoom has left it.
+ if(to.zoomTarget||to.zoom>1)zoomTarget=to.zoomTarget
+ settling=null
+ offCenter.subVectors(before,findCenter())
+ settling={from:currentView(),to,seconds,curve,left:1,isTurned:false,isZoomed:false}
+}
 function settle(delta){
  if(!settling)return
- const {view,isTurned}=settling,left=Math.max(0,settling.left-delta/.7),k=left**3,angle=[yaw,pitch]
- resetView()
- // A visitor who turns the room meanwhile keeps that angle.
- if(isTurned)[yaw,pitch]=angle
- else{yaw+=(view.yaw-yaw)*k;pitch+=(view.pitch-pitch)*k}
+ const {from,to,seconds,curve,isTurned,isZoomed}=settling,left=seconds?Math.max(0,settling.left-delta/seconds):0,k=curve(left),mix=name=>T.MathUtils.lerp(to[name],from[name],k)
+ settling.left=left
+ // A visitor who turns or zooms the room meanwhile keeps that.
+ if(!isTurned){yaw=mix('yaw');pitch=mix('pitch')}
  // In proportion, so a close-up shrinks into the hero quickly instead of filling its box.
- zoom=view.zoom**k;panX=view.panX*k;panY=view.panY*k
- if(left){zoomTarget=view.zoomTarget;settling={view,left,isTurned}}
+ if(!isZoomed){zoom=to.zoom*(from.zoom/to.zoom)**k;panX=mix('panX');panY=mix('panY')}
+ if(left)return
+ if(!isZoomed)zoomTarget=to.zoomTarget
+ settling=null
+}
+// The buttons in the expanded view that move the camera. Each says whether it may glide, which it may not
+// for visitors with reduced motion.
+let isGliding=true
+const glideTo=(to,seconds)=>settleTo(to,isGliding?seconds:0,glide)
+// Where to go back to after a game, until a visitor moves the camera themselves.
+let viewBefore=null
+function leaveGame(){
+ if(viewBefore)glideTo(viewBefore,1.5)
+ viewBefore=null
+}
+function playGame(value,isAnimated){
+ isGliding=isAnimated
+ if(value){
+  // The view behind the ball was not the visitor's choice, nor is one that the camera is passing through.
+  viewBefore??=isWatching?OPENING:settling&&!settling.isTurned&&!settling.isZoomed?settling.to:currentView()
+  isWatching=false
+  glideTo(GAME_VIEW,1.5)
+ }
+ setPlaying(value)
+ onInput()
+}
+// The golf flag. The camera goes behind the ball for the putts, and back to the opening view once he has
+// put the putter away.
+let isWatching=false
+function watchPutt(isAnimated){
+ isGliding=isAnimated
+ viewBefore=null
+ requestPutt()
+ isWatching=true
+ glideTo(BEHIND_BALL,2.6)
+ onInput()
+}
+function followPutt(){
+ // It never pulls the room out of a visitor's hand.
+ if(!isWatching||isPutting()||queuedBreak===10||contacts.size)return
+ isWatching=false
+ glideTo(OPENING,2.6)
 }
 function resetView(){
- yaw=-.96;pitch=.29;zoom=1;zoomTarget=null;panX=panY=0;settling=null
+ ({yaw,pitch,zoom,panX,panY,zoomTarget}=OPENING);settling=viewBefore=null;isWatching=false
 }
 function turnTo(toYaw,toPitch){
- yaw=clampYaw(toYaw);pitch=clampPitch(toPitch)
+ yaw=clampYaw(toYaw);pitch=clampPitch(toPitch);viewBefore=null
  if(settling)settling.isTurned=true
 }
-function zoomBy(factor){
- zoom=clampZoom(zoom*factor);settling=null
+function zoomTo(next){
+ zoom=clampZoom(next);viewBefore=null
+ if(settling)settling.isZoomed=true
 }
+const zoomBy=factor=>zoomTo(zoom*factor)
 // mutedBefore is whether the site was silent when the visitor pressed.
 function activate(i,mutedBefore=isMuted){
  if(i===9||i===10){
@@ -771,6 +891,7 @@ function activate(i,mutedBefore=isMuted){
  }
  else if(i===6)builtPets.dog?.greet()
  else if(i===12)lighting.toggleLamp()
+ else if(i===PLAY)setPlaying(!gaming.isPlaying())
  else if(i===MUSIC)mute(!mutedBefore)
  else if(i!=null)select(i)
  onInput()
@@ -802,7 +923,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'My diploma','Take a stretch break','Practice putting','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'My diploma','Take a stretch break','Practice putting','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off',gaming.isPlaying()?'Go back to coding':'Play a game'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -813,7 +934,7 @@ canvas.onpointermove=e=>{
   const scale=next/zoom
   panX=(panX-before.x)*scale+after.x
   panY=(panY-before.y)*scale+after.y
-  zoom=next;settling=null
+  zoomTo(next)
   return
  }
  if(contacts.size!==1)return
@@ -874,9 +995,9 @@ function attach(node,isLarge,isAnimated){
  cancelTap();contacts.clear();drag=false
  // Expanding keeps the angle a visitor left the hero at. The hero returns to the opening view.
  if(!isExpanded){
-  const view={yaw,pitch,zoom,panX,panY,zoomTarget}
-  resetView()
-  if(isAnimated)settling={view,left:1,isTurned:false}
+  viewBefore=null;isWatching=false
+  if(isAnimated)settleTo(OPENING,.7,slowDown)
+  else resetView()
  }
  host.append(canvas)
 }
@@ -957,15 +1078,17 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  panX=T.MathUtils.clamp(panX,-limitX,limitX)
  panY=T.MathUtils.clamp(panY,-limitY,limitY)
  Object.assign(cam,{left:(-w/2-panX-offsetX)*unit,right:(w/2-panX-offsetX)*unit,top:(h/2+panY+offsetY)*unit,bottom:(-h/2+panY+offsetY)*unit});cam.updateProjectionMatrix()
- cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch));const focus=T.MathUtils.smoothstep(zoom,1,2.5)
- const center=new T.Vector3()
- if(zoomTarget)center.copy(zoomTarget).setY(zoomTarget.y-1.78).multiplyScalar(focus)
+ cam.position.set(12*Math.sin(yaw)*Math.cos(pitch),1.78+12*Math.sin(pitch),12*Math.cos(yaw)*Math.cos(pitch))
+ findCenter()
  cam.position.add(center);cam.lookAt(center.x,1.78+center.y,center.z)
  advanceClock(delta,motionOn)
  advanceBreak(delta,motionOn)
  advanceHeadset(delta,motionOn)
+ followPutt()
  const active=breakTime!==null
- if(active||isWearing()){
+ gaming.advance(delta,motionOn,{isFree:!active&&!isWearing(),needsHands:isWearing()})
+ const isAway=active||gaming.isBusy()
+ if(isAway||isWearing()){
   workOffset+=Math.max(0,t-old)
  }
  const u=breakTime??0
@@ -974,7 +1097,7 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  if(active&&breakTime>=(putting?PUTT:STRETCH))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
  old=t
- write(beat,agentTime,active,renderer.getPixelRatio()/unit)
+ write(beat,agentTime,isAway,renderer.getPixelRatio()/unit,!motionOn)
  const wear=pose.wear=wearPose()
  torso.rotation.x-=.22*wear.lean;torso.rotation.z-=.3*wear.lean
  head.rotation.x=.164+.3*pose.lean+.2*up+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
@@ -987,8 +1110,10 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
  putt.moveBall()
  if(golf)putt.moveHead()
+ gaming.moveController()
+ gaming.moveHead()
  placeHeadset(wear)
- for(const {move} of arms)move(work,beat,pose)
+ for(const {move} of arms)move(work,beat,pose,delta)
  // He blinks, and closes his eyes for the best part of a stretch.
  lids.forEach(l=>l.scale.y=(1-.96*Math.max(0,Math.cos(t*1.45+1))**260)*(1-.9*T.MathUtils.smoothstep(up,.6,1)))
  spinFans(t)
@@ -1000,6 +1125,7 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  view.update(look,t,delta,motionOn,yaw,pitch)
  glaze(look,yaw,pitch,renderer.getPixelRatio()/unit)
  lightShelves(look.glow)
+ lighting.tintScreen(gaming.shown())
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  const aside=golf?stepCurve(Math.min(u,PUTT-u),0,3.3):0
  for(const pet of Object.values(builtPets))if(isShown(pet))pet.move(t,aside)
@@ -1014,10 +1140,10 @@ lighting.update(daylightAt(hour),0)
 if(isDaylit(hour))loadDay()
 const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
 return {
- canvas,attach,render,activate,resetView,setMuted,hasHat,setHat,setPets,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
+ canvas,attach,render,activate,playGame,watchPutt,resetView,setMuted,hasHat,setHat,setPets,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.
- isBusy:()=>contacts.size>0||settling!==null||queuedBreak!==null||(breakTime!==null&&!automatic)
+ isBusy:()=>contacts.size>0||settling!==null||queuedBreak!==null||gaming.isMoving()||(breakTime!==null&&!automatic)
 }
 }
