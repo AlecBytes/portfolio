@@ -31,6 +31,7 @@ import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildDesk} from './desk.js'
 import {buildShelves} from './shelves.js'
+import {buildHangers} from './hangers.js'
 import {buildWindow} from './window.js'
 import {buildDeskPad} from './deskPad.js'
 import {buildHandheld} from './handheld.js'
@@ -59,7 +60,7 @@ function rod(p,c,a,b,r){let v=new T.Vector3(...a),u=new T.Vector3(...b),mid=v.cl
 function texture(w,h,settings){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d',settings),new T.MeshBasicMaterial({map:tex})]}
 // Drawings and photos that the room lights, unlike screens and signs, which glow.
 const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
-const dark='#241f32',black='#151524',silver='#9792a7',wood='#97513c',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
+const dark='#241f32',black='#151524',silver='#9792a7',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
 const skin=new T.MeshStandardMaterial({color:'#dc9166',roughness:.86})
 box(scene,brown,0,-.13,0,6.2,.24,4.7)
 for(let i=0;i<20;i++)box(scene,['#ae6245','#a45841','#ba7050'][i%3],0,0,i*.232-2.2,6.16,.046,.226)
@@ -200,11 +201,10 @@ const violin=target(11,scene,2.345,2.67,-2.16)
 const violinHit=box(violin,new T.MeshBasicMaterial({visible:false}),0,.29,0,.45,1.28,.22)
 violinHit.castShadow=violinHit.receiveShadow=false
 buildViolin(group(violin,0,.055,-.072),{obj,box,ball,cyl,rod,group,texture})
-box(violin,wood,0,.72,-.065,.2,.27,.04)
 for(const j of [-1,1])rod(violin,dark,[j*.046,.655,-.05],[j*.046,.675,.085],.016)
 const lesPaul=group(scene,1.78,2.36,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
-box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
+buildHangers([{parent:violin,at:[0,.72,-.045],thick:.04,log:251.6},{parent:lesPaul,at:[0,1.03,.007],thick:.03,log:310.2}],{obj,texture,anisotropy})
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
 const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),speakerSpots,{obj,box,cyl,group})
 // The letters are left of the middle, so the keyboard stands a little to his right.
