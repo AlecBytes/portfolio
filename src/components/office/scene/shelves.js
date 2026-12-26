@@ -1,6 +1,5 @@
 import * as T from 'three-office'
 import {cutWalnut,drawWalnut,layOut,oiled,shadeWalnut} from './walnut.js'
-import {buildSoftShade} from './softShade.js'
 // Three floating shelves of the same walnut as the desk, on hidden mounts. The two on the left carry warm
 // lights in a groove below, which wash down the wall. The bookshelf has none, because the sign hangs right
 // under it. The room never turns far enough to show a shelf from below, so the grooves are not drawn.
@@ -12,6 +11,13 @@ const shelf=(x,y,length,front,thick,rest)=>layOut({length,depth:front-WALL+INTO,
 const high=shelf(-2.6,3.4895,.8,-1.795,.082,{wide:WIDE/2,log:41.7,boards:[[.485,.13,.33,0]]})
 const low=shelf(-2.6,2.9695,.8,-1.795,.082,{wide:WIDE/2,left:WIDE/2,log:88.2,boards:[[.485,-.19,.28,.02]]})
 const books=shelf(-1.41,3.38,1.32,-1.9,.066,{wide:844,top:high.tall,log:127.9,boards:[[.38,-.13,.38,.01]]})
+const planks=[high,low,books]
+// Shade on the wall above and below each shelf, and behind the books, for walls.js.
+export const shelfShade=planks.flatMap(({length,thick,at:[x,y]})=>[
+ {left:x-length/2+.01,right:x+length/2-.01,low:y-thick-.05,high:y-thick+.02,soft:.07,strength:.5},
+ {left:x-length/2+.01,right:x+length/2-.01,low:y-.02,high:y+.012,soft:.03,strength:.45},
+]).concat({left:-1.95,right:-1.02,low:3.38,high:3.74,soft:.06,strength:.4})
+
 // Where the lights are, how far they reach down the wall and how bright they are. The diploma stands in
 // front of the wall, so it gets the lower light on a layer of its own.
 const REACH=1.05,SPREAD=1.7
@@ -45,7 +51,7 @@ function drawWash(paint,w,h){
 // resting lists what stands on the high, low and book shelves: the middle, width, depth and corner radius
 // of each thing, and how far it turns. Returns a function that sets the lights, from 0 to 1.
 export function buildShelves(scene,resting,{obj,texture,anisotropy}){
- const planks=[high,low,books],tall=books.top+books.tall,[paint,{map}]=texture(WIDE,tall,{willReadFrequently:true})
+ const tall=books.top+books.tall,[paint,{map}]=texture(WIDE,tall,{willReadFrequently:true})
  planks.forEach((plank,i)=>{
   const {length,depth,at:[x,,z]}=plank
   drawWalnut(paint,plank)
@@ -55,12 +61,6 @@ export function buildShelves(scene,resting,{obj,texture,anisotropy}){
  })
  map.anisotropy=anisotropy
  obj(scene,cutWalnut(planks,WIDE,tall),oiled(map),0,0,0)
-
- // Shade on the wall above and below each shelf, and behind the books.
- buildSoftShade(scene,WALL+.0015,planks.flatMap(({length,thick,at:[x,y]})=>[
-  {left:x-length/2+.01,right:x+length/2-.01,low:y-thick-.05,high:y-thick+.02,soft:.07,strength:.5},
-  {left:x-length/2+.01,right:x+length/2-.01,low:y-.02,high:y+.012,soft:.03,strength:.45},
- ]).concat({left:-1.95,right:-1.02,low:3.38,high:3.74,soft:.06,strength:.4}),{obj,texture})
 
  const [ink,glow]=texture(96,96)
  drawWash(ink,96,96)

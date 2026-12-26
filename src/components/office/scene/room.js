@@ -31,9 +31,10 @@ import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildFloor} from './floor.js'
 import {buildDesk} from './desk.js'
-import {buildShelves} from './shelves.js'
+import {buildShelves,shelfShade} from './shelves.js'
 import {buildHangers} from './hangers.js'
-import {buildWindow} from './window.js'
+import {buildWalls} from './walls.js'
+import {buildWindow,windowShade} from './window.js'
 import {buildDeskPad} from './deskPad.js'
 import {buildHandheld} from './handheld.js'
 import {buildKeyboard} from './keyboard.js'
@@ -61,12 +62,33 @@ function rod(p,c,a,b,r){let v=new T.Vector3(...a),u=new T.Vector3(...b),mid=v.cl
 function texture(w,h,settings){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d',settings),new T.MeshBasicMaterial({map:tex})]}
 // Drawings and photos that the room lights, unlike screens and signs, which glow.
 const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
-const dark='#241f32',black='#151524',silver='#9792a7',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
+const dark='#241f32',black='#151524',silver='#9792a7',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',hair='#291d2a',red='#b12736'
 const skin=new T.MeshStandardMaterial({color:'#dc9166',roughness:.86})
-box(scene,wall,0,1.89,-2.31,6.2,3.8,.13)
 const side=group(scene,3,0,0);side.rotation.y=-pi/2
-for(let [x,y,w,h] of [[-1.54,1.9,1.56,3.8],[2.13,1.9,.42,3.8],[.58,.54,2.68,1.08],[.58,3.57,2.68,.46]])box(side,wall,x,y,0,w,h,.13)
 const anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
+// The painted walls. What hangs on them or stands close leaves a soft shade there, so move it here too.
+buildWalls(scene,{onBack:[...shelfShade,
+ // The sign, the diploma and the desk lamp.
+ {left:-1.99,right:.45,low:2.69,high:3.26,soft:.1,strength:.45},
+ {left:-3.04,right:-2.16,low:1.97,high:2.665,soft:.045,strength:.5},
+ {left:.38,right:.46,low:3.13,high:3.25,soft:.05,strength:.45},
+ // The Les Paul and the violin.
+ {left:1.5,right:2.04,low:1.93,high:2.5,soft:.09,strength:.42,round:.25},
+ {left:1.56,right:1.98,low:2.4,high:2.86,soft:.09,strength:.3,round:.15},
+ {left:1.74,right:1.82,low:2.8,high:3.55,soft:.05,strength:.35},
+ {left:2.13,right:2.55,low:2.22,high:2.88,soft:.08,strength:.4,round:.2},
+ {left:2.3,right:2.39,low:2.85,high:3.5,soft:.05,strength:.35},
+ // The monitor, both speakers, and the desk with what is below it.
+ {left:-2.1,right:.75,low:1.45,high:2.55,soft:.3,strength:.24},
+ ...[-2.5,1.2].map(x=>({left:x-.22,right:x+.22,low:1.1,high:1.85,soft:.2,strength:.28})),
+ {left:-2.92,right:1.82,low:.97,high:1.12,soft:.09,strength:.5},
+ {left:-2.92,right:1.82,low:-.2,high:1,soft:.15,strength:.25},
+],onSide:[...windowShade,
+ // The picture, the clock and the green.
+ {left:-2.18,right:-.86,low:2.37,high:3.45,soft:.06,strength:.5},
+ {left:-1.9,right:-1.14,low:1.46,high:2.22,soft:.06,strength:.5,round:.38},
+ {left:-1.7,right:2.15,low:-.1,high:.1,soft:.12,strength:.4},
+]},{obj,texture,anisotropy})
 // The oak floor and its foundation. The walls, the rug, the green, the computer and the drawers each leave a
 // soft shade there, so move it here too.
 buildFloor(scene,[[0,-2.3,6.4,.11,0],[3,0,.13,4.7,0],[-.63,.7,3.55,2.36,.01],[2.39,.206,.7,3.93,.03],[2.83,-.09,.17,2.9,.08],[-2.53,-1.11,.68,1.56,.035],[1.48,-1.1275,.68,1.595,.01]],{obj,texture,anisotropy})

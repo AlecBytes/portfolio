@@ -1,12 +1,17 @@
 import * as T from 'three-office'
 import {cutWalnut,drawWalnut,layOut,oiled,shadeWalnut} from './walnut.js'
-import {buildSoftShade} from './softShade.js'
 // A black aluminum window with four panes, and its walnut sill. Everything is in the space of the window
 // wall, where x runs toward the open side of the room and z into it. The face of the wall is at WALL.
 //
 // From the wall to the glass, the frame steps back five times: a casing that stands proud of the wall, a
 // narrow dark channel, the sash, a sloped bead around each pane and a rubber seal.
 const WALL=.065,GLASS=-.006,MIDDLE=.58,HALF=1.375,LOW=1.06,HIGH=3.395
+// Shade on the wall around the casing and below the sill, for walls.js.
+export const windowShade=[
+ ...[MIDDLE-HALF,MIDDLE+HALF].map(x=>({left:x-.02,right:x+.02,low:1.1,high:HIGH+.01,soft:.05,strength:.6})),
+ {left:MIDDLE-HALF,right:MIDDLE+HALF,low:HIGH-.03,high:HIGH+.012,soft:.04,strength:.45},
+ {left:MIDDLE-1.42,right:MIDDLE+1.42,low:.93,high:1.05,soft:.1,strength:.62},
+]
 // How far in from the outside of the casing the sash ends, half the width of the dividers between the
 // panes, and how far the bead and the seal reach over each pane.
 const SASH=.084,BAR=.013,TRIM=.015,ACROSS=2.45
@@ -130,12 +135,6 @@ export function buildWindow(side,{obj,texture,anisotropy}){
  shadeWalnut(paint,sill,[[MIDDLE,.03,2*HALF+.01,.18,0]],x-sill.length/2,z-sill.depth/2,[[.1,.5,.01],[.03,.75,.002]])
  map.anisotropy=anisotropy
  obj(side,cutWalnut([sill],sill.wide,sill.tall),oiled(map),0,0,0)
-
- buildSoftShade(side,WALL+.0015,[
-  ...[MIDDLE-HALF,MIDDLE+HALF].map(x=>({left:x-.02,right:x+.02,low:1.1,high:HIGH+.01,soft:.05,strength:.6})),
-  {left:MIDDLE-HALF,right:MIDDLE+HALF,low:HIGH-.03,high:HIGH+.012,soft:.04,strength:.45},
-  {left:MIDDLE-1.42,right:MIDDLE+1.42,low:.93,high:1.05,soft:.1,strength:.62},
- ],{obj,texture})
 
  // The glass adds a little light and takes almost none away. It follows the view ray back into the room to
  // where the monitor, the sign and the shelf lights are, so they move across it as the room turns.
