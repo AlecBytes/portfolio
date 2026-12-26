@@ -24,6 +24,8 @@ import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
 import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
+import {buildDeskPad} from './deskPad.js'
+import {buildHandheld} from './handheld.js'
 import {buildKeyboard} from './keyboard.js'
 import {buildPopMouse} from './mouse.js'
 import {buildMasterMouse} from './masterMouse.js'
@@ -46,7 +48,7 @@ function material(c){if(c.isMaterial)return c;return mats[c]??=(c[0]=='!'?new T.
 function obj(p,g,c,x,y,z,w=1,h=1,d=1){let a=add(p,new T.Mesh(g,material(c)),x,y,z);a.scale.set(w,h,d);a.receiveShadow=true;a.castShadow=!a.material.isMeshBasicMaterial;return a}
 const box=(p,c,x,y,z,w,h,d)=>obj(p,cube,c,x,y,z,w,h,d),ball=(p,c,x,y,z,w,h,d)=>obj(p,orb,c,x,y,z,w,h,d),cyl=(p,c,x,y,z,r,h,r2=r)=>obj(p,new T.CylinderGeometry(r,r2,h,16),c,x,y,z)
 function rod(p,c,a,b,r){let v=new T.Vector3(...a),u=new T.Vector3(...b),mid=v.clone().lerp(u,.5),o=cyl(p,c,...mid,r,v.distanceTo(u));o.quaternion.setFromUnitVectors(new T.Vector3(0,1,0),u.sub(v).normalize());return o}
-function texture(w,h){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d'),new T.MeshBasicMaterial({map:tex})]}
+function texture(w,h,settings){let a=document.createElement('canvas');a.width=w;a.height=h;let tex=new T.CanvasTexture(a);tex.colorSpace=T.SRGBColorSpace;return [a.getContext('2d',settings),new T.MeshBasicMaterial({map:tex})]}
 // Drawings and photos that the room lights, unlike screens and signs, which glow.
 const printed=(map,color=0xffffff)=>new T.MeshStandardMaterial({map,color,roughness:.8})
 const dark='#241f32',black='#151524',silver='#9792a7',wood='#97513c',brown='#543035',cream='#fff1ce',purple='#7941ad',violet='!#cd89ff',mint='!#a5fba5',gold='#df9857',wall='#613953',hair='#291d2a',red='#b12736'
@@ -113,7 +115,7 @@ function flexHeadset(fit,spread){
   cup.rotation.z=-s*(.15-.1*fit)
  }
 }
-box(scene,dark,-.55,1.13,-.76,2.6,.025,.98)
+const padTop=buildDeskPad(scene,-.55,1.125,-.98,{group,obj,texture,printed,anisotropy:Math.min(8,renderer.capabilities.getMaxAnisotropy())})
 const targets=[]
 function target(n,p,x,y,z){let g=group(p,x,y,z);g.userData.id=n;targets.push(g);return g}
 // The headphones and both speakers turn the music on and off.
@@ -141,7 +143,10 @@ buildBooks(scene,-1.95,3.38,-2.075,{group,obj,box,texture})
 const shelves=group(scene,-2.6,0,-2.02)
 for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
 buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
-buildBilliard(shelves,2.9695,{group,obj,cyl,wood:brown,texture})
+// The handheld is on the left, where the 8 ball does not hide it in the opening view.
+buildBilliard(shelves,.2,2.9695,{group,obj,cyl,wood:brown,texture})
+const handheld=target(1,shelves,-.17,2.9695,-.01);handheld.rotation.y=-.44
+buildHandheld(handheld,{obj,box,group,texture,wood:brown})
 const cooper=target(8,shelves,0,2.446,.025)
 cooper.rotation.set(-.09,-.44,0,'YXZ')
 box(cooper,brown,0,0,0,.6,.67,.05)
@@ -171,7 +176,7 @@ box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
 const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 // The letters are left of the middle, so the keyboard stands a little to his right.
-const tapKey=buildKeyboard(scene,-.542,1.1425,-.593,{obj,group,texture})
+const tapKey=buildKeyboard(scene,-.542,padTop,-.593,{obj,group,texture})
 const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
 buildPopMouse(leftMouse,{obj,texture})
 buildMasterMouse(rightMouse,{obj,group,texture})
@@ -219,13 +224,11 @@ buildMasterMouse(rightMouse,{obj,group,texture})
  obj(device,new T.ShapeGeometry(rounded(.264,.549,.048)),'!#040405',0,0,.0175)
  obj(device,panel,face,0,0,.018)
 }
-const showTime=buildWatch(target(13,scene,-1.36,1.315,-1.23),{obj,box,cyl,group,texture,printed,wood,strap:brown})
-let game=target(1,scene,-.41,1.32,-1.22);game.rotation.x=-.22
-box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
-for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
-for(let x of [.044,.094])ball(game,red,x,x-.15,.053,.021,.021,.016)
-// Turned slightly toward the opening view.
-const pad=target(3,scene,.16,1.1425,-1.14);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
+// Along the back edge of the pad, clear of the phone in the opening view. 12 o'clock is on the right.
+const watch=target(13,scene,-.98,padTop,-1.595);watch.rotation.y=-pi/2
+const showTime=buildWatch(watch,{obj,box,cyl,group,texture,printed})
+// At the back of the desk pad, turned slightly toward the opening view.
+const pad=target(3,scene,.16,padTop,-1.57);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
 buildController(pad,{obj,box,ball,cyl,group,texture})
 // Latte at the near left corner of the desk.
 const drawSteam=buildLatte(scene,-2.67,1.125,-.55,{group,obj,texture,wood:brown,brass:gold})

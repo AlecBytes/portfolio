@@ -6,11 +6,11 @@ const R=.0885
 // real ball, so the 8 still reads at the size of the hero.
 const SPOT=.7
 
-// Stands on a small wooden cup. y is the top of the shelf.
-export function buildBilliard(parent,y,{group,obj,cyl,wood,texture}){
+// Stands on a small wooden cup. x is its place along the shelf, y the top of the shelf.
+export function buildBilliard(parent,x,y,{group,obj,cyl,wood,texture}){
  const rim=.04,height=.024
- cyl(parent,wood,0,y+height/2,.03,rim,height,.051)
- const billiard=group(parent,0,y+height+Math.sqrt(R*R-rim*rim),.03)
+ cyl(parent,wood,x,y+height/2,.03,rim,height,.051)
+ const billiard=group(parent,x,y+height+Math.sqrt(R*R-rim*rim),.03)
  billiard.rotation.set(-.28,-.84,0,'YXZ')
  const gloss={roughness:.16}
  obj(billiard,new T.SphereGeometry(R,48,32),new T.MeshStandardMaterial({color:'#100d19',...gloss}),0,0,0)

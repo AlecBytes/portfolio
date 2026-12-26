@@ -5,12 +5,14 @@ import * as T from 'three-office'
 export function buildController(pad,{obj,box,ball,cyl,group,texture}){
 const pi=Math.PI,S=.52/875,FACE=.036,X=x=>(x-478)*S,Y=y=>(685-y)*S
 const shell=new T.MeshStandardMaterial({color:'#4c32a8',roughness:.42}),gloss=new T.MeshStandardMaterial({color:'#121017',roughness:.2})
+// The dock is charcoal, so the purple controller stands out.
+const charcoal=new T.MeshStandardMaterial({color:'#2b2b32',roughness:.5})
 const rubber=new T.MeshStandardMaterial({color:'#1d1a22',roughness:.65}),glow=new T.MeshBasicMaterial({color:'#dcb8ff'}),white=new T.MeshBasicMaterial({color:'#e4edff'})
 const plain=mesh=>{mesh.castShadow=false;return mesh}
 // Faces the player, like every button here.
 const disc=(parent,color,x,y,z,r,depth,r2)=>{const o=plain(cyl(parent,color,x,y,z,r*S,depth,(r2??r)*S));o.rotation.x=pi/2;return o}
 
-box(pad,shell,0,.015,.004,668*S,.03,.142)
+box(pad,charcoal,0,.015,.004,668*S,.03,.142)
 const body=group(pad,0,.004,0);body.rotation.x=-.3
 
 // Right half, from the top edge around the grip to the arch over the dock.
@@ -97,10 +99,10 @@ const plate=(grow,x=0,y=685)=>{
  return shape
 }
 plain(obj(body,new T.ExtrudeGeometry(plate(9,24,628),{depth:.03,bevelEnabled:false}),gloss,0,0,.01))
-obj(body,new T.ExtrudeGeometry(plate(0),{depth:.04,bevelSize:.007,bevelThickness:.009,bevelOffset:-.007,bevelSegments:4}),shell,0,0,.012)
+obj(body,new T.ExtrudeGeometry(plate(0),{depth:.04,bevelSize:.007,bevelThickness:.009,bevelOffset:-.007,bevelSegments:4}),charcoal,0,0,.012)
 {
  const [stamp,logo]=texture(256,64);stamp.clearRect(0,0,256,64)
- stamp.fillStyle='#2f1d70';stamp.font='bold 46px Georgia, serif';stamp.textAlign='center';stamp.textBaseline='middle';stamp.fillText('8BitDo',128,34)
+ stamp.fillStyle='#8f8c9c';stamp.font='bold 46px Georgia, serif';stamp.textAlign='center';stamp.textBaseline='middle';stamp.fillText('8BitDo',128,34)
  logo.transparent=true;logo.depthWrite=false;logo.map.needsUpdate=true
  plain(obj(body,new T.PlaneGeometry(112*S,28*S),logo,X(478),Y(530),.0615))
 }
