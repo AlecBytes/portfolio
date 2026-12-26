@@ -19,8 +19,10 @@ import {buildSantaHat} from './santaHat.js'
 import {buildHair} from './hair.js'
 import {buildHand} from './hand.js'
 import {buildShirt} from './shirt.js'
-import {AHEAD,STAND_Z,STRETCH,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
+import {AHEAD,STAND_Z,STRETCH,WRIST,buildBreakHand,chairMoves,noReach,reachMoves} from './stretch.js'
 import {WALK_END,WALK_START,placeShoe,walkPose} from './walk.js'
+import {buildPutter} from './putter.js'
+import {BALL,LANE,SPOT,buildPutt} from './putt.js'
 import {buildShoe} from './shoe.js'
 import {buildChair} from './chair.js'
 import {buildController} from './controller.js'
@@ -354,7 +356,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
  const home=mouse.position.x,keyX=side*.195
  // The right mouse is taller and slopes down toward its buttons.
  const [rise,tip]=side>0?[.036,.2]:[.006,0]
- const V=T.Vector3,shoulder=sleeve.position,upper=.51,lower=.714
+ const V=T.Vector3,shoulder=sleeve.position,upper=.51,ARM=.714,gripPoint=new V()
  obj(sleeve,strand([[0,-.24,0],[0,-.37,0],[0,-upper,0]],[.101,.096,.086,.077],16),skin,0,0,0)
  const fore=group(man),palm=group(man)
  palm.scale.x=side
@@ -363,7 +365,7 @@ function mouseArm(sleeve,side,mouse,hip,knee){
  const fingers=buildHand(palm,{group,obj,sculpt,strand,joint,skin})
  const down=new V(0,-1,0),forward=new V(0,0,-1),axis=new V(),bend=new V(),elbow=new V()
  const breakHand=buildBreakHand(side,{man,torso,hip,knee})
- return (t,m,pose)=>{
+ return {palm,move(t,m,pose){
   const {rest}=m
   const {reach,dx,dz,click}=m.side===side?m:idleMouse
   mouse.position.set(home+dx,1.18,-.56+dz)
@@ -385,15 +387,11 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   })
   fingers[0].rotation.x-=.101*click*(1-free)
   if(pose.g){
-   const hold=side>0?pose.g.pickup:pose.g.carry
-   const f=side>0?.79:.89
-   gripPoint.set(-.036+.123*f,.185+1.59*f,.1+.47*f)
-   man.worldToLocal(club.localToWorld(gripPoint))
-   palm.position.lerp(gripPoint,hold)
-   palm.quaternion.slerp(gripTurn.setFromEuler(gripAngle.set(.08,-side*.65,side*1.42)),hold)
-   bend.lerp(axis.set(side*.63,-1,1),hold)
-   for(const digit of fingers)digit.rotation.x=T.MathUtils.lerp(hand.curl,-1.2,hold)
+   putt.moveHand(side,hand,shoulder)
+   palm.position.copy(hand.at);palm.quaternion.copy(hand.turn);bend.copy(hand.elbow)
+   for(const digit of fingers)digit.rotation.x=hand.curl
   }
+  for(const digit of fingers)digit.userData.tip.rotation.x=-1.35*hand.fist
   const {away,grab,join,cups,release}=pose.wear
   const hold=(side>0?grab:join)*(1-release),raised=(side>0?cups:join)*(1-release)
   if(side>0)palm.position.lerp(gripPoint.set(.86,1.25,-.17),away*(1-release))
@@ -409,9 +407,12 @@ function mouseArm(sleeve,side,mouse,hip,knee){
    palm.rotation.z=-side*1.45*raised
    for(const digit of fingers)digit.rotation.x=-.75*(hold-raised)+.25*raised
   }
+  // The forearm ends in the palm, or at the wrist when the hand bends there.
+  const heel=WRIST*hand.wrist,lower=ARM-heel
+  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),heel)
   axis.subVectors(palm.position,shoulder)
-  // A palm out of reach comes as close as the arm allows.
-  const distance=Math.min(axis.length(),upper+lower-.004),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
+  // A palm out of reach comes as close as the arm allows. It slows down first, or the elbow would snap.
+  const longest=upper+lower-.004,distance=longest-.012*Math.log1p(Math.exp((longest-axis.length())/.012)),along=(upper*upper-lower*lower+distance*distance)/(2*distance)
   axis.normalize()
   palm.position.copy(shoulder).addScaledVector(axis,distance)
   bend.x+=side*.5*raised;bend.z-=.35*raised
@@ -420,7 +421,8 @@ function mouseArm(sleeve,side,mouse,hip,knee){
   sleeve.quaternion.setFromUnitVectors(down,axis.subVectors(elbow,shoulder).normalize())
   fore.position.copy(elbow)
   fore.quaternion.setFromUnitVectors(forward,axis.subVectors(palm.position,elbow).normalize())
- }
+  palm.position.addScaledVector(axis.set(0,0,1).applyQuaternion(palm.quaternion),-heel)
+ }}
 }
 // Stagger the pauses, keeping motion tied to the room's pause-aware clock.
 const intervals=[16,22,14,19],period=intervals.reduce((a,b)=>a+b,0)
@@ -505,10 +507,10 @@ shadow(chair,-.01,.034,.24,2.12,1.61)
 shadow(scene,-.66,.037,-.33,4.6,1.13)
 for(let i of [-2.53,1.48])shadow(scene,i,.035,-.99,1.86,2.63)
 let turtleShade=shadow(scene,1,.036,1,.94,.68)
-let golfBall,ballShade,club,clubShade
+let green,golfBall,ballShade
 // Two-cup practice green parallel to the window wall.
 {
- const mat=group(scene,2.39,.024,.42)
+ const mat=green=group(scene,2.39,.024,.42)
  mat.rotation.y=pi // Cups at the desk, ball at the open edge.
  const turf='#338e53',edge='#125337',line='#e4f1ce'
  const lane=.35, rise=.19, run=.72, slope=Math.atan2(rise,run)
@@ -536,29 +538,16 @@ let golfBall,ballShade,club,clubShade
  platform.rotation.x=-pi/2
  box(mat,edge,0,.263,2.17,.71,.125,.036)
  for(let i=0;i<9;i++)box(mat,line,.35-(i%2?.026:.05),.038,-1.32+i*.28,i%2?.052:.1,.003,.014)
- ballShade=shadow(mat,-.15,.04,-1.24,.18,.17)
- golfBall=obj(mat,new T.IcosahedronGeometry(.055,2),'#fffaf0',-.15,.093,-1.24)
+ ballShade=shadow(mat,LANE,.04,SPOT,.18,.17)
+ golfBall=group(mat,LANE,.038+BALL,SPOT)
+ obj(golfBall,new T.SphereGeometry(BALL,24,16),new T.MeshStandardMaterial({color:'#fffaf0',roughness:.4}),0,0,0)
+ // A line to aim with, which shows how the ball rolls.
+ obj(golfBall,new T.TorusGeometry(BALL-.001,.003,6,32),purple,0,0,0).rotation.y=pi/2
 }
-// Blade putter resting on the floor between the green and the window wall.
-{
- club=target(10,scene,2.805,.024,1.67)
- const steel=new T.MeshStandardMaterial({color:0xdce4ef,metalness:.32,roughness:.25})
- const grip='#292138'
- clubShade=shadow(scene,2.805,.027,1.67,.25,.55)
- box(club,steel,0,.042,0,.102,.081,.356)
- box(club,dark,-.052,.043,0,.008,.055,.292)
- box(club,black,.051,.046,0,.048,.061,.26)
- box(club,cream,.022,.084,0,.101,.004,.012)
- rod(club,steel,[0,.08,.102],[0,.158,.102],.025)
- rod(club,steel,[0,.158,.102],[-.036,.185,.1],.023)
- const point=t=>[-.036+.123*t,.185+1.59*t,.1+.47*t]
- const hitArea=rod(club,new T.MeshBasicMaterial({visible:false}),point(0),point(1),.115)
- hitArea.castShadow=hitArea.receiveShadow=false
- rod(club,steel,point(0),point(.682),.017)
- rod(club,grip,point(.68),point(1),.037)
- for(const t of [.687,.956])rod(club,silver,point(t),point(t+.012),.038)
- rod(club,purple,point(.975),point(1.002),.041)
-}
+// The putter leans on the window wall beside the green.
+const club=target(10,scene,2.805,.028,1.67),clubShade=shadow(scene,2.805,.027,1.69,.24,.44)
+club.rotation.z=-.077
+buildPutter(club,{obj,box,rod,group})
 // Apricot Chi-Poo. Locks taper toward the ends of the coat.
 const pup=target(6,scene,-2.07,.033,1.26),ginger='#b8733e',honey='#de9e5f',milk='#f3c58b'
 pup.rotation.y=-.76
@@ -693,39 +682,16 @@ function placeHeadset({out,lift,over,fit,spread}){
 // One complete break. The work clock stops while the hands are away.
 // He gets up, walks over, putts, puts the club back and walks home.
 const PUTT=WALK_END+WALK_START
-const address=new T.Vector3(2.54,.061,1.83),gripPoint=new T.Vector3(),gripTurn=new T.Quaternion(),gripAngle=new T.Euler(),restClub=club.position.clone()
-const clubRest=club.quaternion.clone(),clubAim=new T.Quaternion().setFromAxisAngle(new T.Vector3(0,1,0),-pi/2)
+const putt=buildPutt({man,torso,head,hips,green,club,clubShade,ball:golfBall,ballShade})
 const stepCurve=(x,a,b)=>T.MathUtils.smoothstep(x,a,b)
 function golfPose(u){
- // He puts the club back the way he picked it up.
- const v=Math.min(u,18.4-u),step=(a,b)=>stepCurve(v,a,b)
- const pickup=step(5.83,6.58),carry=step(6.58,7.66),bend=step(5.79,6.56)
  const ready=stepCurve(Math.min(u,PUTT-u),2.14,2.78)
  const walk=u>WALK_START&&u<WALK_END?walkPose(u):null
  if(walk){
   man.rotation.y=walk.yaw
   man.position.set(walk.x+AHEAD*Math.sin(walk.yaw),0,walk.z+AHEAD*Math.cos(walk.yaw))
  }
- const load=stepCurve(u,8,8.56),swing=stepCurve(u,8.56,9.12),settle=stepCurve(u,9.48,10.16)
- const stroke=.145*load-.485*swing+.34*settle
- club.position.lerpVectors(restClub,address,carry)
- club.position.y+=.21*Math.sin(pi*carry)+.045*Math.abs(stroke)
- club.position.z+=.15*Math.sin(pi*carry)+stroke
- club.quaternion.slerpQuaternions(clubRest,clubAim,carry)
- club.rotateZ(stroke*.52)
- clubShade.visible=carry<.02
- club.updateMatrixWorld()
- man.updateMatrixWorld()
- const fraction=stepCurve(u,8.8,10.53)
- const progress=1-(1-fraction)**1.35
- const reset=stepCurve(u,12,12.45)
- const z=reset>0?-1.24:-1.24+3.167*progress
- const ground=.093+.19*T.MathUtils.clamp((z-.99)/.72,0,1)
- golfBall.position.set(-.15,ground-(reset>0?0:.18*stepCurve(u,10.4,10.68)),z)
- golfBall.scale.setScalar(reset>0?reset:1-stepCurve(u,10.52,10.69))
- ballShade.position.set(-.15,ground-.053,z)
- ballShade.scale.setScalar(golfBall.scale.x)
- return {ready,pickup,carry,bend,walk}
+ return Object.assign(putt.moveClub(u),{ready,walk})
 }
 
 let putting=false,breakTime=null,workOffset=0
@@ -761,7 +727,7 @@ function stretch(u,g){
  if(!walk){man.position.set(-.61,0,moves.seat);man.rotation.y=0}
  // Walking, the hips turn with the leading leg and drop on the side of the raised foot. The
  // shoulders turn the other way.
- hips.position.set(.035*weight,.87+.622*rise+.066*up-.085*(g?.bend??0),.14-(AHEAD+.16)*shift-.05*up)
+ hips.position.set(.035*weight,.87+.622*rise+.066*up-.12*(g?.crouch??0),.14-(AHEAD+.16)*shift-.05*up+.05*(g?.crouch??0))
  hips.rotation.set(0,.16*twist,.05*weight)
  man.updateMatrix()
  const [left,right]=legs.map(leg=>leg.plant(moves.tuck,walk,tiptoe))
@@ -772,7 +738,7 @@ function stretch(u,g){
  }
  for(const leg of legs)leg.bendLeg(walk)
  torso.position.set(hips.position.x,hips.position.y+.03,hips.position.z+.05)
- torso.rotation.set(-.18+.1*moves.press+.16*rise-.5*lean+.1*up-.49*(g?.bend??0)-.05*pace,-.15*twist,.13*sway-.025*weight)
+ torso.rotation.set(-.18+.1*moves.press+.16*rise-.5*lean+.1*up-(g?.lean??0)-.05*pace,1.1*(g?.swing??0)-.15*twist,.13*sway-.025*weight)
  return {...moves,reach,g}
 }
 // The wheel zooms toward zoomTarget. The monitor and the dog are framed whole.
@@ -1050,14 +1016,15 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  head.rotation.x=.164+.3*pose.lean+.2*up+.025*Math.sin(t*1.6);head.rotation.y=.52-.34*pose.rise+.065*Math.sin(t*.91)-.22*beat.side*beat.reach-1.4*beat.dx
  if(golf){
   head.rotation.y*=1-golf.ready
-  head.rotation.x-=.19*golf.ready+.28*golf.bend
-  head.rotation.y+=.53*(stepCurve(u,8.86,9.75)-stepCurve(u,10.8,11.5))
+  head.rotation.x-=.19*golf.ready
  }
  // His eyes stay on the way ahead while the shoulders swing.
  if(golf?.walk)head.rotation.y+=golf.walk.look-torso.rotation.y
  head.rotation.y=head.rotation.y*(1-wear.level)-.85*wear.look;head.rotation.x-=.3*wear.look
+ if(golf)putt.moveHead()
  placeHeadset(wear)
- for(const move of arms)move(work,beat,pose)
+ for(const {move} of arms)move(work,beat,pose)
+ putt.moveBall(arms[0].palm)
  // He blinks, and closes his eyes for the best part of a stretch.
  lids.forEach(l=>l.scale.y=(1-.96*Math.max(0,Math.cos(t*1.45+1))**260)*(1-.9*T.MathUtils.smoothstep(up,.6,1)))
  // The lap starts with the tortoise's head toward the opening view.

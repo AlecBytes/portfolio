@@ -12,7 +12,7 @@ const route=(x1,z1,x2,z2)=>new T.CubicBezierCurve(new V(-.61,STAND_Z),new V(x1,z
 const STAND=.28,WALK=.15
 
 // A smooth line through [time, value] pairs that never overshoots and stops at both ends.
-function track(keys){
+export function track(keys){
  const slope=keys.slice(1).map(([t,v],i)=>(v-keys[i][1])/(t-keys[i][0]))
  const speed=keys.map((_,i)=>{const a=slope[i-1]??0,b=slope[i]??0;return a*b>0?2*a*b/(a+b):0})
  return u=>{
@@ -54,7 +54,9 @@ function plan(path,from,to,isBack,first,last,steps){
 // The turning steps are placed so that the shoes never touch, his legs
 // clear the chair and his hands clear the desk. Check all three again if you move one.
 const OUT=plan(route(.38,.23,1,.72),2.73,5.95,false,0,-90,[[1,.13,-70],[-1,.4,-110,.31],[1,.59],[-1,.79],[1,1],[-1,1]])
-const BACK=plan(route(.36,.2,.57,.87),12.4,16.4,true,-90,0,[[-1,.12,15],[1,.12,20],[-1,.32,63],[1,.5],[-1,.74,40],[1,.76,37],[-1,1],[1,1]])
+// He sets off as he lets go of the putter.
+const LEAVE=14.95
+const BACK=plan(route(.36,.2,.57,.87),LEAVE,LEAVE+4,true,-90,0,[[-1,.12,15],[1,.12,20],[-1,.32,63],[1,.5],[-1,.74,40],[1,.76,37],[-1,1],[1,1]])
 export const WALK_START=OUT.from,WALK_END=BACK.to
 
 const newFoot=()=>({x:0,y:0,z:0,yaw:0,pitch:0,air:0})
@@ -76,7 +78,7 @@ function moveFoot(foot,{from,start,moves,beat},side,u){
 }
 // u is the time since the putt began. Every value is relative to the room, except swing and twist.
 export function walkPose(u){
- const trip=u<9?OUT:BACK,{feet,swing}=walk
+ const trip=u<BACK.from?OUT:BACK,{feet,swing}=walk
  const s=trip.along(u),p=trip.path.getPointAt(trip.isBack?1-s:s)
  walk.x=p.x;walk.z=p.y;walk.yaw=trip.turn(u)
  // The head turns first.
