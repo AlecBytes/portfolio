@@ -17,6 +17,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Colors, brightness and sun position for each hour | `scene/daylight.js` |
 | Lights, sun and moon through the window, reflections and color response | `scene/lighting.js`, with beams and dust in `scene/sunbeams.js` |
 | Watch, its hands and the time panel | `scene/watch.js`, `OfficeClock.jsx`, with shared times in `time.js` |
+| Clock below the family picture, and its glow | `scene/wallClock.js` |
 | Alec's hair, and how the headphones press it down | `scene/hair.js` |
 | Alec's hands, shirt and sneakers | `scene/hand.js`, `scene/shirt.js`, `scene/shoe.js` |
 | How Alec gets up, stretches and sits down | `scene/stretch.js` |
@@ -24,6 +25,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Santa hat in December | `scene/santaHat.js` |
 | Red-footed tortoise and its walk | `scene/tortoise.js` |
 | Studio speakers and how they follow the music | `scene/speakers.js`, with levels from [musicLevels.js](../../src/components/musicLevels.js) |
+| Lights on the headphones | `scene/headphoneLights.js`, with the same levels |
 | Monitor code and coding agent | `scene/algorithms.js`, `scene/agent.js` |
 | Santa's sleigh in December | `scene/sleigh.js`, shown by the window in `scene/view.js` |
 | Lake, sky, rain, birds and fireflies outside | `scene/view.js`, `scene/weather.js` |
@@ -58,7 +60,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
 - The room opens at the visitor's local time and follows their clock, which never leaves the browser. The still is always the night, at 10:08 PM, and fades into the live room. Visitors with reduced motion or without WebGL 2 keep that night still in the hero.
-- Clicking the watch, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- Clicking the watch or the wall clock, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
+- The wall clock shows the same time as the watch. Its numerals, marks and hands light up as the sun goes down and fade at sunrise, following `glow` in `daylight.js`. They glow without a light of their own, so the clock costs almost nothing to draw.
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
 - Only one light casts shadows, because each shadow redraws the room every frame and slows every pixel. By day it is the sun and at night the lamp. They trade places at sunrise and sunset, when both shadows have faded out. Lights are never added or removed, so nothing compiles again.
 - The sun and moon shine a picture of the window panes into the room. Update `panes` in `lighting.js` if the window moves. The sun crosses the view from left to right, so it lands on the floor in the morning and on the guitar in the evening.
@@ -69,18 +72,19 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - The room starts with the small pictures in [public/office/small](../../public/office/small), which are as sharp as the hero can show. The expanded view replaces them with the full ones after its move. If you change a picture, make its small copy again as WebP at quality 80: 640 pixels wide for the lake and 384 for the framed pictures.
 - Use `texture` alone for things that glow, and `printed` for drawings and photos that the room should light.
 - Alec wears his headphones while the site is silent and hangs them under the desk while music plays. `useIsMuted` in [Sound](../../src/components/Sound.jsx) decides, so volume 0 counts as silent and music waiting for the violin does not. He finishes a stretch or putt first. While paused, they change place at once.
+- Clicking the headphones or a speaker turns the site music on, or off if it is playing, and he takes the headphones off or puts them on. It works like the sound button, and also brings volume 0 back to 50. They count only where they can be seen, so a click on Alec never reaches the ones behind him.
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
 - The keyboard is Alec's Keychron K2 Wireless with 84 keys, at the same scale as the mice. In `keyboard.js`, a star marks a black key.
 - His fingers tap the keys while he types, and rest while a hand is on a mouse. The eight keys under them move too, so keep his hands over the home row when moving the keyboard.
 - To get up he first pushes the chair back, with his palms on the desk and his feet planted until his arms and legs are nearly straight. Then he tucks his feet in, pushes off his thighs and stands close to the desk. He sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. The walk starts and ends where he stands, so moving `STAND_Z` or the chair needs new footprints. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.
 - His walk to the putter is planned as footprints in `walk.js`. A planted foot never slides, and his hips, shoulders and arms follow his feet. He walks between the desk and the chair, and back on a wider route with steps of their own. Both ends must match the pose at the chair and at the ball.
 - Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
-- The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second.
+- The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second. The lights on the headphones follow the same levels while they hang under the desk, out of sight from the opening view. While he wears them the site is silent, and they follow the liveliest part of the same track, as if only he could hear it. That needs the levels file, about 20 KB, once the room moves, but never the MP3. With reduced motion they glow without moving. After changing the lights, check that none flashes more than twice a second anywhere in the track.
 - The violin recording loads and plays only on request, and stops when the story or office closes. Site music waits while the recording plays. The sound button moves into the overlay through `SoundSlot`, because the modal dialog covers the page's own button. Use `holdMusic` from [Sound](../../src/components/Sound.jsx) for any new audio.
 
 ## Change the music
 
-The speakers follow a file that belongs to one track. After replacing the MP3 in [public/audio](../../public/audio), open [music-levels.html](../../scripts/music-levels.html) in a browser, choose the new MP3 and save the JSON beside it. Then update both paths in [Sound](../../src/components/Sound.jsx).
+The speakers follow a file that belongs to one track. After replacing the MP3 in [public/audio](../../public/audio), open [music-levels.html](../../scripts/music-levels.html) in a browser, choose the new MP3 and save the JSON beside it. Then update both paths and `LIVELY`, the part the worn headphones follow, in [Sound](../../src/components/Sound.jsx).
 
 ## Refresh the poster
 

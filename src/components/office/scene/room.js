@@ -5,12 +5,14 @@ import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
 import {buildWatch} from './watch.js'
+import {buildWallClock} from './wallClock.js'
 import {buildLesPaul} from './guitar.js'
 import {buildBaseball} from './baseball.js'
 import {buildBilliard} from './billiard.js'
 import {buildBooks} from './books.js'
 import {buildComputer} from './computer.js'
 import {buildSpeakers} from './speakers.js'
+import {buildHeadphoneLights} from './headphoneLights.js'
 import {buildViolin} from './violin.js'
 import {buildTortoise} from './tortoise.js'
 import {buildSantaHat} from './santaHat.js'
@@ -29,9 +31,10 @@ import {buildLighting} from './lighting.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
+// mute turns the site music off, or on when it receives false.
 // onInput runs when a visitor changes the room, which may not be drawing at the time.
 // onTime receives the time to show in minutes, and whether a whole day is playing.
-export function createRoom({select,assets,onInput,onTime}){
+export function createRoom({select,mute,assets,onInput,onTime}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 // Reading shader errors makes the page wait for the graphics card, so only development does it.
@@ -69,7 +72,7 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
  box(hook,dark,0,-.085,0,.069,.14,.057)
  box(hook,dark,0,-.145,.082,.085,.039,.21)
  box(hook,dark,0,-.119,.174,.085,.075,.036)
- const shell='#534962',pad='#171525',accent='#a879ee'
+ const shell='#534962',pad='#171525'
  function band(radius,width,start,end,color){
   const arc=new T.Mesh(new T.TorusGeometry(radius,width,8,32,end-start),material(color))
   arc.rotation.z=start;arc.scale.z=1.8;arc.castShadow=true
@@ -77,7 +80,6 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
  }
  band(.248,.021,0,pi,shell)
  band(.224,.011,.4,pi-.4,pad)
- band(.263,.006,.12,pi-.12,accent)
  for(const s of [-1,1]){
   const slider=group(headset)
   box(slider,silver,0,-.045,0,.025,.122,.055)
@@ -90,13 +92,13 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
   }
   layer(-.05,.116,.062,pad)
   layer(.007,.124,.058,shell)
-  layer(.041,.104,.012,accent)
   layer(.058,.095,.029,black)
   layer(.076,.066,.009,shell)
   const cushion=obj(cup,new T.TorusGeometry(.088,.03,8,24),pad,-s*.079,0,0)
   cushion.rotation.y=pi/2;cushion.scale.y=1.2
  }
 }
+const lightHeadphones=buildHeadphoneLights({band:headsetBand,cups:headsetSides},{obj,texture})
 // Alec wears a Santa hat all December, by the visitor's calendar, unless the visitor takes it off.
 const hasHat=isDecember()
 let isHatOn=hasHat
@@ -114,6 +116,9 @@ function flexHeadset(fit,spread){
 box(scene,dark,-.55,1.13,-.76,2.6,.025,.98)
 const targets=[]
 function target(n,p,x,y,z){let g=group(p,x,y,z);g.userData.id=n;targets.push(g);return g}
+// The headphones and both speakers turn the music on and off.
+const MUSIC=14
+headset.userData.id=MUSIC;targets.push(headset)
 let screen=target(0,scene,-.67,2.01,-1.76)
 box(screen,black,0,-.46,-.09,.105,.85,.11)
 const [code,display]=texture(1024,384)
@@ -164,7 +169,7 @@ const lesPaul=group(scene,1.78,2.36,-2.222)
 buildLesPaul(lesPaul,{obj,box,cyl,rod,group,texture})
 box(lesPaul,wood,0,1.03,-.008,.2,.27,.03)
 for(const j of [-1,1])rod(lesPaul,dark,[j*.062,.965,0],[j*.062,.99,.17],.018)
-const updateSpeakers=buildSpeakers(scene,[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
+const updateSpeakers=buildSpeakers((...at)=>target(MUSIC,scene,...at),[[-2.5,1.125,-1.6,0],[1.2,1.125,-1.55,-.25]],{obj,box,cyl,group})
 // The letters are left of the middle, so the keyboard stands a little to his right.
 const tapKey=buildKeyboard(scene,-.542,1.1425,-.593,{obj,group,texture})
 const leftMouse=group(scene,-1.48,1.18,-.56),rightMouse=group(scene,.23,1.18,-.56)
@@ -483,6 +488,7 @@ box(photo,cream,0,0,.076,1.19,.93,.012)
 const print=loader.load(pictures.family.small)
 print.colorSpace=T.SRGBColorSpace;print.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 obj(photo,new T.PlaneGeometry(1.075,.81),printed(print),0,0,.087)
+const showClock=buildWallClock(target(13,side,-1.52,1.87,.065),{group,obj,cyl,texture,printed})
 // Soft contact shadows, which reach past the floor and never take a click, and woven rug
 const [shade,shadeMat]=texture(128,128),falloff=shade.createRadialGradient(64,64,0,64,64,64)
 falloff.addColorStop(0,'rgba(22,9,27,.72)');falloff.addColorStop(1,'rgba(26,9,22,0)')
@@ -772,7 +778,20 @@ let zoomTarget=null
 let yaw=-.96,pitch=.29,zoom=1,start,drag,ray=new T.Raycaster(),w=0,h=0
 let host=null,isExpanded=false,inset={top:0,right:0,bottom:0,left:0}
 const clampYaw=v=>T.MathUtils.clamp(v,-1.42,.02),clampPitch=v=>T.MathUtils.clamp(v,.13,1.13),clampZoom=v=>T.MathUtils.clamp(v,.75,8)
-function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam);let o=ray.intersectObjects(targets,true)[0]?.object;while(o&&o.userData.id===undefined)o=o.parent;return o?.userData.id}
+function hit(e){let r=canvas.getBoundingClientRect();ray.setFromCamera({x:2*(e.clientX-r.left)/r.width-1,y:1-2*(e.clientY-r.top)/r.height},cam)
+ let clear=null
+ for(const {object,distance} of ray.intersectObjects(targets,true)){
+  let o=object;while(o.userData.id===undefined)o=o.parent
+  // Alec often sits in front of the headphones and speakers. A click on him should not start music.
+  if(o.userData.id===MUSIC&&distance>(clear??=clearDistance()))continue
+  return o.userData.id
+ }
+}
+// How far the ray gets before something solid stops it.
+function clearDistance(){
+ const isSolid=o=>{if(!o.isMesh||o.material.transparent||o.material.visible===false)return false;while(o?.visible)o=o.parent;return !o}
+ return (ray.intersectObjects(scene.children,true).find(({object})=>isSolid(object))?.distance??Infinity)+.01
+}
 // Small objects are hard to tap, so a finger that misses gets the nearest one around it.
 function hitNear(e){
  let index=hit(e)
@@ -789,6 +808,8 @@ function isOnRoom(e){
 }
 const contacts=new Map()
 let panX=0,panY=0,pendingTap=null,isTouch=false
+// A returning visitor's first touch may start their music before the click arrives.
+let mutedAtPress=true
 // The view that a visitor left, easing back to the opening view in the hero.
 let settling=null
 function settle(delta){
@@ -812,12 +833,14 @@ function turnTo(toYaw,toPitch){
 function zoomBy(factor){
  zoom=clampZoom(zoom*factor);settling=null
 }
-function activate(i){
+// mutedBefore is whether the site was silent when the visitor pressed.
+function activate(i,mutedBefore=isMuted){
  if(i===9||i===10){
   startBreak(i)
  }
  else if(i===6)affection=clock
  else if(i===12)lighting.toggleLamp()
+ else if(i===MUSIC)mute(!mutedBefore)
  else if(i!=null)select(i)
  onInput()
 }
@@ -835,7 +858,7 @@ function beginOrbit(e){
  start=[e.clientX,e.clientY,yaw,pitch]
 }
 canvas.onpointerdown=e=>{
- isTouch=e.pointerType!=='mouse'
+ isTouch=e.pointerType!=='mouse';mutedAtPress=isMuted
  drag=contacts.size>0
  // In the hero, swipes and pinches belong to the page. Only a mouse turns the room.
  if(!isExpanded&&(isTouch||e.button))return
@@ -848,7 +871,7 @@ canvas.onpointerdown=e=>{
 canvas.onpointermove=e=>{
  if(!contacts.has(e.pointerId)){
   if(contacts.size||e.pointerType==='touch')return
-  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day'][index]||''
+  let index=hit(e);canvas.style.cursor=index==null?'grab':'pointer';canvas.title=['Portfolio','ROMnomicon','Aligner Tray Tracker','MinPoke','GitHub','Red-footed tortoise','Pet the Chi-Poo',null,'Cooper','Take a stretch break','Practice a putt','My musical background','Turn the lamp on or off','Set the time of day',isMuted?'Turn the music on':'Turn the music off'][index]||''
   return
  }
  const before=contacts.size===2?pair():null
@@ -871,7 +894,7 @@ function release(e){
  if(!contacts.delete(e.pointerId))return
  if(contacts.size===1)beginOrbit(contacts.values().next().value)
  if(!isExpanded||contacts.size||drag||e.type!=='pointerup')return
- if(e.pointerType!=='touch'){activate(hit(e));return}
+ if(e.pointerType!=='touch'){activate(hit(e),mutedAtPress);return}
  const x=e.clientX,y=e.clientY
  if(pendingTap&&Math.hypot(x-pendingTap.x,y-pendingTap.y)<32){
   cancelTap();resetView();return
@@ -879,7 +902,7 @@ function release(e){
  cancelTap()
  const index=hitNear(e)
  // Preserve the direct touch gesture for mobile audio autoplay.
- if(index===11){activate(index);return}
+ if(index===11||index===MUSIC){activate(index,mutedAtPress);return}
  pendingTap={x,y,timer:setTimeout(()=>{
   pendingTap=null
   if(isExpanded&&!contacts.size)activate(index)
@@ -892,7 +915,7 @@ canvas.onclick=e=>{
  if(isExpanded)return
  const index=drag?undefined:isTouch?hitNear(e):hit(e)
  if(drag||index!==undefined||isOnRoom(e))e.preventDefault()
- if(index!==undefined)activate(index)
+ if(index!==undefined)activate(index,mutedAtPress)
 }
 function zoomWheel(e){
  e.preventDefault()
@@ -991,7 +1014,7 @@ function advanceClock(delta,motionOn){
  tellTime()
 }
 let old=-1
-function render(t,agentTime,delta,motionOn,music){
+function render(t,agentTime,delta,motionOn,music,inHeadphones){
  if(!host?.clientHeight)return
  settle(delta)
  if(w!==host.clientWidth||h!==host.clientHeight)measure()
@@ -1046,11 +1069,13 @@ function render(t,agentTime,delta,motionOn,music){
  const look=daylightAt(hour)
  if(isDaylit(hour))loadDay()
  showTime(hour,second)
+ // The clock lights up as the sun goes down.
+ showClock(hour,second,T.MathUtils.smoothstep(look.glow,.42,.92))
  view.update(look,t,delta,motionOn,yaw,pitch)
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  animateDog(t)
  drawSteam(t,yaw)
- updateSpeakers(music,!isMuted,delta,motionOn)
+ lightHeadphones(updateSpeakers(music,!isMuted,delta,motionOn),inHeadphones,delta,motionOn,cam)
  renderer.render(scene,cam)
 }
 const lighting=buildLighting(scene,renderer,{texture,bulb})
