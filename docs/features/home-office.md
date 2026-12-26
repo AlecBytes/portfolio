@@ -13,6 +13,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Computer under the desk, its parts, lights and fans | `scene/computer.js` |
 | Latte, its cup and steam | `scene/latte.js` |
 | Desk pad and its print | `scene/deskPad.js` |
+| Purple GKD Pixel 2, which opens ROMnomicon | `scene/handheld.js` |
 | Keyboard, its key colors and legends | `scene/keyboard.js` |
 | Game controller on its dock, the left mouse and the right mouse | `scene/controller.js`, `scene/mouse.js`, `scene/masterMouse.js` |
 | Colors, brightness and sun position for each hour | `scene/daylight.js` |
@@ -77,6 +78,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - His hair flattens under the headphone band as it comes down, and springs back when he takes it off. If you change the band in `flexHeadset`, match `BAND_MIDDLE` and `BAND_ROOM` in `hair.js`.
 - The desk pad is Alec's LTT Northern Lights pad, 900 mm wide at the same scale as the keyboard and mice. `deskPad.js` draws its print in code from a photo, so there is no picture to download. Place anything that stands on it from `padTop`.
 - The watch lies along the back edge of the pad with its bracelet open. It is 40 mm wide at the same scale, so an invisible box around it makes it easier to click.
+- The controller stands at the back of the pad, below the monitor. Its dock is charcoal so that the purple controller stands out.
+- The purple GKD Pixel 2 stands on the middle shelf, left of the 8 ball so that the ball does not hide it in the opening view. It is 81 by 63 by 17 mm at the scale of the desk, drawn from the maker's picture of it, and has the same kind of box around it. Its back and bottom are bare, because the room never turns far enough to show them.
 - The keyboard is Alec's Keychron K2 Wireless with 84 keys, at the same scale as the mice. In `keyboard.js`, a star marks a black key.
 - His fingers tap the keys while he types, and rest while a hand is on a mouse. The eight keys under them move too, so keep his hands over the home row when moving the keyboard.
 - To get up he first pushes the chair back, with his palms on the desk and his feet planted until his arms and legs are nearly straight. Then he tucks his feet in, pushes off his thighs and stands close to the desk. He sits down the same way in reverse. The putt shares these moves, so check both after changing `chairMoves`. The walk starts and ends where he stands, so moving `STAND_Z` or the chair needs new footprints. Standing, he stretches with laced hands overhead, clear of the headphones and the Santa hat.

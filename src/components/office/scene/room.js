@@ -25,6 +25,7 @@ import {buildShoe} from './shoe.js'
 import {buildController} from './controller.js'
 import {buildLatte} from './latte.js'
 import {buildDeskPad} from './deskPad.js'
+import {buildHandheld} from './handheld.js'
 import {buildKeyboard} from './keyboard.js'
 import {buildPopMouse} from './mouse.js'
 import {buildMasterMouse} from './masterMouse.js'
@@ -142,7 +143,10 @@ buildBooks(scene,-1.95,3.38,-2.075,{group,obj,box,texture})
 const shelves=group(scene,-2.6,0,-2.02)
 for(const y of [3.46,2.94,2.08])box(shelves,wood,0,y,0,.8,.059,.45)
 buildBaseball(shelves,3.4895,{group,obj,cyl,wood:brown,red})
-buildBilliard(shelves,2.9695,{group,obj,cyl,wood:brown,texture})
+// The handheld is on the left, where the 8 ball does not hide it in the opening view.
+buildBilliard(shelves,.2,2.9695,{group,obj,cyl,wood:brown,texture})
+const handheld=target(1,shelves,-.17,2.9695,-.01);handheld.rotation.y=-.44
+buildHandheld(handheld,{obj,box,group,texture,wood:brown})
 const cooper=target(8,shelves,0,2.446,.025)
 cooper.rotation.set(-.09,-.44,0,'YXZ')
 box(cooper,brown,0,0,0,.6,.67,.05)
@@ -223,12 +227,8 @@ buildMasterMouse(rightMouse,{obj,group,texture})
 // Along the back edge of the pad, clear of the phone in the opening view. 12 o'clock is on the right.
 const watch=target(13,scene,-.98,padTop,-1.595);watch.rotation.y=-pi/2
 const showTime=buildWatch(watch,{obj,box,cyl,group,texture,printed})
-let game=target(1,scene,-.41,padTop+.195,-1.22);game.rotation.x=-.22
-box(game,purple,0,0,0,.28,.39,.08);box(game,dark,0,.063,.047,.225,.18,.015)
-for(let a of [0,pi/2])box(game,black,-.071,-.09,.053,.03,.096,.018).rotation.z=a
-for(let x of [.044,.094])ball(game,red,x,x-.15,.053,.021,.021,.016)
-// Turned slightly toward the opening view.
-const pad=target(3,scene,.16,padTop,-1.14);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
+// At the back of the desk pad, turned slightly toward the opening view.
+const pad=target(3,scene,.16,padTop,-1.57);pad.rotation.y=-.3;pad.scale.setScalar(2/3)
 buildController(pad,{obj,box,ball,cyl,group,texture})
 // Latte at the near left corner of the desk.
 const drawSteam=buildLatte(scene,-2.67,1.125,-.55,{group,obj,texture,wood:brown,brass:gold})
