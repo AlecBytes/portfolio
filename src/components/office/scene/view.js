@@ -26,6 +26,7 @@ const sleigh=isDecember()?buildSleigh(texture,uniforms.sleigh.value):null
 if(sleigh)uniforms.sleighPicture.value=sleigh.map
 const shine=T.MathUtils.lerp(.6,1,lit)
 uniforms.painting.value=picture(loader,pictures.pond.small)
+let isDisposed=false
 let isLoaded=false,isDrawn=false,isSharp=false,shown=0
 const material=new T.ShaderMaterial({
  uniforms,
@@ -120,6 +121,23 @@ const [paint,layer]=texture(768,640)
 layer.transparent=true;layer.depthWrite=false
 obj(side,pane,layer,.58,2.21,-.012)
 
+// Animals that come by now and then. Their code is not part of the page's download. Each is fetched
+// once it is due, after wait seconds in which it could have come.
+const wildlife=[
+ {wait:15,load:()=>import('./cranes.js'),canCome:look=>look.isDay&&shown===1},
+ {wait:20,load:()=>import('./gators.js'),canCome:()=>true},
+]
+function updateWildlife(look,delta,motionOn){
+ for(const animal of wildlife){
+  if(animal.live)animal.live.update(look,shown,delta,motionOn)
+  else if(motionOn&&animal.canCome(look)&&(animal.wait-=delta)<=0){
+   // Also how long to wait before asking again, if it fails.
+   animal.wait=60
+   animal.load().then(({build})=>{if(!isDisposed)animal.live??=build(side,{obj,texture})}).catch(()=>{})
+  }
+ }
+}
+
 let last=''
 return {
  // Until the day picture arrives, or if it cannot, the window keeps the night. It skips the shared
@@ -144,6 +162,7 @@ return {
   if(isNew)shown=motionOn&&isDrawn?Math.min(1,shown+delta/.6):1
   isDrawn=true
   sleigh?.update(look,delta,motionOn,wide*across)
+  updateWildlife(look,delta,motionOn)
   const key=t+' '+look.hour
   if(!isNew&&last===key)return
   last=key
@@ -160,6 +179,6 @@ return {
   weather(paint,t,{night:1-shown*(1-look.night),day,dusk})
   layer.map.needsUpdate=true
  },
- dispose(){moonFace.dispose();sleigh?.map.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
+ dispose(){isDisposed=true;for(const {live} of wildlife)live?.dispose();moonFace.dispose();sleigh?.map.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
 }
 }
