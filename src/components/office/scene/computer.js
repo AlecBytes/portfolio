@@ -121,21 +121,19 @@ const kit=group(wall,-.735,-.0125,0),TOP=.83;kit.scale.setScalar(1.1)
  }
 }
 
-// Liquid cooler. Its round screen shows a wizard hat, and a mint arc circles it.
+// Liquid cooler. Its round screen shows the site icon, </>, and a mint arc circles it.
 const pump=group(kit,-.355,.54,.016)
 disk(pump,graphite,0,0,.035,.088,.07);disk(pump,trim,0,0,.073,.09,.01)
 {
  const [c,screen]=texture(256,256)
- c.fillStyle='#0d0817';c.fillRect(0,0,256,256)
- const hat=c.createLinearGradient(80,40,180,200);hat.addColorStop(0,'#d59bff');hat.addColorStop(1,'#7b35d6')
- c.fillStyle=hat;c.beginPath();c.moveTo(80,172)
- for(const curve of [[108,120,116,78],[128,44,172,56],[150,66,152,92],[158,136,178,172]])c.quadraticCurveTo(...curve)
- c.closePath();c.fill()
- c.beginPath();c.ellipse(128,180,84,18,0,0,2*pi);c.fill()
- c.fillStyle='#a5fba5';c.beginPath();c.moveTo(84,164);c.quadraticCurveTo(128,180,174,164);c.lineTo(179,177);c.quadraticCurveTo(128,194,78,177);c.closePath();c.fill()
- c.fillStyle='#ffe08a';c.beginPath()
- for(let i=0;i<10;i++){const r=i%2?7:17,a=i*pi/5-pi/2;c.lineTo(133+r*Math.cos(a),122+r*Math.sin(a))}
- c.fill();screen.map.anisotropy=8
+ c.fillStyle='#0d0716';c.fillRect(0,0,256,256)
+ // Traced from favicon.ico, whose largest size is too small to use here. Scaled to clear the arc.
+ c.translate(128,128);c.scale(.9,.9);c.translate(-128,-132)
+ c.strokeStyle='#c685ff';c.lineWidth=22;c.beginPath()
+ for(const [end,tip] of [[84,37],[172,219]]){c.moveTo(end,84);c.lineTo(tip,132);c.lineTo(end,180)}
+ c.stroke()
+ c.fillStyle='#56f97f';c.beginPath();c.moveTo(139,57);c.lineTo(166,57);c.lineTo(117,207);c.lineTo(90,207);c.fill()
+ screen.map.anisotropy=8
  part(pump,new T.CircleGeometry(.08,40),screen,0,0,.079)
 }
 const arc=part(pump,new T.TorusGeometry(.076,.0045,8,48,pi*1.35),mint,0,0,.08)

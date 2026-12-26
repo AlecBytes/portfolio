@@ -140,7 +140,7 @@ for(let i=0;i<15;i++){
  box(g,black,0,0,0,.206,1.15,.084)
  let geo=new T.PlaneGeometry(.199,1.06),uv=geo.attributes.uv;for(let k=0;k<4;k++)uv.setX(k,(i+uv.getX(k))/15);obj(g,geo,display,0,0,.046)
 }
-const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';sign.fillStyle='#bbffb8';sign.fillText('</>',46,105);sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
+const [sign,ink]=texture(1024,200);sign.fillStyle='#241b32';sign.fillRect(0,0,1024,200);sign.font='bold 135px sans-serif';sign.textBaseline='middle';sign.shadowBlur=18;sign.shadowColor='#df84ff';let signX=46;for(const [mark,color] of [['<','#c685ff'],['/','#bbffb8'],['>','#c685ff']]){sign.fillStyle=color;sign.fillText(mark,signX,105);signX+=sign.measureText(mark).width}sign.fillStyle='#efbafa';sign.fillText('Alec',358,105,275);sign.fillStyle='#bcffbc';sign.fillText('Bytes',638,105,355)
 box(scene,dark,-.77,3,-2.11,2.45,.55,.12);obj(scene,new T.PlaneGeometry(2.4,.49),ink,-.77,3,-2.04)
 // The bookshelf stops short of hiding the sign below it.
 box(scene,wood,-1.41,3.355,-2.06,1.32,.05,.33)
