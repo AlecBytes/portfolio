@@ -105,7 +105,7 @@ export default function Form() {
         <motion.textarea 
         variants={item}
         placeholder='message'{...register("message", {required:  'This field is required!', maxLength: {
-          value: 256,
+          value: 500,
           message: "Message should be less than 500 characters"
         }, minLength: {
           value: 10,
@@ -119,7 +119,7 @@ export default function Form() {
 
         <motion.input
           variants={item}
-          value="Cast your message!"
+          value="Send Message"
           className='px-10 py-4 rounded-md shadow-lg bg-primary hover:bg-primary/90 font-medium text-black focus:outline-none focus:ring-2 focus:ring-accent/50 cursor-pointer capitalize' 
           type="submit" 
         />
