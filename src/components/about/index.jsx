@@ -6,16 +6,22 @@ import Image from "next/image";
 import diplomaPic from "../../../public/diploma.webp"
 import gradPic2 from "../../../public/grad-photo-handShake.webp"
 
+const stats = [
+    ["10+", "years in the software industry"],
+    ["3.93", "GPA at UF (cum laude)"],
+    ["5+", "years in data migration"],
+]
+
 const AboutDetails = () => {
     return (
         <section aria-label="Career and education" className="home-container pt-6 pb-10">
-            <div className="grid grid-cols-12 gap-4 xs:gap-6 md:gap-8 w-full">
+            <div className="grid grid-cols-12 gap-x-4 xs:gap-x-6 md:gap-x-8 gap-y-10 md:gap-y-12 w-full">
 
-                <ItemLayout className={"col-span-full lg:col-span-8 row-span-3 flex-col items-start"}>
-                    <h2 className="text-xl md:text-2xl text-left w-full">
+                <ItemLayout isOpen className="graph-copy col-span-full lg:col-span-7 space-y-5">
+                    <h2 className="text-2xl md:text-3xl font-semibold text-accent">
                         Software Developer
                     </h2>
-                    <div className="font-light text-sm md:text-base space-y-4">
+                    <div className="md:text-lg text-foreground/90 space-y-4">
                         <p>
                             I&apos;m a software developer with a background in data migration, team leadership, and enterprise software implementation. I enjoy solving complex problems, designing intuitive applications, and building practical, maintainable software.
                         </p>
@@ -37,22 +43,13 @@ const AboutDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
-                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        10+ <sub className="font-semibold text-base">years in the software industry</sub>
-                    </p>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4 text-accent"}>
-                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        3.93 <sub className="font-semibold text-base">GPA at UF (cum laude)</sub>
-                    </p>
-                </ItemLayout>
-
-                <ItemLayout className={"col-span-full lg:col-span-4 text-accent"}>
-                    <p className="font-semibold w-full text-left text-2xl sm:text-5xl">
-                        5+ <sub className="font-semibold text-base">years in data migration</sub>
-                    </p>
+                <ItemLayout isOpen className="graph-copy col-span-full lg:col-span-4 lg:col-start-9 lg:self-center lg:justify-self-start grid grid-cols-3 lg:grid-cols-1 gap-4 lg:gap-12">
+                    {stats.map(([value, label]) => (
+                        <p key={label} className="font-semibold text-accent">
+                            <span className="block text-3xl sm:text-5xl lg:text-6xl">{value}</span>{" "}
+                            <span className="block mt-1 lg:mt-2 text-sm sm:text-base lg:text-lg leading-snug text-foreground">{label}</span>
+                        </p>
+                    ))}
                 </ItemLayout>
 
                 {/* <ItemLayout
@@ -127,58 +124,58 @@ const AboutDetails = () => {
                     </a>
                 </ItemLayout> */}
 
-                <ItemLayout className={"col-span-full"}>
-                    <SkillIcons />
+                <ItemLayout isOpen className="col-span-full space-y-4">
+                    <h2 className="on-graph w-fit text-2xl md:text-3xl font-semibold text-accent">
+                        Skills
+                    </h2>
+                    {/* Lines up the first and last icons with the page. Each has a margin of its own. */}
+                    <div className="-mx-[0.5%]">
+                        <SkillIcons />
+                    </div>
                 </ItemLayout>
 
-                <h2 className="on-graph col-span-full justify-self-start mt-4 text-2xl md:text-3xl font-semibold text-accent">
+                <h2 className="on-graph col-span-full justify-self-start -mb-6 md:-mb-8 text-2xl md:text-3xl font-semibold text-accent">
                     Education
                 </h2>
 
-                <ItemLayout className={"col-span-full lg:col-span-8 row-span-2 flex-col items-start"}>
+                <ItemLayout isOpen className="col-span-full lg:col-span-6">
                     <Image
                         src={diplomaPic}
                         alt="Bachelor of Science in Computer Science diploma, University of Florida, December 2024"
                         placeholder="blur"
                         loading="lazy"
-                        sizes="(min-width: 1024px) 66vw, 100vw"
-                        style={{
-                            width: '100%',
-                            height: 'auto',
-                            objectFit: 'contain',
-                        }}
+                        sizes="(min-width: 1024px) 50vw, 100vw"
+                        className="w-full h-auto rounded-lg"
                     />
-                    <a 
-                        href="https://services.student.ufl.edu/cediploma/?p=ceDiplomaValidate"
-                        target="_blank" 
-                        rel="noopener noreferrer"
-                        className="mt-4 hover:text-accent transition-colors"
-                    >
-                        <span className="underline text-base text-xs sm:text-lg">
+                </ItemLayout>
+
+                {/* Below the pictures on wide screens, so all three share one height. */}
+                <ItemLayout isOpen className="col-span-full lg:order-last lg:col-span-6 -mt-6 md:-mt-8 space-y-2">
+                    <p>
+                        <a
+                            href="https://services.student.ufl.edu/cediploma/?p=ceDiplomaValidate"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            className="on-graph underline sm:text-lg hover:text-accent transition-colors"
+                        >
                             UF Certified Electronic Credential Validation
-                        </span>
-                    </a>
-                    <p className="text-sm text-foreground/80">Credential ID available on request</p>
+                        </a>
+                    </p>
+                    <p className="on-graph w-fit text-sm text-foreground/80">Credential ID available on request</p>
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4"}>
-                    <div>
-                        <Image
-                            src={gradPic2}
-                            alt="Graduation Photo at University of Florida"
-                            placeholder="blur"
-                            loading="lazy"
-                            sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-                            style={{
-                                width: '100%',
-                                height: 'auto',
-                                objectFit: 'cover',
-                            }}
-                        />
-                    </div>
+                <ItemLayout isOpen className="col-span-full xs:col-span-6 lg:col-span-3">
+                    <Image
+                        src={gradPic2}
+                        alt="Graduation Photo at University of Florida"
+                        placeholder="blur"
+                        loading="lazy"
+                        sizes="(min-width: 1024px) 25vw, (min-width: 480px) 50vw, 100vw"
+                        className="w-full h-full object-cover rounded-lg"
+                    />
                 </ItemLayout>
 
-                <ItemLayout className={"col-span-full xs:col-span-6 lg:col-span-4"}>
+                <ItemLayout isOpen className="col-span-full xs:col-span-6 lg:col-span-3 flex items-center">
                     <GraduationWizard />
                 </ItemLayout>
 

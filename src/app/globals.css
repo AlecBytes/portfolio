@@ -203,6 +203,7 @@ main:has(> .home-hero){
 .home-hero-copy > h1,
 .on-graph,
 .page-card :is(h2, h3, sub),
+.graph-copy :is(h2, p),
 .office-title,
 .office-hint{
   text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
@@ -230,6 +231,18 @@ main:has(> .home-hero){
   @apply absolute -inset-x-4 -inset-y-3 -z-10 rounded-3xl pointer-events-none;
   background: rgb(var(--background) / 0.45);
   filter: blur(1rem);
+}
+
+/* Longer text straight on the graph, without a card. A higher number hides more of the graph. */
+.graph-copy{
+  @apply relative isolate;
+}
+
+.graph-copy::before{
+  content: "";
+  @apply absolute -inset-4 -z-10 rounded-3xl pointer-events-none;
+  background: rgb(var(--background) / 0.55);
+  filter: blur(2rem);
 }
 
 .home-hero-office{
