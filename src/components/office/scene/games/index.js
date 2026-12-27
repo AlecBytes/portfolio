@@ -1,8 +1,8 @@
 // The games Alec can play on the monitor. Each file downloads the first time its game is due, so a game
 // adds nothing to the page's first load. He starts with the first and takes the next one each time.
 //
-// To add a game, put its file in this folder, export createGame() from it and add a line below. createGame
-// returns:
+// To add a game, put its file in this folder, export createGame() from it and add a line below. glow
+// is the color that the game casts on him from the monitor. createGame returns:
 //  pad      what he does with the controller at this moment. gaming.js moves his thumbs, fingers and body
 //           from it, so a game must read the same pad to move its player. See newPad.
 //  reset()  back to the title screen, when he picks up or puts down the controller.
@@ -12,7 +12,8 @@
 //  step(dt) moves the game on by up to a tenth of a second. It is not called while the room is paused.
 //  draw(c)  draws the whole monitor in units of 1024×384 on a 2D canvas. It may be drawn at twice the size.
 export const games=[
- {name:'Neon Coast',load:()=>import('./racing.js')},
+ {name:'Neon Coast',glow:0xff86b8,load:()=>import('./racing.js')},
+ {name:'Shellcaster',glow:0x8fd0c8,load:()=>import('./shellcaster.js')},
 ]
 
 // steer and lift move the left stick from -1 to 1, right and up. gas and brake pull the triggers, from 0

@@ -1,4 +1,5 @@
 import {newPad} from './index.js'
+import {clamp,dice,lerp,picture,smooth} from './tools.js'
 // Neon Coast, a fictional arcade racer in the style of the eighties. The road is a list of flat strips that
 // are projected one by one, as those machines did. Alec drives it: driver() looks at the road and the
 // other cars and moves the controller, and the car follows only the controller. Distances are in meters,
@@ -7,9 +8,6 @@ const W=1024,H=384,HORIZON=172
 const STRIP=5,DRAWN=112,HALF=7.5,EYE=3.15,BEHIND=7.6,FOCUS=470
 const TOP=76,GEARS=[0,13,25,38,51,63],LAPS=2,RIVALS=7,GRIP=1.7,PUSH=7.4
 const {sin,cos,abs,min,max,floor,round,PI,exp,sign}=Math
-const clamp=(v,a=0,b=1)=>min(b,max(a,v)),lerp=(a,b,k)=>a+(b-a)*k,smooth=(v,a,b)=>{const k=clamp((v-a)/(b-a));return k*k*(3-2*k)}
-// The same sequence for the same seed, from 0 to 1.
-const dice=seed=>()=>{seed=seed*16807%2147483647;return seed/2147483647}
 
 // The course: strips in each part, how sharply it bends to the right, and how far it climbs in meters.
 // Bends and climbs add up to about nothing, so the sun stays in view and the lap joins up.
@@ -53,11 +51,6 @@ const paints=Object.fromEntries(Object.entries({
 }).map(([name,colors])=>[name,colors.map(fade)]))
 
 // Pictures are drawn once at the size they reach close up.
-function picture(w,h,draw,scale=1){
- const canvas=document.createElement('canvas');canvas.width=w*scale;canvas.height=h*scale
- const c=canvas.getContext('2d');c.scale(scale,scale);draw(c,w,h)
- return canvas
-}
 const shape=(c,color,points)=>{c.fillStyle=color;c.beginPath();for(let i=0;i<points.length;i+=2)c.lineTo(points[i],points[i+1]);c.closePath();c.fill()}
 const block=(c,color,x,y,w,h,r=0)=>{c.fillStyle=color;c.beginPath();c.roundRect(x,y,w,h,r);c.fill()}
 const shades=(c,x0,y0,x1,y1,...stops)=>{const g=c.createLinearGradient(x0,y0,x1,y1);stops.forEach(([at,color])=>g.addColorStop(at,color));return g}
@@ -182,6 +175,9 @@ const NAMES=['VEGA','KOI','LUX','FERN','EMBER','ION','VIOLA']
 const ordinal=n=>n+(['TH','ST','ND','RD'][n]??'TH')
 const clock=t=>floor(t/60)+':'+String(floor(t%60)).padStart(2,'0')+'.'+floor(t%1*10)
 
+// Races go on counting when he comes back to the game, so no two in a row are the same.
+let races=0
+
 export function createGame(){
  const pad=newPad(),fades=n=>min(FADES-1,floor((1-exp(-((n/DRAWN)**1.7)*2.6))*FADES))
  const sky=picture(W,HORIZON+60,drawSky),sunArt=picture(420,420,drawSun,1.5)
@@ -202,7 +198,7 @@ export function createGame(){
  // Where each strip is on the screen: the middle of the road, its height and the pixels in a meter.
  const sx=new Float32Array(DRAWN+2),sy=new Float32Array(DRAWN+2),ss=new Float32Array(DRAWN+2),rise=new Float32Array(DRAWN+2),clip=new Float32Array(DRAWN+2)
 
- let races=0,laps=LAPS,race=LAP*LAPS,random,state,time,raceTime,lapStart,best,place,finishedAs,message,messageLeft
+ let laps=LAPS,race=LAP*LAPS,random,state,time,raceTime,lapStart,best,place,finishedAs,message,messageLeft
  let at,x,v,gear,boost,boosting,shaking,cameraX,heading,view,slide,rivals
  // What the driver is thinking about.
  let myPose=2,lampsOn=false,target,decideIn,wobble,wobbleLeft,shiftLeft,slipIn
