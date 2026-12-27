@@ -1,10 +1,11 @@
 import Image from "next/image";
 import { skillIcons } from "@/app/data";
 
-// Shared by About and Resume. Render inside that page's ItemLayout.
+// Shared by About and Resume. Each icon has a margin of its own, so the negative one lines up the
+// first and last with the page.
 const SkillIcons = () => {
     return (
-        <ul aria-label="Skills" className="grid grid-cols-[repeat(15,minmax(0,1fr))] w-full">
+        <ul aria-label="Skills" className="grid grid-cols-[repeat(15,minmax(0,1fr))] -mx-[0.5%]">
             {skillIcons.map(([id, name]) => (
                 <li key={id} className="p-[7.3%]">
                     <Image

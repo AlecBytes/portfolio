@@ -1,7 +1,7 @@
 import Link from "next/link";
 import clsx from "clsx";
 
-const linkClass = "px-4 py-2 text-sm rounded-md border border-accent/30 hover:border-accent hover:text-accent focus-visible:text-accent transition-colors";
+const linkClass = "px-4 py-2 text-sm rounded-md border border-accent/30 bg-background/60 hover:border-accent hover:text-accent focus-visible:text-accent transition-colors";
 
 // Internal links stay in the tab; external ones open a new one.
 const ProjectLinks = ({name, links, note, className}) => {

@@ -202,7 +202,8 @@ main:has(> .home-hero){
 .home-page:has(.home-backdrop-full) > footer :is(p, a),
 .home-hero-copy > h1,
 .on-graph,
-.page-card :is(h2, h3, sub),
+.page-card :is(h2, h3),
+.graph-copy,
 .office-title,
 .office-hint{
   text-shadow: 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 2px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 4px rgb(var(--background)), 0 0 10px rgb(var(--background)), 0 0 10px rgb(var(--background));
@@ -230,6 +231,19 @@ main:has(> .home-hero){
   @apply absolute -inset-x-4 -inset-y-3 -z-10 rounded-3xl pointer-events-none;
   background: rgb(var(--background) / 0.45);
   filter: blur(1rem);
+}
+
+/* Longer text straight on the graph, without a card. A higher number hides more of the graph.
+   Add isolate to the section around it, so its shade stays behind the text beside it. */
+.graph-copy{
+  @apply relative;
+}
+
+.graph-copy::before{
+  content: "";
+  @apply absolute -inset-4 -z-10 rounded-3xl pointer-events-none;
+  background: rgb(var(--background) / 0.55);
+  filter: blur(2rem);
 }
 
 .home-hero-office{
@@ -719,7 +733,7 @@ main:has(> .home-hero){
   @apply bg-background/80;
 }
 
-/* The cards on every page except Home. A lower number shows more of the graph. Recheck the text contrast. */
+/* The cards on Contact and the project detail pages. A lower number shows more of the graph. Recheck the text contrast. */
 .page-card{
   @apply bg-background/65;
 }

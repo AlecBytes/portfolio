@@ -20,15 +20,15 @@ const Hero = () => {
                         AI-assisted development, grounded in software engineering fundamentals.
                     </p>
                     <p className="max-w-[34rem] text-base lg:text-lg text-foreground/90 [text-wrap:pretty]">
-                        I work with C#, .NET, Angular and SQL Server, using AI to help design, build and test software. I also build personal projects around the things I enjoy.
+                        I build technology solutions professionally and recreationally. Please explore my website and don&apos;t hesitate to contact me if you&apos;d like to chat.
                     </p>
                     <div className="flex flex-wrap gap-3 xs:gap-4 pt-2">
                         <Button as={PageLink} href="/projects" className="!px-4 xs:!px-6">Explore my projects</Button>
                         <Button as={PageLink} href="/about" variant="outline" className="!px-4 xs:!px-6">About</Button>
                     </div>
-                    <p className="font-mono text-sm text-foreground/80">
+                    {/* <p className="font-mono text-sm text-foreground/80">
                         C# · .NET · Angular · SQL Server
-                    </p>
+                    </p> */}
                 </div>
 
                 <HeroOffice />
