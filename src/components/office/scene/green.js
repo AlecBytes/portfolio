@@ -99,7 +99,7 @@ const WIDE_PX=2048,PX=WIDE_PX/unroll(BACK),TURF_PX=Math.ceil(2*EDGE*PX),TALL_PX=
 const onTurf=(z,x)=>[unroll(z)*PX/WIDE_PX,1-(EDGE-x)*PX/TALL_PX]
 const inCup=k=>[k*256/WIDE_PX,1-(TURF_PX+16)/TALL_PX]
 function drawTurf(paint){
- // The same turf every time, so the poster matches the live scene.
+ // The same turf every time, so the stills match the live scene.
  let seed=407
  const random=()=>(seed=seed*16807%2147483647)/2147483647
  const X=z=>unroll(z)*PX,Y=x=>(EDGE-x)*PX,long=unroll(BACK)

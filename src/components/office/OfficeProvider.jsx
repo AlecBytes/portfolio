@@ -9,7 +9,7 @@ import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
 
-// The room's shape in office-poster.webp. The live scene fits its stage the same way.
+// The room's shape in its stills. The live scene fits its stage the same way.
 const ROOM_ASPECT = 1.17
 
 const OfficeContext = createContext(null)
@@ -97,7 +97,7 @@ const OfficeProvider = ({children}) => {
         setIsClockOpen(false)
     }
 
-    // A paused hero looks the same as its poster, so the 3D download waits until it is needed.
+    // A paused hero looks the same as its still, so the 3D download waits until it is needed.
     const isNeeded = activeStage !== null && (isExpanded || canAnimate)
     if (isNeeded && !isStarted) setIsStarted(true)
 

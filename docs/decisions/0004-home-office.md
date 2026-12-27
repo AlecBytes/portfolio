@@ -25,4 +25,4 @@ A slot in the root layout would stay open after navigation to an unrelated page 
 - Next.js matches this interception from any page because the slot is at the root path. `(home)/default.js` puts Home under the overlay in that case. Without it the navigation would be a 404.
 - `@overlay/page.js` and `@overlay/default.js` must keep returning null. They clear the slot on navigation to Home and on hard loads.
 - Visitors who move between the office and a page with another model download two Three.js versions. The browser console logs a "Multiple instances of Three.js" warning. It is expected.
-- The poster must match the scene's opening frame. See [presentation](../features/presentation.md).
+- The poster must match the scene's opening frame. [ADR 0008](0008-office-stills.md) replaces the single poster with a still for the visitor's hour.

@@ -9,6 +9,7 @@ Use Node.js 20.9 or newer and npm. Check [package.json](../package.json) for the
 | `npm run lint` | Run ESLint across the repo. Keep it warning-free. |
 | `npm run build` | Compile a production build. |
 | `npm start` | Serve that build for [browser checks](testing.md). |
+| `npm run office:previews` | Redraw the [office stills](features/home-office.md#refresh-the-stills) after the room changes. Needs the site running and Google Chrome. |
 
 Read the relevant installed guide in `node_modules/next/dist/docs/` before coding. Follow [route boundaries](architecture.md), use `@/` for src imports and match nearby formatting. Leave unrelated code untouched. Keep environment values in ignored `.env.local` and Vercel. See [integrations](integrations.md) for names.
 

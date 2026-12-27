@@ -50,6 +50,7 @@ The office appears in the homepage hero, in an overlay above Home and at `/offic
 | Frame loop, visibility and cleanup | `scene/engine.js` |
 | Loading, pause state and which stage has the canvas | `OfficeProvider.jsx` |
 | Addresses of the four pictures, small and full | `pictures.js` |
+| Stills shown while the room loads, and which one a visitor gets | `previews.js`, `OfficeStage.jsx`. [office-previews.mjs](../../scripts/office-previews.mjs) draws them. |
 | Object names, descriptions and links | `content.js`. Ids match the targets in `room.js`. |
 | Expanded controls | `OfficeExperience.jsx` |
 | Object list, dialogs and the violin story, in the hero and expanded | `OfficeObjects.jsx`, `OfficeDialog.jsx`, `ViolinStory.jsx` |
@@ -77,7 +78,8 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - Drawing stops when the hero is offscreen, the tab is hidden, a dialog is open or the hero is paused. The expanded view keeps drawing while paused so visitors can look around. A paused hero draws only while a visitor turns it, clicks the lamp or watches an action they started.
 - Without WebGL 2, or if a script or texture fails, the still stays. Objects cannot be clicked, but the keyboard list still opens their links and stories.
 - Keyboard visitors can focus the scene to rotate and zoom. The list of objects appears only while it has keyboard focus.
-- The room opens at the visitor's local time and follows their clock, which never leaves the browser. The still is always the night, at 10:08 PM, and fades into the live room. Visitors with reduced motion or without WebGL 2 keep that night still in the hero.
+- The room opens at the visitor's local time and follows their clock, which never leaves the browser. The still shows the nearest of the times in `previews.js`, and in December the Santa hat. Visitors with reduced motion or without WebGL 2 keep it in the hero. Without JavaScript it is the night.
+- A short script in the page picks the still before the first paint, because the page is built ahead of time and cannot know the hour. Only that still downloads. It covers the canvas until the graphics card has finished the first frame, and then fades. Starting the fade any sooner shows an empty stage.
 - Clicking the watch or the wall clock, or Set time in the expanded view, opens a panel that sets any hour, plays a whole day in 48 seconds or returns to the visitor's own time. A chosen time runs on in real time until the page reloads. The panel is not modal, so the light can be seen changing.
 - The wall clock shows the same time as the watch. Its numerals, marks and hands light up as the sun goes down and fade at sunrise, following `glow` in `daylight.js`. They glow without a light of their own, so the clock costs almost nothing to draw.
 - At night the general light stays low, and the lamp, monitor, sign, computer and moon do the work. The lamp starts off, as in the still. Clicking it turns it on or off until the page reloads.
@@ -131,7 +133,7 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 - The golf flag in the expanded view, Practice putting, starts the same putts and takes the camera behind the ball, in line with the cup. Once he has leaned the putter on the wall, it returns to the opening view. If he is stretching or walking back, the camera goes ahead and he putts next. If he is playing a game, he puts the controller back first. A visitor can turn and zoom the room meanwhile, and the return waits until they let go. Resetting the view or closing the office ends it, and he putts on. With reduced motion the camera cuts instead of moving. Clicking the putter leaves the camera alone. Play game during the putts takes the camera to the monitor, and Stop game then returns it to the opening view. `BEHIND_BALL` in `room.js` sets the view behind the ball, and `settleTo` makes every move of the camera that a visitor does not make by hand, also for Play game.
 - The ball comes out of the side of the cup by the wall and rolls down a walnut track lined with turf to the spot it was hit from. `green.js` draws the track along the same straights and bends that the ball follows, so they cannot drift apart. The turf must stay at the height that `surface` gives, because the ball rolls on it. The ball stops at the angle it started from, so the next putt begins without a jump. The putter's head must stay clear of the end of the track, on the wall and in the swing.
 - The turf, the lining of the track and the inside of the cups are one shape with one picture, and all the walnut around them is another. The numbers on the turf count the feet to the cup at the scale of the desk, so change `FOOT` with that scale. The turf's color is far over 1, so that `lighting.js` brightens it at night, when violet light would turn it almost black.
-- Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still never shows the hat, so visitors who keep the still do not see it.
+- Alec wears a Santa hat all December, by the visitor's calendar when the room loads. It hides the locks of hair on top, and the headphone band opens further to fit over it. The Hide hat button in the expanded view takes it off until the page reloads, and appears only in December. The still shows it too.
 - The dog and the tortoise are not drawn at first, because together they were about a fifth of the room's draw calls. Show dog and Show tortoise in the expanded view build each one the first time it is asked for, in `setPets` in `room.js`. A pet stays, also in the hero, until the visitor hides it or reloads the page. While hidden it cannot be clicked and is not in the object list. The still never shows them. Never build them while the page loads.
 - The buttons in the expanded view stay on one row at every width. Where space is short they show only their icons. December has seven, so check them then, also while paused.
 - The speakers light up and their cones move with the site music. They read levels measured ahead of time from `invasion-freebeats.json`, by playback position, so the audio element is never rerouted. Muted, they show a dim standby light. While paused or during the violin recording, the lights hold steady. Keep flashes soft and under three a second. The lights on the headphones follow the same levels while they hang under the desk, out of sight from the opening view. While he wears them the site is silent, and they follow the liveliest part of the same track, as if only he could hear it. That needs the levels file, about 20 KB, once the room moves, but never the MP3. With reduced motion they glow without moving. After changing the lights, check that none flashes more than twice a second anywhere in the track.
@@ -141,15 +143,21 @@ The hero lives in [HeroOffice.jsx](../../src/components/home/HeroOffice.jsx). Ru
 
 The speakers follow a file that belongs to one track. After replacing the MP3 in [public/audio](../../public/audio), open [music-levels.html](../../scripts/music-levels.html) in a browser, choose the new MP3 and save the JSON beside it. Then update both paths and `LIVELY`, the part the worn headphones follow, in [Sound](../../src/components/Sound.jsx).
 
-## Refresh the poster
+## Refresh the stills
 
-`office-poster.webp` is the scene's opening frame on a transparent background, at 1170×1000. The live scene fits the same shape, so any other crop will jump when it loads. The still, README screenshots and social preview all show 10:08 PM under a full moon. Recapture it after changing the room, the opening camera or the start times in `engine.js`.
+The stills in [public/office/previews](../../public/office/previews) are opening frames of the live room on a transparent background, 780 and 1170 pixels wide. Each serves the time around it. See [ADR 0008](../decisions/0008-office-stills.md). Redraw them after changing the room, its light, the opening camera or the start times in `engine.js`.
 
-1. Set the browser's clock to 22:08:42 on the night of a full moon outside December, such as November 24, 2026, for example with Playwright's `clock.setFixedTime`. Open `/office` with reduced motion on, in a 1186×1160 viewport at 2x. The area inside the stage's padding is then 1170×1000.
-2. Create the WebGL context with `preserveDrawingBuffer` so the canvas can be read. A browser automation script can patch `getContext` before the page loads.
-3. Export the canvas as PNG, crop off the padding, resize to 1170×1000 and save as WebP.
+1. Start the site with `npm run dev`.
+2. Run `npm run office:previews`. It needs Google Chrome and takes about half a minute. For another address, add it after two dashes: `npm run office:previews -- http://localhost:3100`.
+3. Look at the changed pictures before committing them.
 
-Then refresh the README screenshots and [social preview](../../public/og-image.jpg).
+A still that looks the same keeps its file. To redraw one after a very small change, delete it first.
+
+- **Times** — Edit `times` in `previews.js` and run the script. It draws new times and removes the ones that are gone. Keep them close together around sunrise and sunset, when half an hour changes the whole room.
+- **Seasons** — Decorations are a second, mostly transparent picture above the still, so a season adds a few KB for each time and not a whole set. The hat is the only one so far. For another, add its month to `seasons`. The script draws December by pressing Hide hat and Show hat, so give it the date and buttons of the new season too.
+- **Moon** — The stills show a full moon. The visitor's real phase fades in with the room.
+
+The README screenshots and [social preview](../../public/og-image.jpg) show 10:08 PM under a full moon outside December. To take them again, set the browser's clock to 22:08:42 on a night such as November 24, 2026, for example with Playwright's `clock.setFixedTime`.
 
 ## Bring over an experiment
 

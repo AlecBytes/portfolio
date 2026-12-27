@@ -5,7 +5,7 @@ import { useOffice } from "@/components/office/OfficeProvider"
 import { TRANSITION_MS } from "@/components/office/transition"
 import { useBackdrop } from "./BackdropProvider"
 
-// The room's outline in office-poster.webp, as fractions of the picture.
+// The room's outline in its stills, as fractions of the picture.
 const ROOM = [[0.04, 0.26], [0.48, 0.05], [0.96, 0.17], [0.96, 0.73], [0.52, 0.94], [0.04, 0.83]]
 const ROOM_ASPECT = 1.17
 

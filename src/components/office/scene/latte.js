@@ -6,7 +6,7 @@ const COASTER=.03,COFFEE=.232,LIP=.241
 // The room's violet light cools every color, so the greens are mixed warm.
 const JADE='#62a847',RIBBONS=3,ROWS=18,RISE=.46
 
-// The same scatter every time, so the poster matches the live scene.
+// The same scatter every time, so the stills match the live scene.
 function scatter(seed){
  let n=seed
  return ()=>(n=n*16807%2147483647)/2147483647

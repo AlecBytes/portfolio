@@ -14,7 +14,7 @@ const MARGIN=.025
 export const shades=colors=>colors.map(color=>new T.Color(color).convertLinearToSRGB())
 const TONES=shades(['#1f100b','#3d2217','#5d3722','#7b4d30','#99683f'])
 
-// The same grain every time, so the poster matches the live scene.
+// The same grain every time, so the stills match the live scene.
 let seed=73
 const random=()=>(seed=seed*16807%2147483647)/2147483647
 const table=Float32Array.from({length:4096},random),pores=seed
