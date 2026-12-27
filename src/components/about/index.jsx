@@ -1,6 +1,7 @@
 import React from "react";
 import ItemLayout from "../ItemLayout";
 import SkillIcons from "../SkillIcons";
+import Stats from "../Stats";
 import GraduationWizard from "./GraduationWizard";
 import Image from "next/image";
 import diplomaPic from "../../../public/diploma.webp"
@@ -14,10 +15,10 @@ const stats = [
 
 const AboutDetails = () => {
     return (
-        <section aria-label="Career and education" className="home-container pt-6 pb-10">
+        <section aria-label="Career and education" className="home-container isolate pt-6 pb-10">
             <div className="grid grid-cols-12 gap-x-4 xs:gap-x-6 md:gap-x-8 gap-y-10 md:gap-y-12 w-full">
 
-                <ItemLayout isOpen className="graph-copy col-span-full lg:col-span-7 space-y-5">
+                <ItemLayout className="graph-copy col-span-full lg:col-span-7 space-y-5">
                     <h2 className="text-2xl md:text-3xl font-semibold text-accent">
                         Software Developer
                     </h2>
@@ -43,14 +44,7 @@ const AboutDetails = () => {
                     </div>
                 </ItemLayout>
 
-                <ItemLayout isOpen className="graph-copy col-span-full lg:col-span-4 lg:col-start-9 lg:self-center lg:justify-self-start grid grid-cols-3 lg:grid-cols-1 gap-4 lg:gap-12">
-                    {stats.map(([value, label]) => (
-                        <p key={label} className="font-semibold text-accent">
-                            <span className="block text-3xl sm:text-5xl lg:text-6xl">{value}</span>{" "}
-                            <span className="block mt-1 lg:mt-2 text-sm sm:text-base lg:text-lg leading-snug text-foreground">{label}</span>
-                        </p>
-                    ))}
-                </ItemLayout>
+                <Stats stats={stats} className="col-span-full lg:col-span-4 lg:col-start-9 lg:self-center lg:justify-self-start lg:gap-12" />
 
                 {/* <ItemLayout
                     className={"col-span-full sm:col-span-6 md:col-span-4 !p-0"}
@@ -124,21 +118,18 @@ const AboutDetails = () => {
                     </a>
                 </ItemLayout> */}
 
-                <ItemLayout isOpen className="col-span-full space-y-4">
+                <ItemLayout className="col-span-full space-y-4">
                     <h2 className="on-graph w-fit text-2xl md:text-3xl font-semibold text-accent">
                         Skills
                     </h2>
-                    {/* Lines up the first and last icons with the page. Each has a margin of its own. */}
-                    <div className="-mx-[0.5%]">
-                        <SkillIcons />
-                    </div>
+                    <SkillIcons />
                 </ItemLayout>
 
                 <h2 className="on-graph col-span-full justify-self-start -mb-6 md:-mb-8 text-2xl md:text-3xl font-semibold text-accent">
                     Education
                 </h2>
 
-                <ItemLayout isOpen className="col-span-full lg:col-span-6">
+                <ItemLayout className="col-span-full lg:col-span-6">
                     <Image
                         src={diplomaPic}
                         alt="Bachelor of Science in Computer Science diploma, University of Florida, December 2024"
@@ -150,7 +141,7 @@ const AboutDetails = () => {
                 </ItemLayout>
 
                 {/* Below the pictures on wide screens, so all three share one height. */}
-                <ItemLayout isOpen className="col-span-full lg:order-last lg:col-span-6 -mt-6 md:-mt-8 space-y-2">
+                <ItemLayout className="col-span-full lg:order-last lg:col-span-6 -mt-6 md:-mt-8 space-y-2">
                     <p>
                         <a
                             href="https://services.student.ufl.edu/cediploma/?p=ceDiplomaValidate"
@@ -164,7 +155,7 @@ const AboutDetails = () => {
                     <p className="on-graph w-fit text-sm text-foreground/80">Credential ID available on request</p>
                 </ItemLayout>
 
-                <ItemLayout isOpen className="col-span-full xs:col-span-6 lg:col-span-3">
+                <ItemLayout className="col-span-full xs:col-span-6 lg:col-span-3">
                     <Image
                         src={gradPic2}
                         alt="Graduation Photo at University of Florida"
@@ -175,7 +166,7 @@ const AboutDetails = () => {
                     />
                 </ItemLayout>
 
-                <ItemLayout isOpen className="col-span-full xs:col-span-6 lg:col-span-3 flex items-center">
+                <ItemLayout className="col-span-full xs:col-span-6 lg:col-span-3 flex items-center">
                     <GraduationWizard />
                 </ItemLayout>
 

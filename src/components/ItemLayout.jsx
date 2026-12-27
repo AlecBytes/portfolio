@@ -1,9 +1,8 @@
 "use client"
 import { motion } from "framer-motion"
-import clsx from "clsx";
 
-// isOpen leaves out the card, so the graph shows. Add graph-copy to className around text.
-const ItemLayout = ({children, className, isOpen}) => {
+// Arrives as visitors scroll to it. Add graph-copy to className around text.
+const ItemLayout = ({children, className}) => {
     return (
         <motion.div
 
@@ -12,8 +11,8 @@ const ItemLayout = ({children, className, isOpen}) => {
             transition={{duration: 0.5}}
             viewport={{once: true}}
 
-            className={clsx(!isOpen && 'custom-bg page-card p-6 sm:p-8 rounded-xl flex items-center justify-center space-y-8',
-            className)} >
+            className={className}
+        >
             {children}
         </motion.div>
     )
