@@ -3,8 +3,8 @@ import { localHour } from "../time"
 import { TRANSITION_MS } from "../transition"
 import { createRoom } from "./room"
 
-// office-poster.webp shows the room at this moment, so everything but the light and the watch stays
-// in place when the live scene replaces it.
+// The stills in public/office/previews show the room at this moment, so everything stays in place
+// when the live scene replaces them.
 const SCENE_START = 18
 const AGENT_START = 25
 
@@ -134,6 +134,19 @@ export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestore
             if (isExpanded) sharpenTimer ??= setTimeout(room.sharpenPictures, TRANSITION_MS)
         },
         detach,
+        // Resolves once the graphics card has finished the last frame and the page can show it. The first
+        // frame takes longest, because every texture goes to the card with it.
+        whenPainted: () => new Promise((resolve) => {
+            const gl = room.canvas.getContext("webgl2")
+            const sync = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0)
+            gl.flush()
+            const check = () => {
+                const isDone = gl.isContextLost() || gl.getSyncParameter(sync, gl.SYNC_STATUS) === gl.SIGNALED
+                if (isDone) gl.deleteSync(sync)
+                requestAnimationFrame(isDone ? resolve : check)
+            }
+            requestAnimationFrame(check)
+        }),
         setPaused(value) {
             isPaused = value
             updateLoop()

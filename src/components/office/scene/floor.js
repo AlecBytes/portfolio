@@ -15,7 +15,7 @@ const ROW=DEEP/ROWS.length
 // Thin washes that make some boards a little warmer, grayer or darker than others.
 const TINTS=['rgba(146,88,48,.12)','rgba(106,94,84,.14)','rgba(62,38,24,.14)','rgba(182,146,104,.1)']
 
-// The same floor every time, so the poster matches the live scene.
+// The same floor every time, so the stills match the live scene.
 let seed
 const random=()=>(seed=seed*16807%2147483647)/2147483647
 const between=(low,high)=>low+(high-low)*random()
