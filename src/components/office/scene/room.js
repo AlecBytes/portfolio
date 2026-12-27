@@ -1103,7 +1103,7 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  view.update(look,t,delta,motionOn,yaw,pitch)
  glaze(look,yaw,pitch,renderer.getPixelRatio()/unit)
  lightShelves(look.glow)
- lighting.tintScreen(gaming.shown())
+ lighting.tintScreen(gaming.shown(),gaming.glow())
  lighting.update(look,t,renderer.getPixelRatio()/unit)
  const aside=golf?stepCurve(Math.min(u,PUTT-u),0,3.3):0
  for(const pet of Object.values(builtPets))if(isShown(pet))pet.move(t,aside)

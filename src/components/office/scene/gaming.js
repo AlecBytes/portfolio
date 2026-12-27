@@ -72,9 +72,9 @@ export function buildGaming({man,torso,head,dock,controller,onChange,onChoice,on
   }else if(time>0||isFree){
    if(time!==goal)version++
    time+=clamp(goal-time,-delta,delta)
-   if(time===0){
-    // Back on the dock. The next game is ready for the next time.
-    if(games.length>1){game=null;loading=null;next++}
+   if(time===0&&goal===0){
+    // Back on the dock. The next game is due the next time, unless this one never loaded.
+    if(game&&games.length>1){game=null;loading=null;next++}
     else game?.reset()
     started=false;sway=0
     onEnd()
@@ -131,7 +131,7 @@ export function buildGaming({man,torso,head,dock,controller,onChange,onChoice,on
   }
   if(time===0){body.position.copy(home.at);body.quaternion.copy(home.turn)}
   else{body.quaternion.copy(pose.turn);body.position.copy(pose.at).sub(offset.copy(MIDDLE).applyQuaternion(pose.turn))}
-  // He runs the car with the left stick. Sticks and buttons follow his thumbs.
+  // He steers with the left stick. Sticks and buttons follow his thumbs.
   sticks[0].rotation.set(-.32*lift*k,.42*steer*k,0)
   for(const letter in buttons)buttons[letter].position.z=onFace(0,0)[2]-(letter===button?.0065*press*k:0)
   body.updateMatrixWorld()
@@ -232,6 +232,7 @@ export function buildGaming({man,torso,head,dock,controller,onChange,onChoice,on
   // How much of the monitor shows the game, and a number that changes with its picture.
   shown:()=>game?step(...SHOWN):0,
   version:()=>version,
+  glow:()=>games[next%games.length].glow,
   draw(c,isPaused){
    game.draw(c)
    if(!isPaused||time<TAKEN)return
