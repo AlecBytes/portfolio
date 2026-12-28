@@ -1,6 +1,6 @@
 # What the portfolio does
 
-Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. Home pairs the interactive home office with a purple-and-green 3D graph that stays behind the expanded office. About, Projects, Résumé and Contact share its header, palette and graph, and About keeps the graduation wizard. Only the chatbot notice keeps the fireflies, forest background and yellow accent. Visitors should be able to read the content and follow links even if no 3D scene loads.
+Alec Patterson's portfolio helps recruiters, collaborators and other developers understand his experience, inspect his projects and contact him. Home pairs the interactive home office with a purple-and-green 3D graph that stays behind the expanded office. About, Projects, Résumé, Contact and the chatbot notice share its header, palette and graph, and About keeps the graduation wizard. Visitors should be able to read the content and follow links even if no 3D scene loads.
 
 | Local route | Visitor task |
 | --- | --- |

@@ -17,9 +17,6 @@ module.exports = {
         accent: 'rgb(var(--accent))',
         primary: 'rgb(var(--primary))',
       },
-      backgroundImage:{
-        'firefly-radial': "radial-gradient(50% 50% at 50% 50%, rgba(253, 255, 80, 0.5) 0%, rgba(217, 217, 217, 0) 100%)"
-      },
       boxShadow:{
         'glass-inset': 'inset 0 17px 5px -9px rgb(var(--accent) / 0.05)',
         'glass-sm': '5px 5px 20px 0px rgb(var(--accent) / 0.3)',

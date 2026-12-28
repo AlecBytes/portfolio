@@ -12,7 +12,7 @@
     --primary: var(--accent);
   }
 
-  /* Home and /office. :root also covers the sound button outside their layout. */
+  /* The graph theme, used by every page. :root also covers the sound button outside their layout. */
   :root:has(.graph-theme) {
     --background: 16 11 25;
     --foreground: 237 233 245;
@@ -742,8 +742,7 @@ main:has(> .home-hero){
 
 @media (prefers-reduced-motion: reduce) {
   .animate-spin-slow,
-  .animate-spin-slow-reverse,
-  .bg-firefly-radial {
+  .animate-spin-slow-reverse {
     animation: none !important;
   }
 }
@@ -764,14 +763,5 @@ main:has(> .home-hero){
 @keyframes office-fade{
   from{
     opacity: 0;
-  }
-}
-
-@keyframes move{
-  0%{
-    transform: translate(0,0);
-  }
-  100%{
-    transform: translate(100px, 100px);
   }
 }
