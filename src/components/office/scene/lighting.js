@@ -4,7 +4,7 @@ import {panes} from './window.js'
 // Every light in the room, and how surfaces respond to it. daylight.js says what the sky, sun and
 // moon are like at each hour. The lights below belong to the room. At night the general light stays
 // low, so that the lamp, monitor, sign, computer and moon do the work.
-const levels={lamp:30,wallWash:2.6,screen:12,sign:2.6,computer:.8,shelf:1,picture:1.4,moon:220}
+const levels={lamp:30,wallWash:2.6,skylight:13,bounce:.05,screen:17,sign:2.6,computer:.8,shelf:1,picture:1.4,moon:220}
 const windowMiddle=new T.Vector3(3,2.2,.58)
 // Call this after everything else is in the scene, and adopt for anything added later. bulb is the
 // glowing disk under the lamp's shade.
@@ -14,13 +14,32 @@ const point=(color,intensity,reach,x,y,z)=>place(new T.PointLight(color,intensit
 const spot=()=>{const light=new T.SpotLight();scene.add(light,light.target);return light}
 renderer.toneMapping=T.ACESFilmicToneMapping
 
-const sky=new T.HemisphereLight();scene.add(sky)
+// The general light, from every side at once. It costs no more than a hemisphere light, but can also be
+// brighter toward the window. Only its first four parts are used: the middle, then along y, z and x.
+const around=new T.LightProbe();scene.add(around)
+const [middle,upward,,windowward]=around.sh.coefficients,share=new T.Vector3()
+const oak=new T.Color('#c99b6d'),warmth=new T.Color()
+// Three.js multiplies the parts by these for light on a surface.
+const EVEN=.886227,TOWARD=1.023328
+// Adds light from one side, which fades to nothing on surfaces that face away from it.
+function shineFrom(part,way,{r,g,b},level){
+ share.set(r,g,b).multiplyScalar(level/2)
+ middle.addScaledVector(share,1/EVEN);part.addScaledVector(share,way/TOWARD)
+}
+function lightAround(look){
+ around.sh.zero()
+ shineFrom(upward,1,look.sky,look.skyLevel)
+ shineFrom(upward,-1,look.ground,look.skyLevel)
+ shineFrom(windowward,1,look.window,look.windowLevel)
+ // Sunlight that the oak floor throws back up.
+ shineFrom(upward,-1,warmth.copy(look.sun).multiply(oak),levels.bounce*look.sunLevel)
+}
 // A low light from the open side, so dark furniture keeps its edges.
 const front=place(new T.DirectionalLight(),-7,2,3.5)
 
-// Shadows slow every pixel on weak graphics hardware, so only one light may cast them. By day that
-// is the sun, and at night the lamp. The other spot light is then the lamp by day and the moon at
-// night. They trade places at sunrise and sunset, when the sun and moon are out.
+// Shadows slow every pixel on weak graphics hardware, so only one light may cast them. By day that is
+// the sun, and at night the lamp, or the moon while the lamp is off. The other spot light takes the lamp
+// or the moon when it casts none. The sun and moon are both out at sunrise and sunset, when they trade places.
 const [blank,{map:open}]=texture(4,4);blank.fillStyle='#fff';blank.fillRect(0,0,4,4)
 const [paint,{map:windowMap}]=texture(256,256)
 const caster=spot(),helper=spot()
@@ -33,10 +52,17 @@ function shape(light,{color,from,to,angle,softness,reach=0,decay=2,map,near=.12,
 const lampShape={color:0xffbc80,from:new T.Vector3(.42,3.3,-1.56),to:new T.Vector3(.05,1.1,-.95),angle:.86,softness:.75,reach:5,map:open}
 // Its light enters low through the window and moves across the floor as it crosses the sky.
 const moonSpot=new T.Vector3(3,1.52,.56)
-const moonShape={color:0x8fb0ff,from:new T.Vector3(),to:moonSpot,angle:.27,softness:.35,map:windowMap}
+const moonShape={color:0x8fb0ff,from:new T.Vector3(),to:moonSpot,angle:.27,softness:.35,map:windowMap,near:4.6,far:12}
 const sunShape={color:0xffffff,from:new T.Vector3(),to:new T.Vector3(),angle:.15,softness:.1,decay:0,map:windowMap,near:7,far:22}
-const lampBounce=point(0xffa055,0,4,-.3,2.75,-1.2)
-let isLampOn=false,isDay=null,lampLight=caster
+// One light without shadows for the sky in the window, which stands just behind the wall, so it lights the
+// room but not that wall. At night, while the lamp is on, it is the lamp's light coming back from the wall.
+const soft=point(0xffffff,0,1,0,0,0)
+const wallGlow={color:new T.Color(0xffa055),reach:4,at:new T.Vector3(-.3,2.75,-1.2)}
+const skyGlow={color:new T.Color(),reach:9,at:new T.Vector3(3.5,3.3,.9)}
+function shapeSoft({color,reach,at},intensity){
+ soft.color.copy(color);soft.distance=reach;soft.position.copy(at);soft.intensity=intensity
+}
+let isLampOn=false
 
 const screen=spot()
 shape(screen,{color:0x9fb4ff,from:new T.Vector3(-.67,2,-1.55),to:new T.Vector3(-.62,1.55,.6),angle:1.15,softness:1,reach:4,map:null})
@@ -99,12 +125,32 @@ scene.traverse(respond)
 // Built last, so the loop above leaves its materials alone.
 const updateBeams=buildSunbeams(scene,panes,{texture})
 
-function showLamp(look){
- lampLight.intensity=isLampOn?levels.lamp:0;lampBounce.intensity=isLampOn?levels.wallWash:0
- caster.shadow.autoUpdate=look.isDay||isLampOn
+// Gives the sun, the moon and the lamp their lights.
+function arrange(){
+ const {isDay}=look,isMoonCaster=!isDay&&!isLampOn
+ const lampLight=isDay||isMoonCaster?helper:caster
+ shape(lampLight,lampShape);lampLight.intensity=isLampOn?levels.lamp:0
+ if(isDay){
+  sunShape.color=look.sun
+  sunShape.from.copy(windowMiddle).addScaledVector(look.toSun,13);sunShape.to.copy(windowMiddle)
+  shape(caster,sunShape);caster.intensity=look.sunLevel
+ }else{
+  const moonLight=isLampOn?helper:caster
+  moonShape.from.copy(moonSpot).addScaledVector(look.toMoon,5.7)
+  shape(moonLight,moonShape);paintPanes(moonShape,.45,0)
+  moonLight.intensity=levels.moon*look.moon
+ }
+ // While the lamp is on, whatever changes hands at sunrise and sunset fades out first.
+ const fade=isLampOn?look.settled:1
+ skyGlow.color.copy(look.window)
+ if(isDay||!isLampOn)shapeSoft(skyGlow,levels.skylight*look.windowLevel*fade)
+ else shapeSoft(wallGlow,levels.wallWash*fade)
+ caster.shadow.intensity=isDay?1:fade
+ // Moonlight is dim, so its shadow is redrawn half as often. update asks for it.
+ caster.shadow.autoUpdate=!isMoonCaster;caster.shadow.needsUpdate=true
  bulb.material.color.set(isLampOn?'#ffe599':'#4b3d3a')
 }
-let last=null,lastTime=0,lastPixels=0,look=null
+let last=null,lastTime=0,lastPixels=0,look=null,shadowTime=null,isShadowDue=false
 const codeGlow=screen.color.clone(),gameGlow=new T.Color()
 return {
  // The monitor lights him in the colors of a game, from 0 to 1.
@@ -114,38 +160,25 @@ return {
   root.traverse(respond)
   if(look)for(const material of glossy)material.envMapIntensity=look.shine
  },
- toggleLamp(){isLampOn=!isLampOn;if(look)showLamp(look)},
+ toggleLamp(){isLampOn=!isLampOn;if(look)arrange()},
  update(next,t,pixels=0){
   look=next
+  // A paused room may draw only once, so its shadow is always due.
+  isShadowDue=t===shadowTime||!isShadowDue;shadowTime=t
+  if(isShadowDue)caster.shadow.needsUpdate=true
   const isMoved=last===null||Math.abs(look.hour-last)>.002
   if(!isMoved&&(!look.isDay||(t===lastTime&&pixels===lastPixels)))return
   if(isMoved){
    last=look.hour
    renderer.toneMappingExposure=look.exposure
-   sky.color.copy(look.sky);sky.groundColor.copy(look.ground);sky.intensity=look.skyLevel
+   lightAround(look)
    front.color.copy(look.front);front.intensity=look.frontLevel
    for(const [light,level] of small)light.intensity=level*look.glow
    for(const material of glossy)material.envMapIntensity=look.shine
    for(const [material,{night,day}] of boosted)material.color.lerpColors(day,night,T.MathUtils.smoothstep(look.exposure,1,1.75))
-   if(isDay!==look.isDay){
-    isDay=look.isDay
-    lampLight=isDay?helper:caster
-    shape(lampLight,lampShape)
-   }
-   if(isDay){
-    sunShape.color=look.sun
-    sunShape.from.copy(windowMiddle).addScaledVector(look.toSun,13);sunShape.to.copy(windowMiddle)
-    shape(caster,sunShape);caster.intensity=look.sunLevel
-   }else{
-    moonShape.from.copy(moonSpot).addScaledVector(look.toMoon,5.7)
-    shape(helper,moonShape);paintPanes(moonShape,.45,0)
-    helper.intensity=levels.moon*look.moon
-   }
-   // The lamp's shadow fades before it hands the shadow map to the sun.
-   caster.shadow.intensity=isDay?1:T.MathUtils.smoothstep(look.dark,.02,.5)
-   showLamp(look)
+   arrange()
   }
-  if(isDay)paintPanes(sunShape,.8,t)
+  if(look.isDay)paintPanes(sunShape,.8,t)
   lastTime=t;lastPixels=pixels
   updateBeams(look.toSun,look.sun,look.beam,t,pixels)
  },
