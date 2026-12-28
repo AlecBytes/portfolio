@@ -12,7 +12,7 @@ In the header and hero, link to other pages with [PageLink](../../src/components
 
 ## Homepage backdrop
 
-A 3D graph runs behind the header, the text and the office. A green pulse performs a depth-first search of every vertex, then starts another. Bright green is the current path and dim green is finished. [ADR 0006](../decisions/0006-home-graph-3d.md) explains the design.
+A 3D graph runs behind the header, the text and the office. A green pulse performs a depth-first search of every vertex, then starts another. Bright green is the current path, which fades behind the pulse like the tail of a comet, and dim green is finished. Each vertex flares when the pulse reaches it. [ADR 0006](../decisions/0006-home-graph-3d.md) explains the design.
 
 | Change | File in [backdrop](../../src/components/home/backdrop) |
 | --- | --- |
@@ -24,7 +24,8 @@ A 3D graph runs behind the header, the text and the office. A green pulse perfor
 
 - Keep the name, message and office as the focus. If the scene feels busy, reduce glow, movement and vertices first. The graph may pass behind copy, so keep the shade, letter halo and small-text patches in globals.css.
 - Reserve green for the search and the primary action. Use lavender for other emphasis and monospace only for small technical lines.
-- Change the still and the renderer together so the scene fades in without a jump.
+- Change the still and the renderer together so the scene fades in without a jump. Both take the tail from `tailLook` in `graph.js`.
+- Keep the graph cheap to draw. It uses at most 1.5 pixels per CSS pixel and spheres just detailed enough for the nearest vertices to look round.
 - The one Pause button, beside the sound button, stops the office and the backdrop. The backdrop also stops offscreen, in a hidden tab and while a story is open. It keeps running behind the expanded office, on `/office` and on the inner pages, where it is fixed to the window. Text outside a card there needs the halo and patch. With reduced motion the still shows a search in progress.
 - A click or tap on empty hero space starts a search at the nearest vertex. Links, buttons, copy, selected text, stories and the room never do. The live room prevents the default action of its own clicks, which is how the backdrop knows. Neither does the expanded office, which keeps its own gestures. The canvas itself ignores the pointer and is hidden from assistive technology.
 

@@ -114,16 +114,20 @@ export const depthFirstWalk = (neighbors, root) => {
     return moves
 }
 
-// What each vertex and edge looks like after some of the moves.
+// What each vertex and edge looks like after some of the moves. path runs from the root to the
+// pulse, as each vertex and the edge that leads to it.
 export const walkState = ({ nodes, edges }, root, moves) => {
     const nodeStates = nodes.map(() => "idle")
     const edgeStates = edges.map(() => "idle")
+    const path = [{ id: root }]
     nodeStates[root] = "open"
     moves.forEach(({ child, edge, isReturn }) => {
         nodeStates[child] = isReturn ? "done" : "open"
         edgeStates[edge] = isReturn ? "done" : "open"
+        if (isReturn) path.pop()
+        else path.push({ id: child, edge })
     })
-    return { nodeStates, edgeStates }
+    return { nodeStates, edgeStates, path }
 }
 
 // The first frame joins the search once the path is long enough to follow.
@@ -149,3 +153,29 @@ export const FOG = { near: CAMERA_DISTANCE - 0.7, far: CAMERA_DISTANCE + 1.9 }
 export const clarity = (z) => Math.min(1, Math.max(0, (FOG.far - (CAMERA_DISTANCE - z)) / (FOG.far - FOG.near)))
 
 export const EDGE_RADIUS = { idle: 0.0014, open: 0.0028, done: 0.0018 }
+
+// The current path fades behind the pulse like the tail of a comet. It never fades all the way to
+// the finished look, so the way back stays visible.
+const TAIL_STEPS = 12
+const TAIL_FADE = 0.7
+
+const mix = (from, to, amount) => from + (to - from) * amount
+
+const mixColors = (from, to, amount) => `#${[1, 3, 5].map((start) => {
+    const [a, b] = [from, to].map((color) => parseInt(color.slice(start, start + 2), 16))
+    return Math.round(mix(a, b, amount)).toString(16).padStart(2, "0")
+}).join("")}`
+
+// The looks along the tail, from the end of the path backward. fade is how far each has faded.
+const TAIL = Array.from({ length: TAIL_STEPS + 1 }, (_, steps) => {
+    const fade = TAIL_FADE * steps / TAIL_STEPS
+    return {
+        fade,
+        nodeColor: mixColors(COLORS.node.open, COLORS.node.done, fade),
+        edgeColor: mixColors(COLORS.edge.open, COLORS.edge.done, fade),
+        edgeRadius: mix(EDGE_RADIUS.open, EDGE_RADIUS.done, fade),
+    }
+})
+
+// Any part of the path farther back keeps the last look.
+export const tailLook = (steps) => TAIL[Math.min(steps, TAIL_STEPS)]
