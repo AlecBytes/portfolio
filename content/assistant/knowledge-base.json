@@ -1,0 +1,772 @@
+{
+  "schemaVersion": 1,
+  "profile": { "displayName": "Alec Patterson", "locale": "en" },
+  "suggestedQuestions": [
+    "Where does Alec work?",
+    "What projects has Alec built?",
+    "What is Alec's tech stack?",
+    "How did Alec get into software development?",
+    "What did Alec study?",
+    "How can I contact Alec?"
+  ],
+  "entries": [
+    {
+      "id": "about-alec",
+      "title": "About Alec",
+      "answer": "Alec Patterson is a software developer who works on insurance software at Johnson & Johnson Insurance and builds desktop, mobile and web apps as personal projects. Alec's background also includes data migration, team leadership, enterprise software implementation and a computer science degree from the University of Florida.",
+      "category": "about",
+      "aliases": ["Who is Alec?", "Tell me about Alec", "Can you introduce Alec?"],
+      "keywords": ["summary", "bio", "introduction", "software developer"],
+      "sources": [{ "label": "About Alec", "url": "/about" }],
+      "relatedIds": ["experience-current-role", "projects-overview", "education-degree"]
+    },
+    {
+      "id": "about-skills",
+      "title": "Main skills and technologies",
+      "answer": "At work, Alec mainly uses C#, .NET, Angular, TypeScript and SQL Server. Personal projects add Python, Rust, C++, React and React Native. Java, Vue.js and several other technologies come from academic work.",
+      "category": "about",
+      "aliases": [
+        "What are Alec's skills?",
+        "What is Alec's tech stack?",
+        "What programming languages does Alec know?",
+        "What technologies does Alec know?"
+      ],
+      "keywords": ["skills", "programming languages", "tech stack", "coding languages"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["skills-dotnet", "skills-angular-typescript", "skills-sql-server"]
+    },
+    {
+      "id": "experience-current-role",
+      "title": "Programmer I at Johnson & Johnson Insurance",
+      "answer": "Alec has been a Programmer I at Johnson & Johnson Insurance since May 2026. The work includes developing and maintaining insurance rating portals, business logic, reporting and document generation systems. The position is remote, with the company in St. Petersburg, Florida.",
+      "category": "experience",
+      "entityIds": ["johnson-insurance"],
+      "aliases": [
+        "Where does Alec work?",
+        "Where does Alec work now?",
+        "Who does Alec work for?",
+        "What is Alec's current job?",
+        "What does Alec do at work?",
+        "What does Alec do for a living?",
+        "Who is Alec's current employer?",
+        "Does Alec work remotely?"
+      ],
+      "keywords": ["current job", "current role", "current employer", "job title", "insurance rating portals", "remote"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-work-technologies", "experience-promotion", "experience-team"]
+    },
+    {
+      "id": "experience-work-technologies",
+      "title": "Technologies Alec uses at work",
+      "answer": "At Johnson & Johnson Insurance, Alec builds rating portals and business logic with C#, .NET, Angular and TypeScript, writes T-SQL for SQL Server, and maintains reporting and document generation with Telerik, Azure Blob Storage and Azure DevOps. AI-assisted development with Claude Code is part of the daily workflow.",
+      "category": "experience",
+      "entityIds": ["johnson-insurance"],
+      "aliases": [
+        "What technologies does Alec use at work?",
+        "What does Alec use professionally?",
+        "Which skills has Alec used professionally?",
+        "What is Alec's professional tech stack?"
+      ],
+      "keywords": ["professional", "professionally", "work stack"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-current-role", "skills-dotnet", "skills-angular-typescript"]
+    },
+    {
+      "id": "experience-promotion",
+      "title": "Promotion to Programmer I",
+      "answer": "Alec joined Johnson & Johnson Insurance as a Junior Developer in April 2025 and was promoted to Programmer I in May 2026.",
+      "category": "experience",
+      "entityIds": ["johnson-insurance"],
+      "aliases": [
+        "Has Alec been promoted?",
+        "When did Alec join Johnson & Johnson Insurance?"
+      ],
+      "keywords": ["promotion", "promoted", "progression", "joined"],
+      "sources": [{ "label": "About Alec", "url": "/about" }],
+      "relatedIds": ["experience-current-role", "experience-junior-developer"]
+    },
+    {
+      "id": "experience-junior-developer",
+      "title": "Junior Developer at Johnson & Johnson Insurance",
+      "answer": "From April 2025 to May 2026, Alec was a Junior Developer at Johnson & Johnson Insurance. Alec developed T-SQL stored procedures and database functions for an insurance rating platform, improved reliability with debug logging, additional database tables and versioned schema changes, and maintained Telerik reports.",
+      "category": "experience",
+      "entityIds": ["johnson-insurance"],
+      "aliases": [
+        "What did Alec do as a Junior Developer?",
+        "What was Alec's first developer job?"
+      ],
+      "keywords": ["junior developer", "rating platform"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-promotion", "skills-sql-server"]
+    },
+    {
+      "id": "experience-team",
+      "title": "Alec's current team",
+      "answer": "At Johnson & Johnson Insurance, Alec works on a team of around 10 people that includes developers, QA, project managers and product managers.",
+      "category": "experience",
+      "entityIds": ["johnson-insurance"],
+      "aliases": [
+        "How big is Alec's team?",
+        "How large is Alec's team?",
+        "What kind of team does Alec work on?",
+        "Does Alec work on a team?",
+        "Who does Alec work with?"
+      ],
+      "keywords": ["team size", "cross-functional team", "collaboration", "teamwork", "coworkers"],
+      "relatedIds": ["experience-current-role", "experience-enumerate-lead"]
+    },
+    {
+      "id": "experience-ai-development",
+      "title": "How Alec works with AI coding tools",
+      "answer": "Alec uses Claude Code and OpenAI Codex both at work and on personal projects. They help get a prototype running quickly, which Alec then refines step by step into something easy to maintain. Alec puts particular care into giving them useful context.",
+      "category": "experience",
+      "aliases": [
+        "How does Alec use AI?",
+        "How does Alec use Claude Code?",
+        "Does Alec use AI tools at work?",
+        "How does Alec work with AI coding agents?",
+        "What is Alec's development workflow?"
+      ],
+      "keywords": ["AI-assisted development", "AI workflow", "coding agents", "agentic development", "prototyping"],
+      "sources": [{ "label": "About Alec", "url": "/about" }],
+      "relatedIds": ["skills-ai-tools"]
+    },
+    {
+      "id": "experience-enumerate-lead",
+      "title": "Data Conversion Team Lead at Enumerate",
+      "answer": "From January 2021 to April 2025, Alec was Data Conversion Team Lead at Enumerate, formerly TOPS Software. Alec led the data conversion team for customer onboarding projects on a SaaS platform. The position was remote.",
+      "category": "experience",
+      "entityIds": ["enumerate"],
+      "aliases": [
+        "What did Alec do at Enumerate?",
+        "Has Alec led a team?",
+        "Has Alec managed a team?",
+        "Does Alec have leadership experience?",
+        "Where did Alec work before Johnson & Johnson Insurance?",
+        "What was Alec's previous job?"
+      ],
+      "keywords": ["team lead", "leadership", "data conversion", "previous employer"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-enumerate-results", "experience-enumerate-specialist"]
+    },
+    {
+      "id": "experience-enumerate-specialist",
+      "title": "Data Conversion Specialist at Enumerate",
+      "answer": "Alec was a Data Conversion Specialist at Enumerate, formerly TOPS Software, from January 2020 to December 2020, before becoming Data Conversion Team Lead in January 2021.",
+      "category": "experience",
+      "entityIds": ["enumerate"],
+      "aliases": ["When was Alec a Data Conversion Specialist?"],
+      "keywords": ["data conversion specialist"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-enumerate-lead", "experience-enumerate-results"]
+    },
+    {
+      "id": "experience-enumerate-results",
+      "title": "Data migration results at Enumerate",
+      "answer": "At Enumerate, Alec built and deployed a Python automation tool that cut manual data validation time by 50%, and a custom JavaScript filter that reduced file transfer size by up to 90%. Alec also helped shorten time-to-value for migrations from 90 to 60 days, completed 3 to 15 data conversion projects a month, and worked with engineers to refine a setup wizard.",
+      "category": "experience",
+      "entityIds": ["enumerate"],
+      "aliases": [
+        "What did Alec achieve at Enumerate?",
+        "What are Alec's biggest accomplishments at work?",
+        "What data migration experience does Alec have?",
+        "Has Alec automated anything at work?"
+      ],
+      "keywords": ["achievements", "accomplishments", "automation", "data validation", "data migration", "results", "impact"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-enumerate-lead", "skills-python"]
+    },
+    {
+      "id": "experience-tops-project-manager",
+      "title": "Project Manager at TOPS Software",
+      "answer": "From November 2017 to December 2019, Alec was a Project Manager for customer onboarding at TOPS Software in Clearwater, Florida. Alec coordinated 3 to 10 onboarding projects a month, migrating clients to a SaaS platform, and streamlined communication between product, engineering and client stakeholders.",
+      "category": "experience",
+      "entityIds": ["tops-software"],
+      "aliases": [
+        "Has Alec been a project manager?",
+        "Does Alec have project management experience?"
+      ],
+      "keywords": ["project manager", "project management", "customer onboarding", "stakeholders"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-tops-support", "experience-enumerate-specialist"]
+    },
+    {
+      "id": "experience-tops-support",
+      "title": "Customer Support Specialist at TOPS Software",
+      "answer": "From October 2013 to October 2017, Alec was a Customer Support Specialist at TOPS Software in Clearwater, Florida. Alec resolved 5 to 20 support tickets a day, handled advanced troubleshooting, and worked with engineering to document and fix bugs.",
+      "category": "experience",
+      "entityIds": ["tops-software"],
+      "aliases": [
+        "Has Alec worked in customer support?",
+        "What was Alec's first job in software?"
+      ],
+      "keywords": ["customer support", "technical support", "customer service", "troubleshooting", "support tickets"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-tops-project-manager"]
+    },
+    {
+      "id": "experience-career-change",
+      "title": "How Alec became a software developer",
+      "answer": "Alec began in customer support at TOPS Software, became a project manager there, and then led data conversion at Enumerate. Alec earned a computer science degree in December 2024 and became a software developer at Johnson & Johnson Insurance in April 2025.",
+      "category": "experience",
+      "aliases": [
+        "How did Alec get into software development?",
+        "How did Alec become a developer?",
+        "What did Alec do before becoming a developer?",
+        "What did Alec do before becoming a programmer?",
+        "What did Alec do before software development?",
+        "Did Alec change careers?"
+      ],
+      "keywords": ["career change", "career path", "career transition", "career switch"],
+      "sources": [{ "label": "About Alec", "url": "/about" }],
+      "relatedIds": ["experience-overview", "education-degree"]
+    },
+    {
+      "id": "experience-overview",
+      "title": "Work history",
+      "answer": "Alec has worked in the software industry since October 2013, and as a software developer since April 2025. The roles were Customer Support Specialist and Project Manager at TOPS Software, Data Conversion Specialist and then Team Lead at Enumerate, and Junior Developer and now Programmer I at Johnson & Johnson Insurance.",
+      "category": "experience",
+      "aliases": [
+        "Where has Alec worked?",
+        "What is Alec's work experience?",
+        "What companies has Alec worked for?",
+        "How many years of experience does Alec have?",
+        "How much experience does Alec have?",
+        "How long has Alec been a developer?",
+        "How long has Alec worked in software?"
+      ],
+      "keywords": ["work history", "employment history", "years of experience", "previous jobs", "past roles"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-current-role", "experience-career-change"]
+    },
+    {
+      "id": "education-degree",
+      "title": "Computer science degree",
+      "answer": "Alec earned a Bachelor of Science in Computer Science from the University of Florida's College of Liberal Arts and Sciences in December 2024.",
+      "category": "education",
+      "entityIds": ["university-of-florida"],
+      "aliases": [
+        "What did Alec study?",
+        "Where did Alec study?",
+        "What university did Alec attend?",
+        "Where did Alec go to college?",
+        "Where did Alec go to school?",
+        "What is Alec's educational background?",
+        "Does Alec have a degree?",
+        "When did Alec graduate?"
+      ],
+      "keywords": ["education", "university", "college", "school", "degree", "major", "bachelor's", "UF", "graduation"],
+      "sources": [{ "label": "Education on the résumé", "url": "/resume" }],
+      "relatedIds": ["education-honors", "education-coursework"]
+    },
+    {
+      "id": "education-honors",
+      "title": "GPA and honors",
+      "answer": "Alec graduated cum laude from the University of Florida with a 3.93 GPA.",
+      "category": "education",
+      "entityIds": ["university-of-florida"],
+      "aliases": ["What was Alec's GPA?", "Did Alec graduate with honors?", "What were Alec's grades?"],
+      "keywords": ["GPA", "grades", "honors", "cum laude"],
+      "sources": [{ "label": "Education on the résumé", "url": "/resume" }],
+      "relatedIds": ["education-degree"]
+    },
+    {
+      "id": "education-coursework",
+      "title": "University courses",
+      "answer": "Alec's relevant courses at the University of Florida were Software Engineering, Data Structures and Algorithms, Operating Systems, Information and Database Management Systems, Information Security, and Data Science.",
+      "category": "education",
+      "entityIds": ["university-of-florida"],
+      "aliases": ["What courses did Alec take?", "What classes did Alec take in college?"],
+      "keywords": ["coursework", "courses", "classes", "algorithms", "operating systems", "information security", "data science"],
+      "sources": [{ "label": "Education on the résumé", "url": "/resume" }],
+      "relatedIds": ["education-degree"]
+    },
+    {
+      "id": "skills-dotnet",
+      "title": "C# and .NET",
+      "answer": "Alec uses C# and .NET professionally at Johnson & Johnson Insurance, to build insurance rating portals and business logic.",
+      "category": "skills",
+      "aliases": ["Does Alec know C#?", "Does Alec know .NET?", "What is Alec's experience with C# and .NET?"],
+      "keywords": ["C#", ".NET", "backend", "professional"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-work-technologies"]
+    },
+    {
+      "id": "skills-angular-typescript",
+      "title": "Angular and TypeScript",
+      "answer": "Alec uses Angular and TypeScript professionally at Johnson & Johnson Insurance, and in personal projects: ROMnomicon's interface is built with both, and Aligner Tracker uses TypeScript.",
+      "category": "skills",
+      "aliases": ["Does Alec know Angular?", "Does Alec know TypeScript?", "What frontend experience does Alec have?"],
+      "keywords": ["Angular", "TypeScript", "frontend", "professional"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-work-technologies", "project-romnomicon-tech"]
+    },
+    {
+      "id": "skills-web",
+      "title": "JavaScript, HTML and CSS",
+      "answer": "Alec uses JavaScript, HTML, CSS and Sass professionally. At Enumerate, Alec wrote a custom JavaScript filter that reduced file transfer size by up to 90%.",
+      "category": "skills",
+      "aliases": ["Does Alec know JavaScript?", "Does Alec know HTML and CSS?"],
+      "keywords": ["JavaScript", "HTML", "CSS", "Sass", "professional"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["skills-angular-typescript", "skills-react"]
+    },
+    {
+      "id": "skills-sql-server",
+      "title": "SQL and SQL Server",
+      "answer": "Alec writes T-SQL for SQL Server professionally at Johnson & Johnson Insurance, including stored procedures and database functions, for rating, reporting and insurance business logic. Alec works with SQL Server Management Studio.",
+      "category": "skills",
+      "aliases": ["Does Alec know SQL?", "Does Alec know SQL Server?", "Does Alec write stored procedures?"],
+      "keywords": ["SQL", "SQL Server", "T-SQL", "SSMS", "MSSQL", "stored procedures", "professional"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-junior-developer", "skills-databases"]
+    },
+    {
+      "id": "skills-azure",
+      "title": "Azure services",
+      "answer": "Alec uses these Azure products professionally: Azure DevOps, Azure Repos, Azure Pipelines, Azure Blob Storage and Azure SQL Database.",
+      "category": "skills",
+      "aliases": ["Does Alec know Azure?", "Which Azure services has Alec used?"],
+      "keywords": ["Azure", "Azure DevOps", "Azure Pipelines", "Azure Repos", "Blob Storage", "professional"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["skills-cloud-devops", "experience-work-technologies"]
+    },
+    {
+      "id": "skills-reporting",
+      "title": "Reporting with Telerik",
+      "answer": "Alec develops and maintains reporting and document generation systems with Telerik at Johnson & Johnson Insurance, including the delivery of PDF reports.",
+      "category": "skills",
+      "aliases": ["Does Alec know Telerik?", "Has Alec built reports?"],
+      "keywords": ["Telerik", "reports", "reporting", "PDF", "document generation", "professional"],
+      "sources": [{ "label": "Experience on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-current-role"]
+    },
+    {
+      "id": "skills-python",
+      "title": "Python",
+      "answer": "Alec has used Python at work, for an automation tool at Enumerate that cut manual data validation time by 50%, and in personal projects such as Advent of Code and MinPoke's data build pipeline. Alec also used it in academic data science work, and has used pytest.",
+      "category": "skills",
+      "aliases": ["Does Alec know Python?", "What has Alec built with Python?", "Has Alec used Python professionally?"],
+      "keywords": ["Python", "pytest", "scripting"],
+      "sources": [{ "label": "Résumé", "url": "/resume" }],
+      "relatedIds": ["experience-enumerate-results", "project-advent-of-code", "project-minpoke-tech"]
+    },
+    {
+      "id": "skills-react",
+      "title": "React, Next.js and Node.js",
+      "answer": "Alec uses React, Next.js, Node.js and Tailwind CSS in personal projects, including this website, which also uses Three.js and Framer Motion. Alec used React and Node.js in the academic project ChainLink too.",
+      "category": "skills",
+      "aliases": ["Does Alec know React?", "Does Alec know Next.js?", "Does Alec know Node.js?"],
+      "keywords": ["React", "Next.js", "Node.js", "Tailwind", "Three.js", "Framer Motion"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["project-portfolio-website", "skills-mobile"]
+    },
+    {
+      "id": "skills-mobile",
+      "title": "Mobile development",
+      "answer": "Alec builds mobile apps as personal projects with React Native, Expo and SwiftUI components. Aligner Tracker, an iPhone app in development, uses all three.",
+      "category": "skills",
+      "aliases": ["Does Alec know React Native?", "Has Alec built mobile apps?", "Does Alec do iOS development?"],
+      "keywords": ["mobile", "React Native", "Expo", "SwiftUI", "iOS", "iPhone"],
+      "sources": [{ "label": "Aligner Tracker", "url": "/projects/aligner-tracker" }],
+      "relatedIds": ["project-aligner-tracker", "project-aligner-tracker-tech"]
+    },
+    {
+      "id": "skills-rust",
+      "title": "Rust and Tauri",
+      "answer": "Alec uses Rust and Tauri in a personal project: they power the desktop backend of ROMnomicon, which handles file operations, hashing and verified transfers.",
+      "category": "skills",
+      "aliases": ["Does Alec know Rust?", "Does Alec know Tauri?", "Has Alec built desktop apps?"],
+      "keywords": ["Rust", "Tauri", "desktop"],
+      "sources": [{ "label": "ROMnomicon", "url": "/projects/romnomicon" }],
+      "relatedIds": ["project-romnomicon-tech"]
+    },
+    {
+      "id": "skills-cpp",
+      "title": "C++",
+      "answer": "Alec uses C++ in a personal project: MinPoke, a Game Boy Advance homebrew app built with Butano.",
+      "category": "skills",
+      "aliases": ["Does Alec know C++?"],
+      "keywords": ["C++", "Butano", "homebrew"],
+      "sources": [{ "label": "MinPoke", "url": "/projects/minpoke" }],
+      "relatedIds": ["project-minpoke-tech"]
+    },
+    {
+      "id": "skills-databases",
+      "title": "Other databases",
+      "answer": "Besides SQL Server at work, Alec has used SQLite in the personal projects ROMnomicon and Aligner Tracker, PostgreSQL in the RAG chatbot and PantryPal, Supabase for sign-in in PantryPal, MongoDB in ChainLink, and Oracle Database in Baseball Data Trends.",
+      "category": "skills",
+      "aliases": ["What databases has Alec used?", "Does Alec know PostgreSQL?", "Does Alec know MongoDB?"],
+      "keywords": ["databases", "PostgreSQL", "SQLite", "MongoDB", "NoSQL", "Oracle Database", "Supabase"],
+      "sources": [{ "label": "Résumé", "url": "/resume" }],
+      "relatedIds": ["skills-sql-server"]
+    },
+    {
+      "id": "skills-cloud-devops",
+      "title": "Cloud, CI and DevOps outside work",
+      "answer": "In personal projects, Alec uses GitHub Actions, Vercel, Docker and Linux. In academic projects, Alec used AWS for ChainLink and Oracle Cloud for Baseball Data Trends.",
+      "category": "skills",
+      "aliases": ["Does Alec know AWS?", "Does Alec know Docker?", "Does Alec have CI/CD experience?"],
+      "keywords": ["AWS", "Docker", "Linux", "GitHub Actions", "Vercel", "Oracle Cloud", "CI/CD", "DevOps", "cloud"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["skills-azure"]
+    },
+    {
+      "id": "skills-ai-tools",
+      "title": "AI development tools",
+      "answer": "Alec uses Claude Code and OpenAI Codex at work and in personal projects, and has also used ChatGPT and GitHub Copilot. Related skills on the résumé are agentic development workflows, context management, MCP and prompt engineering.",
+      "category": "skills",
+      "aliases": ["Which AI tools does Alec use?", "Does Alec know Claude Code?", "Does Alec know prompt engineering?"],
+      "keywords": ["Claude Code", "OpenAI Codex", "ChatGPT", "GitHub Copilot", "MCP", "prompt engineering", "context management"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["experience-ai-development"]
+    },
+    {
+      "id": "skills-machine-learning",
+      "title": "Machine learning",
+      "answer": "Alec's machine learning experience is academic. Alec has used scikit-learn, TensorFlow and PyTorch, and built models that predict a song's genre and popularity.",
+      "category": "skills",
+      "aliases": ["Does Alec have machine learning experience?", "Does Alec know PyTorch?", "Does Alec know TensorFlow?"],
+      "keywords": ["machine learning", "ML", "scikit-learn", "TensorFlow", "PyTorch", "neural networks"],
+      "sources": [{ "label": "About Alec: skills", "url": "/about" }],
+      "relatedIds": ["project-song-prediction"]
+    },
+    {
+      "id": "skills-academic",
+      "title": "Technologies from academic work",
+      "answer": "In academic work, Alec has used Java, Vue.js, GraphQL with Apollo, FastAPI, Cypress, R, Qt, CMake, Processing and LaTeX.",
+      "category": "skills",
+      "aliases": ["Does Alec know Java?", "Does Alec know Vue?", "Does Alec know GraphQL?", "What technologies did Alec use in college?"],
+      "keywords": ["Java", "Vue.js", "GraphQL", "Apollo", "FastAPI", "Cypress", "R", "Qt", "CMake"],
+      "sources": [{ "label": "About Alec: skills", "url": "/about" }],
+      "relatedIds": ["education-coursework"]
+    },
+    {
+      "id": "skills-developer-tools",
+      "title": "Developer tools",
+      "answer": "At work, Alec uses Git, Visual Studio, VS Code, Jira, Postman, PowerShell and npm. Alec also uses GitHub and Bash in personal projects.",
+      "category": "skills",
+      "aliases": ["What developer tools does Alec use?", "Does Alec know Git?", "Which IDE does Alec use?"],
+      "keywords": ["Git", "Visual Studio", "VS Code", "Jira", "Postman", "PowerShell", "Bash", "npm", "editor", "IDE"],
+      "sources": [{ "label": "Skills on the résumé", "url": "/resume" }],
+      "relatedIds": ["skills-ai-tools", "skills-azure"]
+    },
+    {
+      "id": "projects-overview",
+      "title": "Alec's projects",
+      "answer": "Alec's main personal projects are ROMnomicon, a retro game library manager in public beta; Aligner Tracker, an iPhone app in development; MinPoke, an offline Pokémon companion in public beta; Portfolio Assistant, a chatbot library in development; and this website. Earlier academic projects include ChainLink, PantryPal, Baseball Data Trends and AI Song Prediction.",
+      "category": "projects",
+      "aliases": [
+        "What projects has Alec built?",
+        "What has Alec built?",
+        "What is Alec working on?",
+        "What are Alec's personal projects?",
+        "Show me Alec's portfolio"
+      ],
+      "keywords": ["projects", "personal projects", "side projects", "portfolio"],
+      "sources": [{ "label": "All projects", "url": "/projects" }],
+      "relatedIds": ["project-romnomicon", "project-aligner-tracker", "project-minpoke", "project-portfolio-assistant"]
+    },
+    {
+      "id": "project-romnomicon",
+      "title": "ROMnomicon",
+      "answer": "ROMnomicon is Alec's Windows desktop app for managing retro game libraries and the SD cards used in handheld consoles. It covers curated game lists, verified transfers, firmware installation and save backups. It grew out of setting up several Miyoo handhelds as gifts and copying the same files to card after card.",
+      "category": "projects",
+      "entityIds": ["romnomicon"],
+      "aliases": ["What is ROMnomicon?", "Tell me about ROMnomicon", "Why did Alec build ROMnomicon?", "What does ROMnomicon do?"],
+      "keywords": ["retro games", "ROM library", "SD card manager", "Miyoo Mini Plus", "MinUI", "Windows app"],
+      "sources": [
+        { "label": "ROMnomicon details", "url": "/projects/romnomicon" },
+        { "label": "ROMnomicon live demo", "url": "https://www.alecbytes.com/romnomicon-demo" }
+      ],
+      "relatedIds": ["project-romnomicon-tech", "project-romnomicon-status"]
+    },
+    {
+      "id": "project-romnomicon-tech",
+      "title": "How ROMnomicon is built",
+      "answer": "ROMnomicon pairs an Angular and TypeScript interface with a Rust backend in Tauri. SQLite stores the library and its metadata, and GitHub Actions is part of the stack. The web demo runs the same interface with an in-memory backend, so it needs no server.",
+      "category": "projects",
+      "entityIds": ["romnomicon"],
+      "aliases": ["What is ROMnomicon built with?", "What language is ROMnomicon written in?", "How does ROMnomicon work?", "What is ROMnomicon's tech stack?"],
+      "keywords": ["architecture", "technologies", "built with"],
+      "sources": [{ "label": "ROMnomicon details", "url": "/projects/romnomicon" }],
+      "relatedIds": ["project-romnomicon", "skills-rust"]
+    },
+    {
+      "id": "project-romnomicon-status",
+      "title": "ROMnomicon status and download",
+      "answer": "ROMnomicon is in public beta for Windows x64 and still in development. The project page has the download, and a web demo with simulated data runs in the browser with nothing to install. ROMnomicon does not include games or BIOS files.",
+      "category": "projects",
+      "entityIds": ["romnomicon"],
+      "aliases": ["Is ROMnomicon released?", "How can I download ROMnomicon?", "Can I try ROMnomicon?", "Does ROMnomicon include games?"],
+      "keywords": ["status", "released", "finished", "beta", "download", "demo"],
+      "sources": [
+        { "label": "ROMnomicon details and download", "url": "/projects/romnomicon" },
+        { "label": "ROMnomicon live demo", "url": "https://www.alecbytes.com/romnomicon-demo" }
+      ],
+      "relatedIds": ["project-romnomicon"]
+    },
+    {
+      "id": "project-aligner-tracker",
+      "title": "Aligner Tracker",
+      "answer": "Aligner Tracker is Alec's offline-first iPhone app for tracking orthodontic aligner wear time, tray changes and treatment progress, with statistics, local reminders and a retainer mode. It needs no account or internet connection. Alec wears aligners and first built it for personal use.",
+      "category": "projects",
+      "entityIds": ["aligner-tracker", "aligner-tray-tracker"],
+      "aliases": [
+        "What is Aligner Tracker?",
+        "What is Aligner Tray Tracker?",
+        "Tell me about Aligner Tracker",
+        "Why did Alec build Aligner Tracker?",
+        "What does Aligner Tracker do?"
+      ],
+      "keywords": ["orthodontic aligners", "wear time", "iPhone app", "offline"],
+      "sources": [
+        { "label": "Aligner Tracker details", "url": "/projects/aligner-tracker" },
+        { "label": "Aligner Tracker live demo", "url": "https://www.alecbytes.com/Aligner-Tray-Tracker/demo" }
+      ],
+      "relatedIds": ["project-aligner-tracker-tech", "project-aligner-tracker-status"]
+    },
+    {
+      "id": "project-aligner-tracker-tech",
+      "title": "How Aligner Tracker is built",
+      "answer": "Aligner Tracker is built with React Native, TypeScript, Expo and SwiftUI components. Treatment data stays in SQLite on the device, and wear time is calculated from saved timestamps instead of a timer that runs all the time.",
+      "category": "projects",
+      "entityIds": ["aligner-tracker", "aligner-tray-tracker"],
+      "aliases": ["What is Aligner Tracker built with?", "What language is Aligner Tracker written in?", "How does Aligner Tracker work?", "Where does Aligner Tracker store data?"],
+      "keywords": ["architecture", "technologies", "built with", "local-first"],
+      "sources": [
+        { "label": "Aligner Tracker details", "url": "/projects/aligner-tracker" },
+        { "label": "Aligner Tracker source", "url": "https://github.com/AlecBytes/Aligner-Tray-Tracker" }
+      ],
+      "relatedIds": ["project-aligner-tracker", "skills-mobile"]
+    },
+    {
+      "id": "project-aligner-tracker-status",
+      "title": "Aligner Tracker release status",
+      "answer": "Aligner Tracker is still in development and not in the App Store yet. The first iPhone release is being prepared and planned as a free app, with an Android release planned to follow. A demo runs in the browser.",
+      "category": "projects",
+      "entityIds": ["aligner-tracker", "aligner-tray-tracker"],
+      "aliases": [
+        "Is Aligner Tracker released?",
+        "Is Aligner Tracker in the App Store?",
+        "Is there an Android version of Aligner Tracker?",
+        "Is Aligner Tracker free?"
+      ],
+      "keywords": ["status", "released", "App Store", "Android", "finished", "download", "demo", "free"],
+      "sources": [
+        { "label": "Aligner Tracker details", "url": "/projects/aligner-tracker" },
+        { "label": "Aligner Tracker live demo", "url": "https://www.alecbytes.com/Aligner-Tray-Tracker/demo" }
+      ],
+      "relatedIds": ["project-aligner-tracker"]
+    },
+    {
+      "id": "project-minpoke",
+      "title": "MinPoke",
+      "answer": "MinPoke is Alec's unofficial, offline companion app for the first three generations of Pokémon games. It runs as a Game Boy Advance homebrew ROM on retro handhelds and emulators, with Pokédexes, type matchups, attacks and wild encounters for eleven game editions. Alec wanted to look things up on the same device as the games, with no internet connection needed.",
+      "category": "projects",
+      "entityIds": ["minpoke"],
+      "aliases": ["What is MinPoke?", "Tell me about MinPoke", "Why did Alec build MinPoke?", "What does MinPoke do?"],
+      "keywords": ["Pokémon", "Pokédex", "Game Boy Advance", "GBA", "homebrew", "retro handhelds"],
+      "sources": [{ "label": "MinPoke details", "url": "/projects/minpoke" }],
+      "relatedIds": ["project-minpoke-tech", "project-minpoke-status"]
+    },
+    {
+      "id": "project-minpoke-tech",
+      "title": "How MinPoke is built",
+      "answer": "MinPoke is written in C++ with Butano for the Game Boy Advance. A Python build pipeline turns the data for all eleven game editions into one ROM, and GitHub Actions supports the build.",
+      "category": "projects",
+      "entityIds": ["minpoke"],
+      "aliases": ["What is MinPoke built with?", "How does MinPoke work?", "What language is MinPoke written in?"],
+      "keywords": ["architecture", "technologies", "built with"],
+      "sources": [
+        { "label": "MinPoke details", "url": "/projects/minpoke" },
+        { "label": "MinPoke source", "url": "https://github.com/AlecBytes/MinPoke" }
+      ],
+      "relatedIds": ["project-minpoke", "skills-cpp"]
+    },
+    {
+      "id": "project-minpoke-status",
+      "title": "MinPoke status and download",
+      "answer": "MinPoke is in public beta and can be downloaded from its GitHub releases page. All eleven editions have been tested in the desktop emulator mGBA, while checks on individual handhelds are still pending. It is an independent, open source fan project under the GPLv3 license, not affiliated with Nintendo, Game Freak or The Pokémon Company.",
+      "category": "projects",
+      "entityIds": ["minpoke"],
+      "aliases": ["Is MinPoke released?", "How can I download MinPoke?", "Is MinPoke open source?", "Is MinPoke official?"],
+      "keywords": ["status", "released", "finished", "beta", "download", "open source", "compatibility"],
+      "sources": [
+        { "label": "MinPoke releases", "url": "https://github.com/AlecBytes/MinPoke/releases" },
+        { "label": "MinPoke details", "url": "/projects/minpoke" }
+      ],
+      "relatedIds": ["project-minpoke"]
+    },
+    {
+      "id": "project-portfolio-website",
+      "title": "This website",
+      "answer": "Alec built this wizard-themed portfolio website with Next.js, React, Three.js, Tailwind CSS and Framer Motion, and hosts it on Vercel. It has been online since February 2025 and features animated 3D scenes, including a wizard generated from Alec's graduation photo with meshy.ai.",
+      "category": "projects",
+      "entityIds": ["portfolio-website"],
+      "aliases": [
+        "How was this website built?",
+        "What is this website built with?",
+        "Did Alec build this website?",
+        "How was the 3D wizard made?"
+      ],
+      "keywords": ["website", "portfolio website", "alecbytes.com", "3D", "wizard"],
+      "sources": [
+        { "label": "Projects", "url": "/projects" },
+        { "label": "Website source", "url": "https://github.com/AlecBytes/portfolio" }
+      ],
+      "relatedIds": ["skills-react", "project-portfolio-assistant"]
+    },
+    {
+      "id": "project-portfolio-assistant",
+      "title": "Portfolio Assistant",
+      "answer": "Portfolio Assistant is Alec's open source chatbot library for portfolio websites. It finds answers in the visitor's browser with keyword and semantic search, and shows only text the site owner approved, rather than generating answers with AI. It is written in TypeScript, still in development and not released yet. A demo with a fictional profile is online.",
+      "category": "projects",
+      "entityIds": ["portfolio-assistant"],
+      "aliases": [
+        "What is Portfolio Assistant?",
+        "How does this chatbot work?",
+        "Are you an AI?",
+        "Who made this chatbot?",
+        "Is Portfolio Assistant released?"
+      ],
+      "keywords": ["chatbot", "assistant", "semantic search", "browser-only", "open source", "library"],
+      "sources": [
+        { "label": "Portfolio Assistant demo", "url": "https://alecbytes.github.io/Portfolio-Assistant/" },
+        { "label": "Portfolio Assistant source", "url": "https://github.com/AlecBytes/Portfolio-Assistant" }
+      ],
+      "relatedIds": ["project-rag-chatbot"]
+    },
+    {
+      "id": "project-rag-chatbot",
+      "title": "RAG Chatbot",
+      "answer": "In March 2025, Alec built a chatbot that answered questions about Alec's background using retrieval-augmented generation (RAG), with Next.js, the Vercel AI SDK, the OpenAI API and PostgreSQL. It is now offline and being replaced by Portfolio Assistant.",
+      "category": "projects",
+      "entityIds": ["rag-chatbot"],
+      "aliases": ["What is the RAG Chatbot?", "What happened to the original chatbot?", "Has Alec worked with RAG?"],
+      "keywords": ["RAG", "retrieval-augmented generation", "OpenAI API", "Vercel AI SDK", "LLM", "embeddings", "vector database"],
+      "sources": [{ "label": "RAG Chatbot source", "url": "https://github.com/AlecBytes/rag-chatbot-alec" }],
+      "relatedIds": ["project-portfolio-assistant"]
+    },
+    {
+      "id": "project-advent-of-code",
+      "title": "Advent of Code",
+      "answer": "Alec solves Advent of Code puzzles in Python to practice algorithms, data structures and problem solving. The solutions for the December 2026 event are on GitHub.",
+      "category": "projects",
+      "entityIds": ["advent-of-code"],
+      "aliases": ["Does Alec do Advent of Code?", "Does Alec do coding challenges?"],
+      "keywords": ["coding challenges", "programming puzzles", "algorithms", "problem solving"],
+      "sources": [{ "label": "Advent of Code 2026 solutions", "url": "https://github.com/AlecBytes/AdventOfCode-2026" }],
+      "relatedIds": ["skills-python", "interests-hobbies"]
+    },
+    {
+      "id": "project-chainlink",
+      "title": "ChainLink",
+      "answer": "ChainLink is a social app where cyclists find and share group rides. In this academic team project, from September to December 2024, Alec worked on security improvements, the friend system, ride sharing and account recovery. It uses React, JavaScript, Node.js, MongoDB and AWS. Another team now maintains the production site.",
+      "category": "projects",
+      "entityIds": ["chainlink"],
+      "aliases": ["What is ChainLink?", "What did Alec do on ChainLink?", "What is ChainLink built with?"],
+      "keywords": ["cycling", "cyclists", "group rides", "social app"],
+      "sources": [{ "label": "ChainLink source", "url": "https://github.com/AlecBytes/connexx-chainlink" }],
+      "relatedIds": ["project-pantrypal"]
+    },
+    {
+      "id": "project-pantrypal",
+      "title": "PantryPal",
+      "answer": "PantryPal connected restaurants' surplus food with local charities through a dynamic feed and notifications. Alec led the student team that built it from August to December 2023 with Vue.js, Node.js, PostgreSQL, Supabase Auth and Vercel. The app is no longer online.",
+      "category": "projects",
+      "entityIds": ["pantrypal"],
+      "aliases": ["What is PantryPal?", "What did Alec do on PantryPal?", "What is PantryPal built with?"],
+      "keywords": ["food donation", "charities", "surplus food", "restaurants"],
+      "sources": [{ "label": "PantryPal source", "url": "https://github.com/AlecBytes/PantryPal" }],
+      "relatedIds": ["project-chainlink"]
+    },
+    {
+      "id": "project-baseball-data-trends",
+      "title": "Baseball Data Trends",
+      "answer": "Baseball Data Trends is an academic project from August to December 2023 with five interactive visualizations of baseball statistics. It uses SQL, a Node.js and Express REST API, Vue.js with Quasar, and an Oracle Cloud database. It is no longer online.",
+      "category": "projects",
+      "entityIds": ["baseball-data-trends"],
+      "aliases": ["What is Baseball Data Trends?", "What is Baseball Data Trends built with?", "Has Alec built data visualizations?"],
+      "keywords": ["baseball", "data visualization", "charts", "statistics", "REST API"],
+      "sources": [{ "label": "Baseball Data Trends source", "url": "https://github.com/AlecBytes/dbProject" }],
+      "relatedIds": ["project-song-prediction"]
+    },
+    {
+      "id": "project-song-prediction",
+      "title": "AI Song Prediction",
+      "answer": "AI Song Prediction is an academic data science project from summer 2023. It uses Random Forest and neural network models to predict a song's genre and popularity from Spotify audio features, and is written in Python with scikit-learn and TensorFlow.",
+      "category": "projects",
+      "entityIds": ["song-prediction"],
+      "aliases": ["What is AI Song Prediction?", "What is AI Song Prediction built with?", "Has Alec done a data science project?"],
+      "keywords": ["Spotify", "music genre", "popularity", "Random Forest", "data science"],
+      "sources": [{ "label": "Song prediction source", "url": "https://github.com/AlecBytes/DataScienceFinalProject" }],
+      "relatedIds": ["skills-machine-learning"]
+    },
+    {
+      "id": "contact",
+      "title": "Contact Alec",
+      "answer": "The best way to reach Alec is a message on LinkedIn. To send an email instead, use the form on the contact page.",
+      "category": "contact",
+      "aliases": [
+        "How can I contact Alec?",
+        "How do I get in touch with Alec?",
+        "What is Alec's email?",
+        "Can I send Alec a message?",
+        "How do I hire Alec?"
+      ],
+      "keywords": ["contact", "email", "message", "reach out", "get in touch", "contact form"],
+      "sources": [
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/in/alexanderjackpatterson" },
+        { "label": "Contact page", "url": "/contact" }
+      ],
+      "relatedIds": ["contact-profiles", "contact-resume"]
+    },
+    {
+      "id": "contact-profiles",
+      "title": "GitHub and LinkedIn profiles",
+      "answer": "Alec is AlecBytes on GitHub, where the source code of most projects is public, and is also on LinkedIn.",
+      "category": "contact",
+      "aliases": ["Where can I see Alec's code?", "Is Alec on GitHub?", "Is Alec on LinkedIn?", "What is Alec's GitHub?"],
+      "keywords": ["GitHub profile", "LinkedIn profile", "source code", "social media"],
+      "sources": [
+        { "label": "GitHub", "url": "https://github.com/AlecBytes" },
+        { "label": "LinkedIn", "url": "https://www.linkedin.com/in/alexanderjackpatterson" }
+      ],
+      "relatedIds": ["contact"]
+    },
+    {
+      "id": "contact-resume",
+      "title": "Alec's résumé",
+      "answer": "Alec's résumé page has the latest experience, skills, education and projects, with a link to a PDF version.",
+      "category": "contact",
+      "aliases": ["Where is Alec's resume?", "Can I download Alec's resume?", "Can I see Alec's CV?"],
+      "keywords": ["resume", "CV", "PDF resume"],
+      "sources": [{ "label": "Résumé", "url": "/resume" }],
+      "relatedIds": ["experience-overview", "contact"]
+    },
+    {
+      "id": "interests-music",
+      "title": "Musical background",
+      "answer": "Alec began playing violin in fifth grade, after first learning clarinet, and studied it for four years at a performing arts high school while also playing with the Florida Youth Orchestra. Alec also took classical guitar lessons and experimented with electric guitar.",
+      "category": "interests",
+      "aliases": ["Does Alec play an instrument?", "Does Alec play music?", "Does Alec play the violin?", "Does Alec play guitar?"],
+      "keywords": ["music", "musician", "violin", "guitar", "clarinet", "orchestra"],
+      "sources": [{ "label": "Alec's home office", "url": "/office" }],
+      "relatedIds": ["interests-hobbies"]
+    },
+    {
+      "id": "interests-hobbies",
+      "title": "Hobbies and interests",
+      "answer": "Outside of work, Alec builds personal projects, plays Pokémon on retro handhelds, and practices algorithms with challenges like Advent of Code.",
+      "category": "interests",
+      "aliases": ["What are Alec's hobbies?", "What does Alec do for fun?", "What does Alec do outside of work?", "What are Alec's interests?"],
+      "keywords": ["hobbies", "interests", "free time", "retro gaming", "video games", "fun"],
+      "sources": [
+        { "label": "About Alec", "url": "/about" },
+        { "label": "MinPoke", "url": "/projects/minpoke" }
+      ],
+      "relatedIds": ["interests-music", "project-advent-of-code"]
+    }
+  ]
+}

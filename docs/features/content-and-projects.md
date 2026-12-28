@@ -21,6 +21,8 @@ A ROMnomicon Source link [already exists in project data](https://github.com/Ale
 
 Compare [About](../../src/components/about/index.jsx) and [Résumé](../../src/components/resume/index.jsx) whenever a career or education fact changes. Their prose is independent. Use each feature's own ItemLayout on the 12-column grid. Check related home copy and metadata as well.
 
+The [assistant knowledge base](../../content/assistant/knowledge-base.json) repeats career, skill and project facts in its own words. Update it whenever one of them changes, and treat every field in it as public.
+
 Confirm roles, dates, metrics, duties and certifications with Alec if uncertain. Avoid claims of data engineering or technical leadership. Name the specific Azure products used.
 
 The [résumé route](../../src/app/%28home%29/%28site%29/%28pages%29/resume/page.js) labels [resume.pdf](../../public/resume.pdf) as November 2025 and points readers to the page for current experience. Open the linked file and compare it with the page before removing that notice. Report discrepancies to Alec. The PDFs in public have no editable source here. Never fabricate a replacement or substitute another PDF by filename.
