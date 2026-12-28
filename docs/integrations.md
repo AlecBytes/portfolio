@@ -19,7 +19,7 @@ If ROMnomicon's demo goes down, remove the shared Live demo link, the [case stud
 
 ## Chatbot today
 
-[The notice](../src/app/%28sub%20pages%29/chatbot/page.js) is local. The `CHATBOT_OFFLINE` code flag disables the legacy proxy even with an origin configured. When there is no active origin, `/chatbot/chat` temporarily redirects to `/chatbot`. Keep the legacy app offline pending its Next.js upgrade. [PR #21](https://github.com/AlecBytes/portfolio/pull/21) documents the shutdown.
+[The notice](../src/app/%28home%29/%28site%29/%28pages%29/chatbot/page.js) is local. The `CHATBOT_OFFLINE` code flag disables the legacy proxy even with an origin configured. When there is no active origin, `/chatbot/chat` temporarily redirects to `/chatbot`. Keep the legacy app offline pending its Next.js upgrade. [PR #21](https://github.com/AlecBytes/portfolio/pull/21) documents the shutdown.
 
 For maintenance, the legacy configuration requires the flag off and `NEXT_CHATBOT_DOMAIN` set to an origin without a trailing slash. It maps `/chatbot/chat` to the upstream root, `/chatbot/api/:path*` to `/api/:path*` and `/chatbot-static/_next/:path*` to the same static path upstream. The legacy client hardcodes these paths. Preserve them while that integration remains. Restoring the launch link would be a separate page edit.
 

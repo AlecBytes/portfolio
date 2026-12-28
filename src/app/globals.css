@@ -12,7 +12,7 @@
     --primary: var(--accent);
   }
 
-  /* Home and /office. :root also covers the sound button outside their layout. */
+  /* The graph theme, used by every page. :root also covers the sound button outside their layout. */
   :root:has(.graph-theme) {
     --background: 16 11 25;
     --foreground: 237 233 245;
