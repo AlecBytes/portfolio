@@ -1,4 +1,4 @@
-import { COLORS, EDGE_RADIUS, clarity, depthFirstWalk, firstMove, project, walkState } from "./graph"
+import { COLORS, EDGE_RADIUS, clarity, depthFirstWalk, firstMove, project, tailLook, walkState } from "./graph"
 
 const round = (value) => +value.toFixed(4)
 
@@ -6,7 +6,14 @@ const round = (value) => +value.toFixed(4)
 const BackdropStill = ({graph, className}) => {
     const { nodes, edges, neighbors, root } = graph
     const moves = depthFirstWalk(neighbors, root)
-    const { nodeStates, edgeStates } = walkState(graph, root, moves.slice(0, firstMove(moves)))
+    const { nodeStates, edgeStates, path } = walkState(graph, root, moves.slice(0, firstMove(moves)))
+    const nodeColors = nodeStates.map((state) => COLORS.node[state])
+    const edgeLooks = edgeStates.map((state) => ({ color: COLORS.edge[state], radius: EDGE_RADIUS[state] }))
+    path.forEach(({ id, edge }, index) => {
+        const { nodeColor, edgeColor, edgeRadius } = tailLook(path.length - 1 - index)
+        nodeColors[id] = nodeColor
+        if (edge !== undefined) edgeLooks[edge] = { color: edgeColor, radius: edgeRadius }
+    })
     const points = nodes.map(project)
     const farthestFirst = [...nodes.keys()].sort((a, b) => nodes[a].z - nodes[b].z)
 
@@ -16,8 +23,8 @@ const BackdropStill = ({graph, className}) => {
                 <path
                     key={index}
                     d={`M${round(points[a].x)} ${round(points[a].y)}L${round(points[b].x)} ${round(points[b].y)}`}
-                    stroke={COLORS.edge[edgeStates[index]]}
-                    strokeWidth={round(EDGE_RADIUS[edgeStates[index]] * (points[a].scale + points[b].scale))}
+                    stroke={edgeLooks[index].color}
+                    strokeWidth={round(edgeLooks[index].radius * (points[a].scale + points[b].scale))}
                     opacity={round(clarity((nodes[a].z + nodes[b].z) / 2))}
                 />
             ))}
@@ -27,7 +34,7 @@ const BackdropStill = ({graph, className}) => {
                     cx={round(points[id].x)}
                     cy={round(points[id].y)}
                     r={round(nodes[id].radius * points[id].scale)}
-                    fill={COLORS.node[nodeStates[id]]}
+                    fill={nodeColors[id]}
                     opacity={round(clarity(nodes[id].z))}
                 />
             ))}

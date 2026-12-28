@@ -5,7 +5,8 @@ import {
 } from "three-office"
 import { TRANSITION_MS } from "@/components/office/transition"
 import {
-    CAMERA_DISTANCE, COLORS, EDGE_RADIUS, FOG, WIDTH_IN_UNITS, depthFirstWalk, firstMove, walkState,
+    CAMERA_DISTANCE, COLORS, EDGE_RADIUS, FOG, WIDTH_IN_UNITS, depthFirstWalk, firstMove, tailLook,
+    walkState,
 } from "./graph"
 
 // About 30 frames per second, like the office.
@@ -24,6 +25,13 @@ const UP = new Vector3(0, 1, 0)
 // Glow size as a multiple of the graph's vertex radius.
 const GLOW = { idle: 7, open: 20, done: 9 }
 const PULSE_GLOW = 38
+// A vertex flares when the pulse reaches it, then settles.
+const FLARE_GLOW = 44
+// How much larger the newest vertices on the current path are.
+const OPEN_SCALE = 1.35
+
+// Denser screens would draw many more pixels for almost the same picture.
+const MAX_PIXEL_RATIO = 1.5
 
 const glowMaterial = () => new ShaderMaterial({
     transparent: true,
@@ -73,7 +81,7 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
     const edgeColors = toColors(COLORS.edge)
 
     const spheres = new InstancedMesh(
-        new IcosahedronGeometry(1, 3), new MeshStandardMaterial({ roughness: 0.45 }), nodes.length + 1,
+        new IcosahedronGeometry(1, 2), new MeshStandardMaterial({ roughness: 0.45 }), nodes.length + 1,
     )
     // The last cylinder is the part of the current edge behind the pulse.
     const tubes = new InstancedMesh(new CylinderGeometry(1, 1, 1, 6, 1, true), new MeshBasicMaterial(), edges.length + 1)
@@ -125,13 +133,37 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
     let isClearing = false
     let states = walkState(graph, root, moves.slice(0, moveIndex))
 
-    // What is on screen eases toward the state of the search.
+    // How every vertex and edge should look in the current state of the search.
+    const nodeTargets = nodes.map(() => ({ color: new Color(), glow: 0, scale: 1 }))
+    const edgeTargets = edges.map(() => ({ color: new Color(), radius: 0 }))
+    const setTargets = () => {
+        const { nodeStates, edgeStates, path } = states
+        nodeTargets.forEach((target, id) => {
+            target.color.copy(nodeColors[nodeStates[id]])
+            target.glow = GLOW[nodeStates[id]]
+            target.scale = 1
+        })
+        edgeTargets.forEach((target, id) => {
+            target.color.copy(edgeColors[edgeStates[id]])
+            target.radius = EDGE_RADIUS[edgeStates[id]]
+        })
+        path.forEach(({ id, edge }, index) => {
+            const { fade, nodeColor, edgeColor, edgeRadius } = tailLook(path.length - 1 - index)
+            nodeTargets[id].color.set(nodeColor)
+            nodeTargets[id].glow += (GLOW.done - GLOW.open) * fade
+            nodeTargets[id].scale += (OPEN_SCALE - 1) * (1 - fade)
+            if (edge === undefined) return
+            edgeTargets[edge].color.set(edgeColor)
+            edgeTargets[edge].radius = edgeRadius
+        })
+    }
+    setTargets()
+
+    // What is on screen eases toward the targets.
     const nodeLooks = nodes.map(({ radius }, id) => ({
-        color: nodeColors[states.nodeStates[id]].clone(), glow: GLOW[states.nodeStates[id]], radius,
+        color: nodeTargets[id].color.clone(), glow: nodeTargets[id].glow, radius,
     }))
-    const edgeLooks = edges.map((_, id) => ({
-        color: edgeColors[states.edgeStates[id]].clone(), radius: EDGE_RADIUS[states.edgeStates[id]],
-    }))
+    const edgeLooks = edgeTargets.map(({ color, radius }) => ({ color: color.clone(), radius }))
 
     const startSearch = (id) => {
         root = id
@@ -141,6 +173,7 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         rest = 0
         isClearing = false
         states = walkState(graph, root, [])
+        setTargets()
     }
 
     const search = (delta) => {
@@ -151,16 +184,19 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
                 startSearch(Math.floor(Math.random() * nodes.length))
             } else if (rest > REST_SECONDS && !isClearing) {
                 isClearing = true
-                states = { nodeStates: nodes.map(() => "idle"), edgeStates: edges.map(() => "idle") }
+                states = { nodeStates: nodes.map(() => "idle"), edgeStates: edges.map(() => "idle"), path: [] }
+                setTargets()
             }
             return
         }
 
         const { parent, child, edge, isReturn } = move
         // The edge is already finished while the pulse goes back. The trail covers the rest.
-        if (isReturn) {
+        if (isReturn && states.nodeStates[child] === "open") {
             states.nodeStates[child] = "done"
             states.edgeStates[edge] = "done"
+            states.path.pop()
+            setTargets()
         }
         travelled += delta * (isReturn ? RETURN_SPEED : VISIT_SPEED)
         if (travelled < points[parent].distanceTo(points[child])) return
@@ -168,13 +204,21 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         if (!isReturn) {
             states.nodeStates[child] = "open"
             states.edgeStates[edge] = "open"
+            states.path.push({ id: child, edge })
+            setTargets()
             // The trail has already drawn this edge, so it must not fade in again.
             edgeLooks[edge].color.copy(edgeColors.open)
             edgeLooks[edge].radius = EDGE_RADIUS.open
+            nodeLooks[child].color.copy(nodeColors.open)
+            nodeLooks[child].glow = FLARE_GLOW
         }
         travelled = 0
         moveIndex += 1
-        if (moveIndex === moves.length) states.nodeStates[root] = "done"
+        if (moveIndex === moves.length) {
+            states.nodeStates[root] = "done"
+            states.path.pop()
+            setTargets()
+        }
     }
 
     const update = (delta) => {
@@ -185,16 +229,16 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         pointer.x += (pointer.targetX - pointer.x) * ease
         pointer.y += (pointer.targetY - pointer.y) * ease
         nodeLooks.forEach((look, id) => {
-            const state = states.nodeStates[id]
+            const { color, glow: targetGlow, scale } = nodeTargets[id]
             const isNear = pointer.over && Math.hypot(screen[id].x - pointer.over.x, screen[id].y - pointer.over.y) < HOVER_PIXELS
-            look.color.lerp(nodeColors[state], ease)
-            look.glow += (GLOW[state] * (isNear ? 1.9 : 1) - look.glow) * ease
-            look.radius += (nodes[id].radius * (state === "open" ? 1.35 : 1) * (isNear ? 1.3 : 1) - look.radius) * ease
+            look.color.lerp(color, ease)
+            look.glow += (targetGlow * (isNear ? 1.9 : 1) - look.glow) * ease
+            look.radius += (nodes[id].radius * scale * (isNear ? 1.3 : 1) - look.radius) * ease
         })
         edgeLooks.forEach((look, id) => {
-            const state = states.edgeStates[id]
-            look.color.lerp(edgeColors[state], ease)
-            look.radius += (EDGE_RADIUS[state] - look.radius) * ease
+            const { color, radius } = edgeTargets[id]
+            look.color.lerp(color, ease)
+            look.radius += (radius - look.radius) * ease
         })
     }
 
@@ -326,8 +370,7 @@ export const createRenderer = (canvas, graph, { background, onLost }) => {
         width = canvas.clientWidth
         height = canvas.clientHeight
         if (!width || !height) return
-        // Phones have dense screens and small GPUs, so they draw fewer pixels.
-        renderer.setPixelRatio(Math.min(width < 768 ? 1.5 : 2, window.devicePixelRatio))
+        renderer.setPixelRatio(Math.min(MAX_PIXEL_RATIO, window.devicePixelRatio))
         renderer.setSize(width, height, false)
         draw()
     }
