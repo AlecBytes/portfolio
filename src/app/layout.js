@@ -1,7 +1,6 @@
 import { Inter } from "next/font/google";
 import "./globals.css";
 import clsx from "clsx"
-import FireFliesBackground from "@/components/FireFliesBackground";
 import Sound from "@/components/Sound";
 import MotionProvider from "@/components/MotionProvider";
 import { Analytics } from "@vercel/analytics/react"
@@ -25,7 +24,6 @@ export default function RootLayout({ children }) {
       <body className={clsx(inter.variable, "bg-background text-foreground font-inter")}>
         <MotionProvider>
           {children}
-          <FireFliesBackground />
           <Sound />
         </MotionProvider>
       <Analytics />

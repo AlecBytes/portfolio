@@ -24,4 +24,4 @@ A renderer per page would restart the search and compile its shaders again on ev
 - The office stays in memory while a visitor reads another page, but does not draw. A direct visit to an inner page never downloads it.
 - The graph never stops by itself, so SiteShell keeps one Pause button beside the sound button on every page. It stops the office too.
 - Every page in `(home)` needs a matching page in the `@overlay` slot. Without one, Next.js keeps the previous overlay on screen after client navigation. Do not use a catch-all there, because it would match unknown URLs and replace the 404 page.
-- No page uses the forest any more. To add a page, put it in `(site)/(pages)`, add its overlay page and list it in FireFliesBackground, which still runs on the 404 page.
+- No page uses the forest any more, and the fireflies are gone. To add a page, put it in `(site)/(pages)` and add its overlay page. The 404 page cannot sit there, so [NotFoundPage](../../src/components/NotFoundPage.jsx) adds the same layouts itself. Links from it load the graph again.

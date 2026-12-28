@@ -43,7 +43,8 @@ There is no automated test suite in [package.json](../package.json). Run `npm ru
 | Reduced motion and audio | Test the OS preference, CSS effects and still canvas. Verify initial silence with clean storage, opt-in, pause, reload and cross-tab opt-out. Set the volume by mouse, touch and keyboard, then reload. The slider closes when the pointer or focus leaves. |
 | ROMnomicon | Open `/romnomicon-demo`, retain the portfolio host and interact with simulated data. Check nested assets. |
 | Aligner | Open `/Aligner-Tray-Tracker/demo`. Verify the interactive app, JS and WASM responses, worker scope and cross-origin isolation. An HTML response alone is insufficient. |
-| Chatbot | Load `/chatbot/chat` and confirm arrival at `/chatbot` with a notice on the graph, no fireflies and no legacy chat requests. |
+| Chatbot | Load `/chatbot/chat` and confirm arrival at `/chatbot` with a notice on the graph and no legacy chat requests. |
+| 404 page | Open an unknown address, also below `/projects`. The status is 404, and the page has the header, footer and graph. Its buttons and the header links work. |
 | Contact | Check labels, focus and layout. **Do not submit without explicit approval**, including on localhost or previews. |
 
 Separate local Vercel script availability and third-party CDN failures from application issues. Record the environment, widths, affected URLs, errors and anything still unverified. See [integration mappings](integrations.md) for expected requests.
