@@ -1,9 +1,9 @@
 "use client"
 import React from 'react';
 import { useForm } from 'react-hook-form';
-import emailjs from "@emailjs/browser"
 import { Toaster, toast } from 'sonner'
 import { motion } from 'framer-motion';
+import sendMessage from './sendMessage';
 
 const container = {
   hidden: {opacity: 0},
@@ -24,22 +24,11 @@ const item= {
 export default function Form() {
   const { register, handleSubmit, formState: { errors } } = useForm();
 
-  const sendEmail = (params) => {
+  const onSubmit = (data) => {
 
     const toastId = toast.loading("Sending your message, please wait...")
 
-    emailjs
-      .send(
-        process.env.NEXT_PUBLIC_SERVICE_ID,
-        process.env.NEXT_PUBLIC_TEMPLATE_ID,
-        params,
-        {
-        publicKey: process.env.NEXT_PUBLIC_PUBLIC_KEY,
-        limitRate:{
-          throttle: 5000, // can't send more than 1 email per 5 seconds
-        }
-        }
-      )
+    sendMessage(data)
       .then(
         () => {
           toast.success("I have received your message. I will get back to you soon.", {
@@ -55,17 +44,6 @@ export default function Form() {
       );
   };
 
-  const onSubmit = data => {
-
-    const templateParams = {
-      to_name: "AlecBytes",
-      from_name: data.name,
-      reply_to: data.email,
-      message: data.message,
-
-    }
-    sendEmail(templateParams)
-  };
   console.log(errors);
   
   return (

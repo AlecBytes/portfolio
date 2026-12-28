@@ -13,10 +13,13 @@ Alec Patterson's portfolio helps recruiters, collaborators and other developers 
 | `/projects/aligner-tracker` | Explore the local-first aligner tracker in development and open its web demo. |
 | `/projects/minpoke` | Explore the offline handheld companion in development through screenshots and source. |
 | `/contact` | Message Alec on LinkedIn, which he prefers, or use the email form. |
+| `/chatbots` | Compare four kinds of chatbot through simulated chats, preview buying a ready-made one, or request customization or implementation. A prototype that no page links to and search engines are asked not to index. |
 | `/chatbot` | Read the maintenance notice. The legacy chatbot is offline. |
 
 The portfolio describes these projects. The two [proxied demos](integrations.md) are deployed separately. A demo does not establish that a desktop or device feature is complete. Check [project data](../src/app/data.js) and the case study before updating a claim.
 
 ## Proposed work
+
+The ready-made chatbots on `/chatbots` do not exist yet, and the purchase is simulated. [ADR 0009](decisions/0009-chatbot-sales.md) proposes how to sell them. Keep the prototype notice until they can be bought.
 
 [Issue #24](https://github.com/AlecBytes/portfolio/issues/24) proposes a browser-only assistant on the existing chatbot page. Visitors cannot query it today. Keep the notice and offline status accurate until the replacement is verified.

@@ -12,6 +12,7 @@ Read the relevant record before changing a boundary or replacing a design. These
 | [0006 · 3D graph with depth-first search](0006-home-graph-3d.md) | Accepted | The homepage graph, its search, text shading or the move between Home and the expanded office |
 | [0007 · Shared header and graph](0007-shared-site-shell.md) | Accepted | Moving a page into the shared header, the graph's owner or the overlay slot |
 | [0008 · Office stills by the hour](0008-office-stills.md) | Accepted | The stills shown while the office loads, how one is chosen or how they are drawn |
+| [0009 · Chatbot downloads through a hosted checkout](0009-chatbot-sales.md) | Proposed | Selling anything on the site, or replacing the simulated purchase |
 
 ## Adding a record
 

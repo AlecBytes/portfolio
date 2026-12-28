@@ -17,6 +17,10 @@ Use real screenshots with descriptive alt text. Verify each external destination
 
 A ROMnomicon Source link [already exists in project data](https://github.com/AlecBytes/portfolio/commit/076a92328463d8864834ec8080bd85413ad08ff0). Keep Alec's approval requirement for linking the main repository. Do not extend that link to new surfaces without approval. Never publish ROMs or internal data.
 
+## Chatbots page
+
+[content.js](../../src/components/chatbots/content.js) holds the four kinds of chatbot, the planned downloads and the request options. [demos.js](../../src/components/chatbots/demos.js) holds the chats, matched by id. They run in the browser without a model. The shop is fictional, so keep its simulation label. The prices are drafts, so keep that label until Alec sets the final ones. Never add a feature or checkout link that he has not confirmed. This page is separate from the `/chatbot` notice.
+
 ## Career facts and PDFs
 
 Compare [About](../../src/components/about/index.jsx) and [Résumé](../../src/components/resume/index.jsx) whenever a career or education fact changes. Their prose is independent. Use each feature's own ItemLayout on the 12-column grid. Check related home copy and metadata as well.

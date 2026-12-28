@@ -44,6 +44,7 @@ There is no automated test suite in [package.json](../package.json). Run `npm ru
 | ROMnomicon | Open `/romnomicon-demo`, retain the portfolio host and interact with simulated data. Check nested assets. |
 | Aligner | Open `/Aligner-Tray-Tracker/demo`. Verify the interactive app, JS and WASM responses, worker scope and cross-origin isolation. An HTML response alone is insufficient. |
 | Chatbot | Load `/chatbot/chat` and confirm arrival at `/chatbot` with a notice and no legacy chat requests. |
+| Chatbots page | Try each chat with the mouse and the keyboard, and type questions into the FAQ one. Only the chat scrolls, and Restart works during a reply. Preview a purchase, close it with Escape, then follow its implementation link. The request form is filled in to match. **Do not submit it without explicit approval.** |
 | Contact | Check labels, focus and layout. **Do not submit without explicit approval**, including on localhost or previews. |
 
 Separate local Vercel script availability and third-party CDN failures from application issues. Record the environment, widths, affected URLs, errors and anything still unverified. See [integration mappings](integrations.md) for expected requests.

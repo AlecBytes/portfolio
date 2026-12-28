@@ -4,7 +4,7 @@ import { usePathname } from "next/navigation";
 import { useReducedMotion } from "framer-motion";
 
 // These pages, and any below them, show the graph instead.
-const GRAPH_PAGES = ["/about", "/projects", "/resume", "/contact", "/office"];
+const GRAPH_PAGES = ["/about", "/projects", "/resume", "/contact", "/chatbots", "/office"];
 
 const hasGraph = (pathname) => (
     pathname === "/" || GRAPH_PAGES.some((page) => pathname === page || pathname.startsWith(`${page}/`))

@@ -29,7 +29,7 @@ For maintenance, the legacy configuration requires the flag off and `NEXT_CHATBO
 
 ## Contact and measurement
 
-[Form.jsx](../src/components/contact/Form.jsx) uses React Hook Form and calls EmailJS directly from the browser. It maps name, reply address and message into template parameters, requests a five-second throttle and reports results through Sonner. Even a local test can send real email. **Never submit without approval.**
+[Form.jsx](../src/components/contact/Form.jsx) on Contact and [RequestForm.jsx](../src/components/chatbots/RequestForm.jsx) on Chatbots use React Hook Form and report results through Sonner. Both send through [sendMessage.js](../src/components/contact/sendMessage.js), which calls EmailJS directly from the browser. It maps name, reply address and message into template parameters and requests a five-second throttle. A chatbot request puts the kind of help and the chatbot at the top of the message. Even a local test can send real email. **Never submit without approval.**
 
 Configure `NEXT_PUBLIC_SERVICE_ID`, `NEXT_PUBLIC_TEMPLATE_ID` and `NEXT_PUBLIC_PUBLIC_KEY` in ignored local environment settings and Vercel for email delivery. These names refer to browser-visible settings. Never print or commit values.
 
