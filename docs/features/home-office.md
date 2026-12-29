@@ -151,7 +151,7 @@ The stills in [public/office/previews](../../public/office/previews) are opening
 
 1. Start the site with `npm run dev`.
 2. Run `npm run office:previews`. It needs Google Chrome and takes about half a minute. For another address, add it after two dashes: `npm run office:previews -- http://localhost:3100`.
-3. Look at the changed pictures before committing them.
+3. Look at the changed pictures before committing them. In a production build the browser keeps a still for an hour, so reload with the cache off.
 
 A still that looks the same keeps its file. To redraw one after a very small change, delete it first.
 
