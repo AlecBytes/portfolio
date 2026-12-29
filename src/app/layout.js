@@ -3,6 +3,7 @@ import "./globals.css";
 import clsx from "clsx"
 import Sound from "@/components/Sound";
 import MotionProvider from "@/components/MotionProvider";
+import { SITE_URL } from "./metadata";
 import { Analytics } from "@vercel/analytics/react"
 import { SpeedInsights } from "@vercel/speed-insights/next"
 
@@ -12,7 +13,7 @@ const inter = Inter({
 });
 
 export const metadata = {
-  metadataBase: new URL("https://www.alecbytes.com"),
+  metadataBase: new URL(SITE_URL),
   title: "Alec Patterson | Software Developer",
   description:
     "Portfolio of Alec Patterson, a software developer working with C#, .NET, Angular, SQL Server, and AI-assisted software engineering.",
