@@ -18,7 +18,8 @@ export default function Resume() {
           Experience, Skills, Education, and Projects
         </p>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-          <Button href="/resume.pdf" target="_blank" rel="noopener noreferrer">
+          {/* A plain link, because Link would download the PDF ahead of a click. */}
+          <Button as="a" href="/resume.pdf" target="_blank" rel="noopener noreferrer">
             PDF resume
           </Button>
           {/* Remove this note once public/resume.pdf matches the page. */}
