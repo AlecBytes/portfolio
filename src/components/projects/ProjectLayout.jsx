@@ -1,6 +1,6 @@
-import { motion } from 'framer-motion';
 import Image from 'next/image';
 import clsx from 'clsx';
+import ItemLayout from '../ItemLayout';
 import ProjectLinks from './ProjectLinks';
 
 const ProjectLayout = ({name, tagline, description, stack, status, date, image, images, links, note, isFlagship}) => {
@@ -8,11 +8,8 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
     const isPortrait = images?.some(({width, height}) => height > width)
 
     return(
-        <motion.article
-            initial={{opacity: 0, scale: 0.9}}
-            whileInView={{opacity: 1, scale: 1}}
-            transition={{duration: 0.5}}
-            viewport={{once: true}}
+        <ItemLayout
+            as="article"
             className={clsx('graph-copy flex flex-col gap-4', isFlagship && 'md:col-span-2')}
         >
             <header>
@@ -28,6 +25,7 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
                     <Image
                         {...image}
                         alt={image.alt}
+                        preload={isFlagship}
                         sizes="(min-width: 1440px) 650px, (min-width: 1024px) 45vw, 90vw"
                         className='w-full h-auto rounded-lg border border-accent/30'
                     />
@@ -58,7 +56,7 @@ const ProjectLayout = ({name, tagline, description, stack, status, date, image, 
                     <ProjectLinks name={name} links={links} note={note} />
                 </div>
             </div>
-        </motion.article>
+        </ItemLayout>
     )
 }
 

@@ -1,21 +1,33 @@
 "use client"
-import { motion } from "framer-motion"
+import { useLayoutEffect, useRef } from "react"
 
-// Arrives as visitors scroll to it. Add graph-copy to className around text.
-const ItemLayout = ({children, className}) => {
-    return (
-        <motion.div
+// Arrives as visitors scroll to it. Add graph-copy to className around text. The server sends it
+// visible, so on the first load everything already on the screen can be read before React starts.
+// After a move between pages the whole page is new, so what is on the screen arrives as well.
+const ItemLayout = ({as: Component = "div", children, className}) => {
+    const itemRef = useRef(null)
 
-            initial={{opacity: 0, scale: 0.9}}
-            whileInView={{opacity: 1, scale: 1}}
-            transition={{duration: 0.5}}
-            viewport={{once: true}}
+    useLayoutEffect(() => {
+        const item = itemRef.current
+        if (item.closest("[data-moved]")) item.dataset.arrival = "waiting"
 
-            className={className}
-        >
-            {children}
-        </motion.div>
-    )
+        const observer = new IntersectionObserver((entries) => {
+            if (!entries.some(({isIntersecting}) => isIntersecting)) {
+                item.dataset.arrival = "waiting"
+                return
+            }
+            if (item.dataset.arrival) item.dataset.arrival = "now"
+            observer.disconnect()
+        })
+        observer.observe(item)
+
+        return () => {
+            observer.disconnect()
+            delete item.dataset.arrival
+        }
+    }, [])
+
+    return <Component ref={itemRef} className={className}>{children}</Component>
 }
 
 export default ItemLayout

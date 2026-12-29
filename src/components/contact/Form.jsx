@@ -1,5 +1,5 @@
 "use client"
-import React from 'react';
+import React, { useSyncExternalStore } from 'react';
 import { useForm } from 'react-hook-form';
 import emailjs from "@emailjs/browser"
 import { Toaster, toast } from 'sonner'
@@ -21,7 +21,12 @@ const item= {
   show: {scale: 1}
 }
 
+// True only while React takes over the page that the server sent, where the form already shows.
+const subscribe = () => () => {}
+const useIsHydrating = () => useSyncExternalStore(subscribe, () => false, () => true)
+
 export default function Form() {
+  const isHydrating = useIsHydrating();
   const { register, handleSubmit, formState: { errors } } = useForm();
 
   const sendEmail = (params) => {
@@ -74,7 +79,7 @@ export default function Form() {
       <motion.form 
       
       variants={container}
-      initial="hidden"
+      initial={isHydrating ? false : "hidden"}
       animate="show"
 
       onSubmit={handleSubmit(onSubmit)}

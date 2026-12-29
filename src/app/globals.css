@@ -594,7 +594,24 @@ main:has(> .home-hero){
   }
 }
 
+/* Out of sight until visitors scroll to it. See ItemLayout. */
+[data-arrival="waiting"]{
+  opacity: 0;
+}
+
+[data-arrival="now"]{
+  animation: office-fade 500ms ease-in-out;
+}
+
 @media (prefers-reduced-motion: no-preference){
+  [data-arrival="waiting"]{
+    transform: scale(0.9);
+  }
+
+  [data-arrival="now"]{
+    animation-name: item-arrive;
+  }
+
   /* The controls arrive once the room is nearly in place. */
   .office-overlay :is(.office-title, .office-toolbar, .office-sound, .office-close){
     animation: office-fade 300ms 350ms ease-out both;
@@ -757,6 +774,13 @@ main:has(> .home-hero){
   from{
     opacity: 0;
     transform: translateY(1.5rem);
+  }
+}
+
+@keyframes item-arrive{
+  from{
+    opacity: 0;
+    transform: scale(0.9);
   }
 }
 

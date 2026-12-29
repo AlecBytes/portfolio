@@ -1,4 +1,3 @@
-"use client"
 import ProjectLayout from "./ProjectLayout"
 
 const ProjectList = ({projects}) => {
