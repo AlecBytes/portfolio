@@ -1,3 +1,5 @@
+export const SITE_URL = "https://www.alecbytes.com";
+
 const SITE_NAME = "Alec Patterson | Software Developer";
 
 // Real screenshot of the homepage, 1200x630.

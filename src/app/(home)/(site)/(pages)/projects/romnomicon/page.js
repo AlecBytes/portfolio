@@ -36,7 +36,7 @@ function ProjectActions() {
   return (
     <div className="flex flex-wrap justify-center gap-3">
       <Button href={download.href} target="_blank" rel="noopener noreferrer">{download.label}</Button>
-      <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
+      <Button as="a" href={demoUrl} target="_blank" rel="noopener noreferrer">Try the live demo</Button>
     </div>
   );
 }

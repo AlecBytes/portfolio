@@ -8,7 +8,7 @@ Read [next.config.mjs](../next.config.mjs) before changing a route. A local page
 
 ## GitHub Pages demos
 
-Use a full page load so each app initializes its own document. Use an absolute portfolio URL in [projectsData](../src/app/data.js) or a plain `<a>`. Preserve case and keep the specific entry before the matching wildcard. See [ADR 0003](decisions/0003-demo-rewrites.md).
+Use a full page load so each app initializes its own document. Keep an absolute portfolio URL in [projectsData](../src/app/data.js) and link to it with a plain `<a>`, or `as="a"` on [Button](../src/components/Button.jsx). Next.js `Link` recognizes the site's own address and tries to fetch the demo ahead as a page, which returns a 404. The same goes for files such as the résumé PDF, which it would download. Preserve case and keep the specific entry before the matching wildcard. See [ADR 0003](decisions/0003-demo-rewrites.md).
 
 | Public entry | Upstream mapping | What can break |
 | --- | --- | --- |

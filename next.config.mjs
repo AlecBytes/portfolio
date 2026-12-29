@@ -33,6 +33,22 @@ const nextConfig = {
         : [{ source: '/chatbot/chat', destination: '/chatbot', permanent: false }];
     },
 
+    // These files keep their names when they change, so a browser may show an old one for this long.
+    // Skipped in development, where a new version should show at once.
+    async headers() {
+      if (process.env.NODE_ENV !== 'production') return [];
+
+      const cacheFor = (source, seconds) => ({
+        source,
+        headers: [{ key: 'Cache-Control', value: `public, max-age=${seconds}` }],
+      });
+      return [
+        cacheFor('/:folder(audio|models|skills)/:file', 24 * 60 * 60),
+        // Shorter, because an old still would not match the live room.
+        cacheFor('/office/previews/:file', 60 * 60),
+      ];
+    },
+
     async rewrites() {
       return [
         ...chatbotRewrites,

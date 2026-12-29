@@ -55,7 +55,7 @@ export default function AlignerTrackerDetails() {
         <p className="on-graph text-sm text-foreground/80">{project.status} | {project.date}</p>
         <p className="on-graph text-sm text-foreground/80">{project.stack.join(", ")}</p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
+          <Button as="a" href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
           <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
         </div>
       </header>
@@ -137,7 +137,7 @@ export default function AlignerTrackerDetails() {
           An Android release on Google Play is planned to follow.
         </p>
         <div className="flex flex-wrap justify-center gap-3">
-          <Button href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
+          <Button as="a" href={demoUrl} target="_blank" rel="noopener noreferrer">Live demo</Button>
           <Button href={sourceUrl} target="_blank" rel="noopener noreferrer">View source on GitHub</Button>
         </div>
         <p className="text-xs text-foreground/80">
