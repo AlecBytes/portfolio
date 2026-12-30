@@ -1,9 +1,8 @@
 import * as T from 'three-office'
 import {pictures,sharpen} from '../pictures.js'
 import {moonPhase} from '../moon.js'
-import {isDecember} from '../time.js'
 import {paintMoon} from './moonFace.js'
-import {SLEIGH_SIZE,buildSleigh} from './sleigh.js'
+import {FIREWORKS,SLEIGH_SIZE} from './holidays/sky.js'
 import {weather} from './weather.js'
 // The lake outside the window. Night is a painting. For the rest of the day, a second copy of its
 // land and trees stands in front of a live sky, which the water reflects. The sun and the moon are
@@ -17,13 +16,14 @@ const uniforms={
  sunSize:{value:0},sunLow:{value:0},sunPath:{value:0},facing:{value:new T.Matrix2()},
  moonFace:{value:null},moon:{value:new T.Vector2()},moonColor:{value:new T.Color()},moonShine:{value:0},moonSize:{value:1},moonTilt:{value:0},moonLight:{value:new T.Vector3()},
  sleighPicture:{value:null},sleigh:{value:new T.Vector4()},
+ fireworksPicture:{value:null},fireworks:{value:0},burst:{value:new T.Color(0)},
 }
 const [moonPaint,{map:moonFace}]=texture(256,256)
 paintMoon(moonPaint,256);moonFace.generateMipmaps=false;moonFace.minFilter=T.LinearFilter;uniforms.moonFace.value=moonFace
 const {age,lit}=moonPhase(),phase=2*Math.PI*age
 uniforms.moonLight.value.set(Math.sin(phase),0,-Math.cos(phase))
-const sleigh=isDecember()?buildSleigh(texture,uniforms.sleigh.value):null
-if(sleigh)uniforms.sleighPicture.value=sleigh.map
+// What the holiday puts in the sky, or null.
+let sky=null
 const shine=T.MathUtils.lerp(.6,1,lit)
 uniforms.painting.value=picture(loader,pictures.pond.small)
 let isDisposed=false
@@ -33,16 +33,16 @@ const material=new T.ShaderMaterial({
  vertexShader:'varying vec2 vUv;void main(){vUv=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}',
  fragmentShader:`
 varying vec2 vUv;
-uniform sampler2D painting,land,moonFace,sleighPicture;
-uniform float live,night,time,sunSize,sunLow,sunPath,moonShine,moonSize,moonTilt;
-uniform vec3 zenith,horizon,tint,sunColor,paintingTint,moonColor,moonLight;
+uniform sampler2D painting,land,moonFace,sleighPicture,fireworksPicture;
+uniform float live,night,time,sunSize,sunLow,sunPath,moonShine,moonSize,moonTilt,fireworks;
+uniform vec3 zenith,horizon,tint,sunColor,paintingTint,moonColor,moonLight,burst;
 uniform vec2 sun,moon;
 // Its place, tilt and how visible it is.
 uniform vec4 sleigh;
 // Turns a distance on the window into one on screen, so the sun and moon are round from any angle.
 uniform mat2 facing;
 const float SHORE=.289;
-const vec2 SLEIGH_SIZE=vec2(${SLEIGH_SIZE});
+const vec2 SLEIGH_SIZE=vec2(${SLEIGH_SIZE}),FIREWORKS=vec2(${FIREWORKS});
 float hash(vec2 p){return fract(sin(dot(p,vec2(41.3,289.1)))*4358.5);}
 float noise(vec2 p){vec2 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);
  return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
@@ -110,6 +110,19 @@ void main(){
   vec2 inside=step(0.,q)*step(q,vec2(1.));
   color=mix(color,team.rgb,team.a*inside.x*inside.y*open*sleigh.w);
  }
+ // Fireworks, behind the leaves and mirrored in the ripples of the lake. burst is their light on both.
+ // They hide the sky behind them, because added to its blue every color would turn white. The sky is
+ // darker on such a night.
+ if(fireworks>0.){
+  float below=SHORE-vUv.y,seen=open;
+  vec2 p=vUv;
+  if(below>0.){p.y=SHORE+.1+below*2.6;p.x+=.007*sin(vUv.y*620.+time*1.6)*(.4+below*4.);seen=water*.6;}
+  vec2 q=vec2(p.x,(p.y-FIREWORKS.x)/(FIREWORKS.y-FIREWORKS.x)),inside=step(0.,q)*step(q,vec2(1.));
+  color*=1.-fireworks*(.62*open+.45*water);
+  color+=color*burst*(1.5-open);
+  vec3 sparks=texture2D(fireworksPicture,q).rgb*inside.x*inside.y*seen*fireworks;
+  color=color*(1.-min(1.,1.6*max(sparks.r,max(sparks.g,sparks.b))))+1.25*sparks;
+ }
  gl_FragColor=vec4(color,1.);
  #include <colorspace_fragment>
 }`,
@@ -140,6 +153,9 @@ function updateWildlife(look,delta,motionOn){
 
 let last=''
 return {
+ // What a holiday may change outside. setSky puts it there, or takes it away with null.
+ festive:{sleighPicture:uniforms.sleighPicture,sleigh:uniforms.sleigh,fireworksPicture:uniforms.fireworksPicture,fireworks:uniforms.fireworks,burst:uniforms.burst},
+ setSky(next){sky?.hide();sky=next;last=''},
  // Until the day picture arrives, or if it cannot, the window keeps the night. It skips the shared
  // loader, whose errors would close the room. Settles either way.
  loadDay:()=>new Promise(resolve=>{
@@ -161,7 +177,7 @@ return {
   const isNew=isLoaded&&shown<1
   if(isNew)shown=motionOn&&isDrawn?Math.min(1,shown+delta/.6):1
   isDrawn=true
-  sleigh?.update(look,delta,motionOn,wide*across)
+  sky?.update(look,delta,motionOn,wide*across)
   updateWildlife(look,delta,motionOn)
   const key=t+' '+look.hour
   if(!isNew&&last===key)return
@@ -176,9 +192,9 @@ return {
   uniforms.moonSize.value=look.moonSize;uniforms.moonTilt.value=look.moonTilt
   paint.clearRect(0,0,768,640)
   const day=shown*Math.min(1,look.sunLevel/9),dusk=shown*look.dusk
-  weather(paint,t,{night:1-shown*(1-look.night),day,dusk})
+  weather(paint,t,{night:sky?.isDry?0:1-shown*(1-look.night),day,dusk})
   layer.map.needsUpdate=true
  },
- dispose(){isDisposed=true;for(const {live} of wildlife)live?.dispose();moonFace.dispose();sleigh?.map.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
+ dispose(){isDisposed=true;for(const {live} of wildlife)live?.dispose();moonFace.dispose();uniforms.painting.value.dispose();uniforms.land.value?.dispose()},
 }
 }

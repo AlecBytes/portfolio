@@ -4,7 +4,7 @@ import {panes} from './window.js'
 // Every light in the room, and how surfaces respond to it. daylight.js says what the sky, sun and
 // moon are like at each hour. The lights below belong to the room. At night the general light stays
 // low, so that the lamp, monitor, sign, computer and moon do the work.
-const levels={lamp:30,wallWash:2.6,skylight:13,bounce:.05,screen:17,sign:2.6,computer:.8,shelf:1,picture:1.4,moon:220}
+const levels={lamp:30,wallWash:2.6,skylight:13,bounce:.05,screen:17,sign:2.6,computer:.8,shelf:1,picture:1.4,moon:220,fireworks:1.1}
 const windowMiddle=new T.Vector3(3,2.2,.58)
 // Call this after everything else is in the scene, and adopt for anything added later. bulb is the
 // glowing disk under the lamp's shade.
@@ -18,7 +18,7 @@ renderer.toneMapping=T.ACESFilmicToneMapping
 // brighter toward the window. Only its first four parts are used: the middle, then along y, z and x.
 const around=new T.LightProbe();scene.add(around)
 const [middle,upward,,windowward]=around.sh.coefficients,share=new T.Vector3()
-const oak=new T.Color('#c99b6d'),warmth=new T.Color()
+const oak=new T.Color('#c99b6d'),warmth=new T.Color(),burst=new T.Color(0)
 // Three.js multiplies the parts by these for light on a surface.
 const EVEN=.886227,TOWARD=1.023328
 // Adds light from one side, which fades to nothing on surfaces that face away from it.
@@ -33,6 +33,7 @@ function lightAround(look){
  shineFrom(windowward,1,look.window,look.windowLevel)
  // Sunlight that the oak floor throws back up.
  shineFrom(upward,-1,warmth.copy(look.sun).multiply(oak),levels.bounce*look.sunLevel)
+ shineFrom(windowward,1,burst,levels.fireworks)
 }
 // A low light from the open side, so dark furniture keeps its edges.
 const front=place(new T.DirectionalLight(),-7,2,3.5)
@@ -159,6 +160,12 @@ return {
  adopt(root){
   root.traverse(respond)
   if(look)for(const material of glossy)material.envMapIntensity=look.shine
+ },
+ // The light of fireworks outside. It joins the general light, so it costs nothing to draw.
+ flash(color){
+  if(burst.equals(color))return
+  burst.copy(color)
+  if(look)lightAround(look)
  },
  toggleLamp(){isLampOn=!isLampOn;if(look)arrange()},
  update(next,t,pixels=0){

@@ -131,7 +131,7 @@ const tail=group(pet,.285,-.008,0)
 
 // One step cycle covers the ground that the body moves in that time, so planted feet stay put.
 const CYCLE=1.25,STANCE=.76,REACH=.36
-return function walk(t){
+return {head,walk(t){
  const cycle=t/CYCLE
  for(const {leg,phase} of legs){
   const p=(cycle+phase)%1,isDown=p<STANCE,k=isDown?p/STANCE:(p-STANCE)/(1-STANCE)
@@ -145,5 +145,5 @@ return function walk(t){
  tail.rotation.y=.2*Math.sin(cycle*2*pi)
  const open=1-.92*Math.max(0,Math.cos(t*1.1+2))**180
  for(const socket of eyes)socket.scale.y=.0125*open
-}
+}}
 }

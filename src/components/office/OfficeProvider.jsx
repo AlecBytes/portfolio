@@ -5,6 +5,7 @@ import { whenIdle } from "@/components/whenIdle"
 import { getHeadphoneLevels, getMusicLevels, loadHeadphoneLevels, setIsMuted, useIsMuted } from "@/components/Sound"
 import { WATCH } from "./content"
 import { requestPictures } from "./pictures"
+import { currentHoliday } from "./previews"
 import { TRANSITION_MS } from "./transition"
 
 const TRANSITION = { duration: TRANSITION_MS, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
@@ -72,8 +73,10 @@ const OfficeProvider = ({children}) => {
     const [engine, setEngine] = useState(null)
     const [status, setStatus] = useState("loading")
     const [selection, setSelection] = useState(null)
-    const [isClockOpen, setIsClockOpen] = useState(false)
-    const [isHatOn, setIsHatOn] = useState(true)
+    // "clock" or "holiday". The time and holiday panels share one place.
+    const [panel, setPanel] = useState(null)
+    // The visitor's own date decides it again after a reload. The server's guess is never shown.
+    const [holiday, setHoliday] = useState(currentHoliday)
     const [isPlaying, setIsPlaying] = useState(false)
     // Not drawn until a visitor asks, so the homepage loads and runs faster.
     const [pets, setPets] = useState({ dog: false, tortoise: false })
@@ -90,11 +93,11 @@ const OfficeProvider = ({children}) => {
     const canAnimate = pausePreference === false
     const isExpanded = activeStage?.isExpanded ?? false
 
-    // A story or the time panel closes with the hero, overlay or page it was opened from.
+    // A story or panel closes with the hero, overlay or page it was opened from.
     if (activeStage !== storyStage) {
         setStoryStage(activeStage)
         setSelection(null)
-        setIsClockOpen(false)
+        setPanel(null)
     }
 
     // A paused hero looks the same as its still, so the 3D download waits until it is needed.
@@ -123,8 +126,9 @@ const OfficeProvider = ({children}) => {
                 if (isCancelled) return
 
                 const nextEngine = await createEngine({
+                    holiday: currentHoliday(),
                     // The watch and the wall clock open a panel beside the room, so the light can be seen changing.
-                    onSelect: (id) => id === WATCH ? setIsClockOpen(true) : setSelection(id),
+                    onSelect: (id) => id === WATCH ? setPanel("clock") : setSelection(id),
                     onMute: setIsMuted,
                     onPlay: setIsPlaying,
                     getMusicLevels,
@@ -173,8 +177,8 @@ const OfficeProvider = ({children}) => {
     }, [engine, isMuted])
 
     useLayoutEffect(() => {
-        engine?.setHat(isHatOn)
-    }, [engine, isHatOn])
+        engine?.setHoliday(holiday)
+    }, [engine, holiday])
 
     useLayoutEffect(() => {
         engine?.setPets(pets)
@@ -232,12 +236,15 @@ const OfficeProvider = ({children}) => {
         reduceMotion,
         liveNode: engine && status === "ready" ? activeStage?.node : null,
         selection,
-        isClockOpen,
-        closeClock: () => setIsClockOpen(false),
-        toggleClock: () => setIsClockOpen(!isClockOpen),
-        hasHat: engine?.hasHat ?? false,
-        isHatOn,
-        toggleHat: () => setIsHatOn(!isHatOn),
+        panel,
+        closePanel: () => setPanel(null),
+        togglePanel: (name) => setPanel(panel === name ? null : name),
+        holiday,
+        // Fireworks need the dark, so New Year's Eve also moves the time. Picking it again replays midnight.
+        pickHoliday: (name) => {
+            setHoliday(name)
+            if (name === "new-years-eve") engine.toMidnight(!isPaused)
+        },
         isPlaying,
         toggleGame: () => engine.playGame(!isPlaying, !reduceMotion),
         pets,
@@ -248,7 +255,7 @@ const OfficeProvider = ({children}) => {
         registerStage,
         focusExpand,
         rememberRoom,
-    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, isClockOpen, isHatOn, isPlaying, pets, registerStage, focusExpand, rememberRoom])
+    }), [engine, status, isPaused, canAnimate, isExpanded, isRoomLoading, isBackdropFailed, reduceMotion, activeStage, selection, panel, holiday, isPlaying, pets, registerStage, focusExpand, rememberRoom])
 
     return <OfficeContext.Provider value={value}>{children}</OfficeContext.Provider>
 }

@@ -1,23 +1,15 @@
 "use client"
 import clsx from "clsx"
-import { Clock, Gamepad2, Pause, Play, Turtle } from "lucide-react"
+import { Clock, Gamepad2, PartyPopper, Pause, Play, Turtle } from "lucide-react"
 import OfficeStage from "./OfficeStage"
 import OfficeClock from "./OfficeClock"
 import OfficeDialog from "./OfficeDialog"
+import OfficeHoliday from "./OfficeHoliday"
 import OfficeObjects from "./OfficeObjects"
 import { useOffice } from "./OfficeProvider"
 
 const ORBIT_STEP = 0.12
 const ZOOM_STEP = 1.2
-
-const SantaHat = () => (
-    <svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-        <path d="M5 16C5 9 8 4 13 4c4 0 6 3 6.5 7" />
-        <path d="M15 9.5c1 2 1.5 4 1.5 6.5" />
-        <circle cx="19.5" cy="13" r="2" />
-        <rect x="3" y="16" width="15" height="4" rx="2" />
-    </svg>
-)
 
 // Lucide's bone is diagonal and its dog is hard to recognize at this size.
 const Bone = () => (
@@ -52,7 +44,7 @@ const ShowButton = ({name, isShown, onClick, children}) => {
 
 // The expanded office. The overlay and /office add their own way out.
 const OfficeExperience = ({heading: Heading = "h1", children}) => {
-    const { engine, status, isPaused, reduceMotion, isBackdropFailed, togglePaused, isClockOpen, toggleClock, hasHat, isHatOn, toggleHat, isPlaying, toggleGame, pets, togglePet } = useOffice()
+    const { engine, status, isPaused, reduceMotion, isBackdropFailed, togglePaused, panel, togglePanel, holiday, isPlaying, toggleGame, pets, togglePet } = useOffice()
 
     const gameLabel = isPlaying ? "Stop game" : "Play game"
 
@@ -103,8 +95,8 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                         <button
                             type="button"
                             disabled={status !== "ready"}
-                            aria-expanded={isClockOpen}
-                            onClick={toggleClock}
+                            aria-expanded={panel === "clock"}
+                            onClick={() => togglePanel("clock")}
                             className="office-button custom-bg project-card max-[859px]:px-3"
                         >
                             <Clock aria-hidden="true" />
@@ -123,9 +115,17 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
                             <span>{gameLabel}</span>
                         </button>
                     }
-                    {/* December only. */}
-                    {status === "ready" && hasHat &&
-                        <ShowButton name="hat" isShown={isHatOn} onClick={toggleHat}><SantaHat /></ShowButton>
+                    {status === "ready" &&
+                        <button
+                            type="button"
+                            title="Holiday"
+                            aria-expanded={panel === "holiday"}
+                            onClick={() => togglePanel("holiday")}
+                            className={clsx("office-button office-button-compact custom-bg project-card", holiday && "text-accent")}
+                        >
+                            <PartyPopper aria-hidden="true" />
+                            <span>Holiday</span>
+                        </button>
                     }
                 </div>
 
@@ -158,6 +158,7 @@ const OfficeExperience = ({heading: Heading = "h1", children}) => {
             {children}
 
             <OfficeClock />
+            <OfficeHoliday />
             <OfficeDialog />
         </div>
     )

@@ -223,6 +223,7 @@ export function buildGaming({man,torso,head,dock,controller,onChange,onChoice,on
   setPlaying,load,advance,moveBody,moveController,moveHand,moveThumb,moveHead,isOut,
   isPlaying:()=>goal>0,
   isReady:()=>game!==null,
+  isByHimself:()=>isAuto&&goal>0,
   // He has the controller, or is on his way to it or back.
   isBusy:()=>time>0,
   // Between the dock and his hands, or on the way to his lap, because a visitor asked.

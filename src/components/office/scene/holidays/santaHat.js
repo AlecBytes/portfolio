@@ -1,4 +1,5 @@
 import * as T from 'three-office'
+import {ruffle} from './ruffle.js'
 
 // Relative to the head, which faces -Z. The crown covers the hair and stays low enough for the
 // headphone band. Each row is a height, half width, front and back.
@@ -6,17 +7,6 @@ const CROWN=[[.18,.274,-.334,.315],[.23,.278,-.338,.318],[.31,.259,-.31,.3],[.37
 // The tip folds over behind the band, toward the opening view. Each is x, y, z and the radius there.
 const TIP=[[-.01,.29,.09,.2],[-.06,.365,.15,.162],[-.15,.392,.232,.12],[-.235,.335,.305,.086],[-.285,.225,.345,.058],[-.297,.12,.352,.034]]
 const RINGS=20,SIDES=14
-
-// Uneven like fleece, and the same every time.
-function ruffle(geometry,depth){
- const {position,normal}=geometry.attributes,p=new T.Vector3(),n=new T.Vector3()
- for(let i=0;i<position.count;i++){
-  p.fromBufferAttribute(position,i);n.fromBufferAttribute(normal,i)
-  const bump=Math.sin(p.x*71+p.y*37)+Math.sin(p.y*83-p.z*59)+Math.sin(p.z*67+p.x*43)
-  position.setXYZ(i,...p.addScaledVector(n,bump*depth/3))
- }
- return geometry
-}
 
 function taper(){
  const path=new T.CatmullRomCurve3(TIP.map(([x,y,z])=>new T.Vector3(x,y,z)))
@@ -36,8 +26,8 @@ function taper(){
  return geometry
 }
 
-export function buildSantaHat(head,{group,obj,sculpt,red,white}){
- const hat=group(head)
+export function buildSantaHat({obj,sculpt,red,white}){
+ const hat=new T.Group()
  sculpt(hat,red,CROWN)
  obj(hat,taper(),red,0,0,0)
  // The fur trim sits lower at the back, and the bobble hangs from the tip.

@@ -92,5 +92,5 @@ function move(t){
  if(excited>0)canvas.title='Good dog!'
  else if(canvas.title==='Good dog!')canvas.title=''
 }
-return {move,greet(){affection=clock}}
+return {head:muzzle,move,greet(){affection=clock}}
 }

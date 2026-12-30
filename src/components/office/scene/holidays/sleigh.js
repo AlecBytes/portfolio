@@ -1,12 +1,11 @@
 import * as T from 'three-office'
+import {SLEIGH_SIZE} from './sky.js'
 
 // Santa's sleigh crosses the night sky again and again, from right to left and in front of the moon.
 // WAIT is how long the night has been showing before it first sets off, EVERY the time from one start
 // to the next, and FLIGHT how long it takes. All are in seconds.
 const WAIT=30,EVERY=120,FLIGHT=12
 // The picture flies to the left, with Rudolph ahead of the pairs.
-// SLEIGH_SIZE is in window heights.
-export const SLEIGH_SIZE=[.4,.1]
 const WIDTH=1024,HEIGHT=256,PAIRS=3,GAP=138,SLEIGH=608
 // The moon is behind it, so everything is nearly black.
 const COAT='#1d1218',FAR_COAT='#2b2030',WOOD='#3a0d1a',CLOTH='#5c1420',FUR='#a9a5bd',GOLD='#c98f45'
@@ -121,5 +120,6 @@ export function buildSleigh(texture,place){
    draw(ctx,elapsed)
    map.needsUpdate=true
   },
+  hide(){elapsed=0;place.w=0},
  }
 }
