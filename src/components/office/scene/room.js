@@ -1,6 +1,6 @@
 import {drawPython} from './algorithms.js'
 import {ASKING,drawAgent} from './agent.js'
-import {isDaylit,isDecember,localHour} from '../time.js'
+import {isDaylit,localHour} from '../time.js'
 import {pictures,sharpen} from '../pictures.js'
 import {daylightAt} from './daylight.js'
 import {buildView} from './view.js'
@@ -16,7 +16,7 @@ import {buildHeadphoneLights} from './headphoneLights.js'
 import {buildViolin} from './violin.js'
 import {buildPup} from './pup.js'
 import {buildTortoise} from './tortoise.js'
-import {buildSantaHat} from './santaHat.js'
+import {holidays} from './holidays/index.js'
 import {buildHair} from './hair.js'
 import {WRIST,buildHand} from './hand.js'
 import {buildShirt} from './shirt.js'
@@ -44,12 +44,13 @@ import {buildMasterMouse} from './masterMouse.js'
 import {buildLighting} from './lighting.js'
 import * as T from 'three-office'
 // Builds the room once. The engine moves its canvas between hosts and calls render().
+// openingHoliday is the holiday that the room opens with, or null.
 // select receives the id of a clicked object. assets is the LoadingManager for textures.
 // mute turns the site music off, or on when it receives false.
 // onInput runs when a visitor changes the room, which may not be drawing at the time.
 // onTime receives the time to show in minutes, and whether a whole day is playing.
 // onPlay receives whether Alec is playing a game that a visitor asked for.
-export function createRoom({select,mute,assets,onInput,onTime,onPlay}){
+export function createRoom({openingHoliday,select,mute,assets,onInput,onTime,onPlay}){
 const renderer=new T.WebGLRenderer({antialias:true,alpha:true}),scene=new T.Scene(),cam=new T.OrthographicCamera(-1,1,1,-1,.1,60),pi=Math.PI
 renderer.setPixelRatio(Math.min(2,devicePixelRatio));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap
 // Reading shader errors makes the page wait for the graphics card, so only development does it.
@@ -142,14 +143,13 @@ const headsetTurn=headset.quaternion.clone(),headsetSides=[],headsetBand=group(h
  }
 }
 const lightHeadphones=buildHeadphoneLights({band:headsetBand,cups:headsetSides},{obj,texture})
-// Alec wears a Santa hat all December, by the visitor's calendar, unless the visitor takes it off.
-const hasHat=isDecember()
-let isHatOn=hasHat
-// The band opens from its hanging shape to fit the head, and further over the Santa hat. spread holds
-// the cups clear of the ears.
+// The holiday that the room is showing, or null. See setHoliday.
+let holiday=null
+// The band opens from its hanging shape to fit the head, and further over some hats. spread holds the cups
+// clear of the ears.
 function flexHeadset(fit,spread){
- const wide=1+(isHatOn?.48:.39)*fit+.3*spread
- headsetBand.scale.set(wide,1+(isHatOn?.54:.4)*fit,1+.15*fit)
+ const isOverHat=holiday?.hat.isWide,wide=1+(isOverHat?.48:.39)*fit+.3*spread
+ headsetBand.scale.set(wide,1+(isOverHat?.54:.4)*fit,1+.15*fit)
  for(const {s,slider,cup} of headsetSides){
   slider.position.x=s*.248*wide
   cup.position.x=s*(.228+.097*fit+.09*spread)
@@ -170,7 +170,7 @@ display.map.anisotropy=Math.min(8,renderer.capabilities.getMaxAnisotropy())
 // every frame only while the pointer moves, and never while the monitor is out of view. Zoomed in, it
 // has twice the pixels in each direction. pixels is how many the screen shows for a unit of the room.
 const SCREEN_RATE=12,screenBox=new T.Box3(),inView=new T.Frustum(),toView=new T.Matrix4()
-// While he plays, it shows the game instead, in every frame.
+// While he plays, it shows the game instead, in every frame. A holiday can put a card in front of the code.
 let detail=1,drawnAt=null,drawnAway=null,drawnGame=null
 function write(m,clock,isAway,pixels,isPaused){
  cam.updateMatrixWorld()
@@ -178,8 +178,8 @@ function write(m,clock,isAway,pixels,isPaused){
  // The picture has about 350 pixels a unit. The gap keeps a slow zoom from switching back and forth.
  const sharper=pixels>(detail>1?330:400)?2:1
  const isDue=m.phase<ASKING&&!isAway?clock!==drawnAt:Math.floor(clock*SCREEN_RATE)!==Math.floor(drawnAt*SCREEN_RATE)
- const shown=gaming.shown(),picture=shown?gaming.version()+' '+isPaused:null
- if(drawnAt!==null&&sharper===detail&&picture===drawnGame&&(shown===1||isAway===drawnAway&&!isDue))return
+ const shown=gaming.shown(),card=shown?null:holiday?.card?.(),picture=shown?gaming.version()+' '+isPaused:card?.key??null
+ if(drawnAt!==null&&sharper===detail&&picture===drawnGame&&(shown===1||card||isAway===drawnAway&&!isDue))return
  if(sharper!==detail){
   detail=sharper
   code.canvas.width=1024*detail;code.canvas.height=384*detail
@@ -188,7 +188,8 @@ function write(m,clock,isAway,pixels,isPaused){
   display.map.dispose()
  }
  drawnAt=clock;drawnAway=isAway;drawnGame=picture
- if(shown<1){
+ if(card)card.draw(code)
+ else if(shown<1){
   drawPython(code,m.typing,clock)
   drawAgent(code,clock,m,isAway)
  }
@@ -403,12 +404,6 @@ for(let s of [-1,1]){
 }
 sculpt(head,'#33232a',[[.089,.244,-.122,.285],[.126,.25,-.161,.29],[.165,.253,-.222,.294],[.2,.252,-.285,.296],[.243,.247,-.275,.274]],28)
 const topHair=buildHair(head,{obj,strand})
-const santaHat=hasHat?buildSantaHat(head,{group,obj,sculpt,red,white:'#f3ecea'}):null
-function setHat(isOn){
- if(!hasHat)return
- isHatOn=isOn;santaHat.visible=isOn;topHair.showLocks(!isOn)
-}
-setHat(true)
 // How far down a finger is while typing, from 0 to 1. Fingers 0 to 3 are on the right hand and 4 to 7
 // on the left, each from the index finger out. Keys follow each other in no clear order.
 const KEYS_PER_SECOND=7
@@ -593,9 +588,9 @@ const pets={
   return {body,...buildPup(body,{obj,ball,rod,group,stroke,shadow,canvas})}
  },
  tortoise(root){
-  const body=group(root,1.5,.16,1.36),shade=shadow(root,1,.036,1,.94,.68),walk=buildTortoise(body,{obj,ball,rod,group,texture})
+  const body=group(root,1.5,.16,1.36),shade=shadow(root,1,.036,1,.94,.68),{head,walk}=buildTortoise(body,{obj,ball,rod,group,texture})
   body.userData.id=5
-  return {body,move(t,aside){
+  return {body,head,move(t,aside){
    // The lap starts with the tortoise's head toward the opening view. It makes way for a putt.
    const lap=t*.24-2.72,{position:p}=body
    p.x=T.MathUtils.lerp(1.16+.37*Math.cos(lap),.42,aside);p.z=T.MathUtils.lerp(1.33-.45*Math.sin(lap),1.92,aside)
@@ -621,6 +616,46 @@ function setPets(wanted){
   }
   scene.add(builtPets[name].root);targets.push(builtPets[name].body)
  }
+ dressPets()
+}
+
+// Each holiday is fetched and built the first time it is shown, and its parts leave the scene while it is
+// not. If its file cannot load, the room stays as it is without one.
+const builtHolidays={}
+let wantedHoliday=null,isDisposed=false
+const partsOf=({hat,room,petHats={}})=>[hat.object,room,...Object.values(petHats)].filter(Boolean)
+async function setHoliday(name,isOpening){
+ wantedHoliday=name
+ if(name&&!builtHolidays[name]){
+  const build=await holidays[name]().catch(error=>console.warn('The holiday could not load.',error))
+  if(isDisposed)return
+  if(build&&!builtHolidays[name]){
+   builtHolidays[name]=build({obj,box,cyl,group,sculpt,texture,printed,shadow,anisotropy,red,sky:view.festive,flash:lighting.flash})
+   const parts=partsOf(builtHolidays[name])
+   for(const part of parts)lighting.adopt(part)
+   // Its materials are prepared before it appears, because the room would freeze for a second or more. While
+   // the room opens, ready does that for everything at once.
+   if(!isOpening)await Promise.all(parts.map(part=>renderer.compileAsync(part,cam,scene)))
+   if(isDisposed)return
+  }
+  // Another one was picked meanwhile.
+  if(wantedHoliday!==name)return
+ }
+ const next=builtHolidays[name]??null
+ if(next===holiday)return
+ if(holiday)for(const part of partsOf(holiday))part.removeFromParent()
+ holiday=next
+ if(holiday){
+  head.add(holiday.hat.object)
+  if(holiday.room)scene.add(holiday.room)
+ }
+ topHair.showLocks(!holiday?.hat.hidesHair)
+ view.setSky(holiday?.sky??null)
+ dressPets()
+}
+// A pet that was never shown has no head yet.
+function dressPets(){
+ for(const [name,hat] of Object.entries(holiday?.petHats??{}))builtPets[name]?.head.add(hat)
 }
 
 // Putting the headphones on, in seconds. Taking them off plays the same moves backward, so a
@@ -710,7 +745,9 @@ function requestPutt(){
 function advanceBreak(delta,motionOn){
  if(breakTime===null&&motionOn&&delta>0&&!gaming.isOut()){
   deskSeconds-=delta
-  if(deskSeconds<=0&&!contacts.size&&!pendingTap&&!isWearing()){
+  // On New Year's Eve he stays at the monitor for the countdown.
+  const isCounting=holiday?.isParty&&hour>24-100/3600
+  if(deskSeconds<=0&&!isCounting&&!contacts.size&&!pendingTap&&!isWearing()){
    if(nextBreak!==PLAY)startBreak(nextBreak,true)
    else if(gaming.isReady())gaming.setPlaying(true,true)
    else fetchGame()
@@ -1005,14 +1042,16 @@ function dispose(){
  cancelTap()
  for(const type of ['pointerdown','pointermove','pointerup','pointercancel','lostpointercapture','click','wheel','dblclick'])canvas['on'+type]=null
  const resources=new Set()
- // Hidden pets are not in the scene.
- for(const root of [scene,...Object.values(builtPets).map(pet=>pet.root)])root.traverse(o=>{
+ isDisposed=true
+ // Hidden pets and other holidays are not in the scene.
+ for(const root of [scene,...Object.values(builtPets).map(pet=>pet.root),...Object.values(builtHolidays).flatMap(partsOf)])root.traverse(o=>{
   if(o.isLight){resources.add(o);if(o.map)resources.add(o.map)}
   if(!o.isMesh&&!o.isPoints)return
   resources.add(o.geometry)
   for(const m of [o.material].flat()){resources.add(m);for(const map of [m.map,m.envMap,m.bumpMap])if(map)resources.add(map)}
  })
  for(const resource of resources)resource.dispose()
+ for(const {dispose} of Object.values(builtHolidays))dispose?.()
  view.dispose()
  renderer.dispose();renderer.forceContextLoss();canvas.remove()
 }
@@ -1049,7 +1088,19 @@ function playDay(isPlaying){
  loadDay()
  tellTime();onInput()
 }
+// Seconds since the room saw midnight strike. Null before that, and Infinity if a visitor only moved the time
+// past it.
+let struck=null
+function toMidnight(isAnimated){
+ // The countdown needs the monitor, so he ends a game that he started by himself.
+ if(gaming.isByHimself())gaming.setPlaying(false)
+ // Long enough before it for a first look at the fireworks. Without motion, the new year has just begun.
+ // Close to midnight it goes straight there, and not once around the clock.
+ if(isAnimated)setTime(1440-20/60,hour>23||hour<1)
+ else{struck=Infinity;setTime(0)}
+}
 function advanceClock(delta,motionOn){
+ const before=hour,isTraveling=trip!==null||dayLeft>0
  if(trip){
   trip.left=motionOn?Math.max(0,trip.left-delta/trip.seconds):0
   const k=1-trip.left
@@ -1062,6 +1113,11 @@ function advanceClock(delta,motionOn){
   hour+=step
  }
  hour=(hour%24+24)%24
+ if(hour>=12)struck=null
+ else if(before>18&&hour<6){
+  struck=motionOn&&!isTraveling?0:Infinity
+  if(!struck&&holiday?.isParty&&!gaming.isOut())startBreak(9,true)
+ }else if(struck!==null&&motionOn)struck+=delta
  // The second hand waits while the hours fly by.
  if(!trip&&!dayLeft)second=Math.floor(hour*3600+.001)%60
  tellTime()
@@ -1097,6 +1153,7 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
  if(active&&breakTime>=(putting?PUTT:STRETCH))finishBreak()
  const work=t-workOffset,beat=mouseBeat(work)
  old=t
+ holiday?.update?.({t,yaw,hour,struck,isTraveling:trip!==null||dayLeft>0})
  write(beat,agentTime,isAway,renderer.getPixelRatio()/unit,!motionOn)
  const wear=pose.wear=wearPose()
  torso.rotation.x-=.22*wear.lean;torso.rotation.z-=.3*wear.lean
@@ -1136,11 +1193,13 @@ function render(t,agentTime,delta,motionOn,music,inHeadphones){
 const lighting=buildLighting(scene,renderer,{texture,bulb})
 // Compile for the opening hour, with every light in place.
 lighting.update(daylightAt(hour),0)
-// By day, wait a little for the day picture so that the window does not open on the night.
+// By day, wait a little for the day picture so that the window does not open on the night. The holiday comes
+// first, so that the room matches its still.
 if(isDaylit(hour))loadDay()
-const ready=()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])])
+const dressed=setHoliday(openingHoliday,true)
+const ready=()=>dressed.then(()=>Promise.all([renderer.compileAsync(scene,cam),Promise.race([dayPicture,new Promise(resolve=>setTimeout(resolve,3000))])]))
 return {
- canvas,attach,render,activate,playGame,watchPutt,resetView,setMuted,hasHat,setHat,setPets,setTime,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
+ canvas,attach,render,activate,playGame,watchPutt,resetView,setMuted,setHoliday,setPets,setTime,toMidnight,showLocalTime,playDay,remeasure,sharpenPictures,dispose,ready,
  orbit(x,y){turnTo(yaw+x,pitch+y)},
  zoomBy,
  // Something a visitor started is still moving, even if the room is paused.

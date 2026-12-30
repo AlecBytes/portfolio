@@ -1,6 +1,7 @@
 "use client"
-import { useEffect, useRef, useState, useSyncExternalStore } from "react"
-import { Clock, Play, Square, X } from "lucide-react"
+import { useRef, useState, useSyncExternalStore } from "react"
+import { Clock, Play, Square } from "lucide-react"
+import OfficePanel from "./OfficePanel"
 import { useOffice } from "./OfficeProvider"
 import { moonPhase } from "./moon"
 import { DAY, SUNRISE, SUNSET, formatTime, phaseAt, presets } from "./time"
@@ -36,29 +37,10 @@ const Moon = ({ age }) => {
 const ClockPanel = ({engine, isPaused, onClose}) => {
     const { minutes, isPlaying } = useSyncExternalStore(engine.subscribeToTime, engine.getTime)
     const sliderRef = useRef(null)
-    const opener = useRef(null)
     const [moon] = useState(() => moonPhase())
     const { isDay, y } = skyPosition(minutes)
     const time = formatTime(minutes)
     const phase = phaseAt(minutes)
-
-    useEffect(() => {
-        opener.current ??= document.activeElement
-        sliderRef.current.focus()
-    }, [])
-
-    const close = () => {
-        opener.current?.focus({ preventScroll: true })
-        onClose()
-    }
-
-    const handleKeyDown = (event) => {
-        // Keeps Escape from also closing the expanded office.
-        if (event.key !== "Escape") return
-        event.preventDefault()
-        event.stopPropagation()
-        close()
-    }
 
     const handleSliderKeyDown = (event) => {
         const step = { ArrowLeft: -15, ArrowDown: -15, ArrowRight: 15, ArrowUp: 15, PageDown: -60, PageUp: 60 }[event.key]
@@ -68,26 +50,26 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
     }
 
     return (
-        <section aria-label="Time of day" className="office-clock" onKeyDown={handleKeyDown}>
-            <div className="flex items-center gap-2">
-                <p className="flex-1 min-w-0">
-                    <span className="block text-[clamp(1.25rem,6.2vw,1.5rem)] font-semibold leading-tight tabular-nums whitespace-nowrap">{time}</span>
-                    <span className="block text-sm text-accent">{phase}{!isDay && ` · ${moon.name}`}</span>
-                </p>
+        <OfficePanel
+            label="Time of day"
+            closeLabel="Close the time panel"
+            className="office-clock"
+            focusRef={sliderRef}
+            onClose={onClose}
+            title={<span className="block text-[clamp(1.25rem,6.2vw,1.5rem)] font-semibold leading-tight tabular-nums whitespace-nowrap">{time}</span>}
+            note={<>{phase}{!isDay && ` · ${moon.name}`}</>}
+            action={
                 <button
                     type="button"
                     disabled={isPaused}
                     onClick={() => engine.playDay(!isPlaying)}
-                    className="office-clock-chip"
+                    className="office-chip"
                 >
                     {isPlaying ? <Square aria-hidden="true" /> : <Play aria-hidden="true" />}
                     {isPlaying ? "Stop" : "Play a day"}
                 </button>
-                <button type="button" aria-label="Close the time panel" onClick={close} className="office-close custom-bg">
-                    <X aria-hidden="true" />
-                </button>
-            </div>
-
+            }
+        >
             <div className="office-sky" style={{ "--time": minutes / DAY, "--height": `${y}%` }}>
                 <svg aria-hidden="true" viewBox="0 0 100 100" preserveAspectRatio="none">
                     <polyline points={sunPath} />
@@ -111,24 +93,24 @@ const ClockPanel = ({engine, isPaused, onClose}) => {
 
             <div className="flex flex-wrap gap-1.5">
                 {presets.map((preset) => (
-                    <button key={preset.label} type="button" onClick={() => engine.setTime(preset.minutes)} className="office-clock-chip">
+                    <button key={preset.label} type="button" onClick={() => engine.setTime(preset.minutes)} className="office-chip">
                         {preset.label}
                     </button>
                 ))}
-                <button type="button" onClick={engine.showLocalTime} className="office-clock-chip">
+                <button type="button" onClick={engine.showLocalTime} className="office-chip">
                     <Clock aria-hidden="true" />
                     My time
                 </button>
             </div>
-        </section>
+        </OfficePanel>
     )
 }
 
 // Sets the hour in the room. Not a modal dialog, so the light can be seen changing behind it.
 const OfficeClock = () => {
-    const { engine, status, isPaused, isClockOpen, closeClock } = useOffice()
+    const { engine, status, isPaused, panel, closePanel } = useOffice()
 
-    return isClockOpen && engine && status === "ready" && <ClockPanel engine={engine} isPaused={isPaused} onClose={closeClock} />
+    return panel === "clock" && engine && status === "ready" && <ClockPanel engine={engine} isPaused={isPaused} onClose={closePanel} />
 }
 
 export default OfficeClock

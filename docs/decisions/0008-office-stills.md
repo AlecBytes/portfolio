@@ -23,7 +23,7 @@ The script opens the real page in a browser, so it needs no second renderer and 
 
 ## Consequences
 
-- A visitor downloads one still of 40 to 92 KB, and up to 6 KB more in December. The set takes about 3 MB in the repository.
+- A visitor downloads one still of 40 to 92 KB, and one layer more on a holiday: up to 6 KB at Christmas and up to 81 KB on the two New Year's nights, when the view outside changes too. The set takes about 6.5 MB in the repository.
 - Near sunrise and sunset the still is at most about 25 minutes off, and its clock hands and moon differ slightly from the live room. The fade covers that.
 - The stills must be redrawn when the room changes. See [home office](../features/home-office.md#refresh-the-stills).
 - A Content Security Policy would have to allow the inline script.

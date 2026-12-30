@@ -12,8 +12,8 @@ const AGENT_START = 25
 const FRAME_MS = 30
 
 // Owns the only office renderer. React attaches its canvas to one host at a time: the
-// homepage hero, the overlay or the standalone page.
-export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
+// homepage hero, the overlay or the standalone page. holiday is the one it opens with, or null.
+export async function createEngine({ holiday, onSelect, onMute, onPlay, onLost, onRestored, getMusicLevels, getHeadphoneLevels }) {
     const assets = new LoadingManager()
     const texturesLoaded = new Promise((resolve, reject) => {
         assets.onLoad = resolve
@@ -22,6 +22,7 @@ export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestore
     let time = { minutes: Math.floor(localHour() * 60), isPlaying: false }
     const timeListeners = new Set()
     const room = createRoom({
+        openingHoliday: holiday,
         select: onSelect,
         mute: onMute,
         onPlay,
@@ -156,10 +157,9 @@ export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestore
             room.setMuted(value)
             if (!frame) draw()
         },
-        // Only in December, when Alec has a Santa hat to take off.
-        hasHat: room.hasHat,
-        setHat(value) {
-            room.setHat(value)
+        // A name from holidays/index.js, or null. It appears once its file has loaded.
+        async setHoliday(name) {
+            await room.setHoliday(name)
             if (!frame) draw()
         },
         // Which of the dog and the tortoise to draw, as { dog, tortoise }.
@@ -179,6 +179,8 @@ export async function createEngine({ onSelect, onMute, onPlay, onLost, onRestore
         },
         setTime: room.setTime,
         showLocalTime: room.showLocalTime,
+        // Moves the time to just before midnight or, without motion, to midnight itself.
+        toMidnight: room.toMidnight,
         playDay: room.playDay,
         activate: room.activate,
         // Starts or stops a game, and moves the camera to it and back.

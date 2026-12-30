@@ -56,8 +56,8 @@ const OfficeStage = ({isExpanded = false, sizes, className, ...props}) => {
             {/* The live scene fits the padding box the same way object-contain does. */}
             <div ref={stillRef} className={clsx("relative z-[1] w-full h-full pointer-events-none", isLive && "invisible")}>
                 <img alt="" sizes={sizes} srcSet={preview?.room} fetchPriority="high" draggable={false} suppressHydrationWarning className={LAYER} />
-                {/* The season's decorations, if it has any. */}
-                <img alt="" sizes={sizes} srcSet={preview?.season ?? undefined} draggable={false} suppressHydrationWarning className={LAYER} />
+                {/* The holiday's decorations, if it is one. */}
+                <img alt="" sizes={sizes} srcSet={preview?.layer ?? undefined} draggable={false} suppressHydrationWarning className={LAYER} />
                 <noscript>
                     <img alt="" src={NIGHT_PREVIEW} className={LAYER} />
                 </noscript>
